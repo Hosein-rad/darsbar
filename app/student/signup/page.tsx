@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useState } from "react";
 
+type student = {
+  name: string | undefined;
+  age: string | undefined;
+  national_id: string | undefined;
+  phone_number: string | undefined;
+  school: string | undefined;
+  grade: string | undefined;
+  branch: string | undefined;
+};
+
 export default function Signup() {
-  const [userInfo, setUserInfo] = useState<{
-    name: string | undefined;
-    age: string | undefined;
-    national_id: string | undefined;
-    phone_number: string | undefined;
-    school: string | undefined;
-    grade: string | undefined;
-    branch: string | undefined; // *** MAKE A TYPE INTERFACE
-  }>({
+  const [userInfo, setUserInfo] = useState<student>({
     name: undefined,
     age: undefined,
     national_id: undefined,
@@ -23,15 +25,7 @@ export default function Signup() {
   });
 
   // checks if entries are valid via client *** turn into switch case ??
-  function checkEntry(userInfo: {
-    name: string | undefined;
-    age: string | undefined;
-    national_id: string | undefined;
-    phone_number: string | undefined;
-    school: string | undefined;
-    grade: string | undefined;
-    branch: string | undefined; // *** MAKE A TYPE INTERFACE
-  }) {
+  function checkEntry(userInfo: student) {
     const badEntry: string[] = [];
 
     if (userInfo.name !== undefined && userInfo.name.length < 5) {
@@ -43,7 +37,7 @@ export default function Signup() {
       userInfo.age !== undefined &&
       (Number(userInfo.age) < 8 || Number(userInfo.age) > 25)
     ) {
-      badEntry.push(`سن: ${userInfo.name}`);
+      badEntry.push(`سن: ${userInfo.age}`);
     } else if (userInfo.age === undefined) badEntry.push(" سن خالی است");
 
     if (
@@ -71,7 +65,6 @@ export default function Signup() {
   async function postData(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const badEntry = checkEntry(userInfo);
-    console.log(userInfo);
     if (badEntry.length > 0) {
       alert(
         `لطفا ورودی های خود را درست وارد کنید...\n ${badEntry.map(
@@ -81,7 +74,7 @@ export default function Signup() {
       badEntry.length = 0;
       return;
     } else {
-      fetch("/api/student", {
+      fetch("/api/student_signup", {
         method: "POST",
         headers: {
           "Content-type": "application/json",
