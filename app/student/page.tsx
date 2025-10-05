@@ -4,12 +4,59 @@ import Link from "next/link";
 import { useState } from "react";
 
 export default function Home() {
-  const [nationalID, setNationalID] = useState<string | undefined>();
+  const [national_id, setNational_id] = useState<string | undefined>();
   const [phone_number, setPhoneNumber] = useState<string | undefined>();
+
+  function checkEntry() {
+    const badEntry: string[] = [];
+
+    if (national_id !== undefined && national_id.length != 10) {
+      badEntry.push(`کدملی: ${national_id} (10 رقمی)`);
+    } else if (national_id === undefined) badEntry.push("کد ملی خالی است");
+
+    if (phone_number !== undefined && phone_number.length != 11) {
+      badEntry.push(`شماره‌تلفن: ${phone_number} (11 رقمی)`);
+    } else if (phone_number === undefined) badEntry.push("شماره تلفن خالی است");
+
+    return badEntry;
+  }
+
+  async function checkLogin(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const badEntry: string[] = checkEntry();
+    if (badEntry.length > 0) {
+      alert(
+        `ورودی های زیر درست نیستند...\n ${badEntry.map((item) => `\n${item}`)}`
+      );
+    } else {
+      fetch("/api/students/login", {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify({ national_id, phone_number }),
+      })
+        .then((data) => data.json())
+        .then((user) =>
+          user?.success
+            ? console.log(user)
+            : alert(
+                "دانش آموزی با این اطلاعات یافت نشد.\n اگر ثبت نام نکرده اید، اقدام کنید. "
+              )
+        );
+    }
+  }
 
   return (
     <div className="h-screen">
+      <Link
+        className="p-2 pb-4 px-8 bg-red-200 text-black rounded-full"
+        href={"./"}
+      >
+        بازگشت
+      </Link>
       <form
+        onSubmit={(e) => checkLogin(e)}
         action=""
         className="h-4/5 flex flex-col my-auto justify-center items-center"
       >
@@ -19,17 +66,17 @@ export default function Home() {
         </h1>
         <label
           className="w-[60dvw] pt-2 pb-1 text-[18px] text-right"
-          htmlFor="nationalID"
+          htmlFor="national_id"
         >
           کد ملی: <b className="text-[14px]">(10 رقم)</b>
         </label>
         <input
           className="w-[50%] p-1 border-1 border-gray-400 rounded-[10px]"
           type="number"
-          name="nationalID"
+          name="national_id"
           placeholder=" مثال: 4261234567"
-          defaultValue={nationalID}
-          onChange={(e) => setNationalID(e.target.value)}
+          defaultValue={national_id}
+          onChange={(e) => setNational_id(e.target.value)}
         />
         <label
           className="w-[60dvw] pt-5 pb-1 text-[18px] text-right"
@@ -48,33 +95,6 @@ export default function Home() {
         <button
           className="mt-10 pb-2 px-8 bg-gray-800 text-white rounded-full"
           type="submit"
-          onClick={(e) => {
-            e.preventDefault();
-            console.log(nationalID, phone_number);
-            if (
-              nationalID?.toString().length == 10 &&
-              phone_number?.toString().length == 11
-            ) {
-              // Search through DB to find already singned-in user
-              fetch("/api/student", {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  nationalID: nationalID,
-                  phone_number: phone_number,
-                }),
-              })
-                .then((data) => data.json())
-                .then((user) =>
-                  user?.success ? alert("ثبت شد!") : alert("مشکلی پیش آمد!")
-                );
-            } else {
-              console.log(nationalID?.length, phone_number?.length);
-              alert("لطفا ورودی ها را به درستی پر کنید");
-            }
-          }}
         >
           ورود
         </button>

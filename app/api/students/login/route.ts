@@ -1,0 +1,15 @@
+import prisma from '@/lib/prisma'
+import { NextResponse } from "next/server";
+
+export async function POST(request: Request): Promise<Response> {
+  const {national_id, phone_number}: {national_id: string, phone_number: string} = await request.json()
+  const user = await prisma.student.findUnique({
+  where: { national_id,phone_number },
+})
+  
+  if (user?.national_id && user.phone_number) {
+  return NextResponse.json({ success: true, user: user })
+  } else {
+  return NextResponse.json({ success: false})
+  }
+}

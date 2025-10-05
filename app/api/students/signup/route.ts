@@ -6,6 +6,6 @@ export async function POST(request: Request): Promise<Response> {
   const user = await prisma.student.create(
     {data: { name: name, age: Number(age), national_id, phone_number, school, grade: Number(grade), branch }}
   )
-
+  
   return NextResponse.json({ success: true, user: user })
 }

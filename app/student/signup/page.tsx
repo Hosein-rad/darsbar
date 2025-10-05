@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-type student = {
+type Student = {
   name: string | undefined;
   age: string | undefined;
   national_id: string | undefined;
@@ -14,7 +14,7 @@ type student = {
 };
 
 export default function Signup() {
-  const [userInfo, setUserInfo] = useState<student>({
+  const [userInfo, setUserInfo] = useState<Student>({
     name: undefined,
     age: undefined,
     national_id: undefined,
@@ -25,7 +25,7 @@ export default function Signup() {
   });
 
   // checks if entries are valid via client *** turn into switch case ??
-  function checkEntry(userInfo: student) {
+  function checkEntry(userInfo: Student) {
     const badEntry: string[] = [];
 
     if (userInfo.name !== undefined && userInfo.name.length < 5) {
@@ -74,7 +74,7 @@ export default function Signup() {
       badEntry.length = 0;
       return;
     } else {
-      fetch("/api/student_signup", {
+      fetch("/api/students/signup", {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -210,7 +210,7 @@ export default function Signup() {
           </button>
           <Link
             className="p-2 pb-4 px-8 bg-red-200 text-black rounded-full"
-            href={"/teacher"}
+            href={"./"}
           >
             بازگشت
           </Link>

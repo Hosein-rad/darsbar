@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-type teacher = {
+type Teacher = {
   name: string | undefined;
   age: string | undefined;
   national_id: string | undefined;
@@ -12,7 +12,7 @@ type teacher = {
 };
 
 export default function Signup() {
-  const [userInfo, setUserInfo] = useState<teacher>({
+  const [userInfo, setUserInfo] = useState<Teacher>({
     name: undefined,
     age: undefined,
     national_id: undefined,
@@ -21,7 +21,7 @@ export default function Signup() {
   });
 
   // checks if entries are valid via client
-  function checkEntry(userInfo: teacher) {
+  function checkEntry(userInfo: Teacher) {
     const badEntry: string[] = [];
 
     if (userInfo.name !== undefined && userInfo.name.length < 5) {
@@ -75,7 +75,7 @@ export default function Signup() {
       badEntry.length = 0;
       return;
     } else {
-      fetch("/api/teacher_signup", {
+      fetch("/api/teachers/signup", {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -172,7 +172,7 @@ export default function Signup() {
           </button>
           <Link
             className="p-2 pb-4 px-8 bg-red-200 text-black rounded-full"
-            href={"/teacher"}
+            href={"./"}
           >
             بازگشت
           </Link>

@@ -9,6 +9,12 @@ export default function Home() {
 
   return (
     <div className="h-screen">
+      <Link
+        className="p-2 pb-4 px-8 bg-red-200 text-black rounded-full"
+        href={"./"}
+      >
+        بازگشت
+      </Link>
       <form
         action=""
         className="h-4/5 flex flex-col my-auto justify-center items-center"
