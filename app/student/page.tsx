@@ -1,11 +1,14 @@
 "use client";
-import Link from "next/link";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function Home() {
   const [national_id, setNational_id] = useState<string | undefined>();
-  const [phone_number, setPhoneNumber] = useState<string | undefined>();
+  const [phone_number, setPhone_number] = useState<string | undefined>();
+  // const [userInfo, setUserInfo] = useState({});
+  const router = useRouter();
 
   function checkEntry() {
     const badEntry: string[] = [];
@@ -24,6 +27,7 @@ export default function Home() {
   async function checkLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const badEntry: string[] = checkEntry();
+
     if (badEntry.length > 0) {
       alert(
         `ورودی های زیر درست نیستند...\n ${badEntry.map((item) => `\n${item}`)}`
@@ -37,13 +41,15 @@ export default function Home() {
         body: JSON.stringify({ national_id, phone_number }),
       })
         .then((data) => data.json())
-        .then((user) =>
-          user?.success
-            ? console.log(user)
-            : alert(
-                "دانش آموزی با این اطلاعات یافت نشد.\n اگر ثبت نام نکرده اید، اقدام کنید. "
-              )
-        );
+        .then((user) => {
+          if (user.success) {
+            router.push("/student/dashboard");
+          } else {
+            alert(
+              "دانش آموزی با این اطلاعات یافت نشد.\n اگر ثبت نام نکرده اید، اقدام کنید. "
+            );
+          }
+        });
     }
   }
 
@@ -90,7 +96,7 @@ export default function Home() {
           name="phone_number"
           placeholder=" مثال: 09171234567"
           defaultValue={phone_number}
-          onChange={(e) => setPhoneNumber(e.target.value)}
+          onChange={(e) => setPhone_number(e.target.value)}
         />
         <button
           className="mt-10 pb-2 px-8 bg-gray-800 text-white rounded-full"
