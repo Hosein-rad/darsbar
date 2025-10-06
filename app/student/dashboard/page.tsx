@@ -1,14 +1,18 @@
+import Link from "next/link";
+
 export default function dashboard() {
   return (
-    <>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-      <h3>WELCOME TO DASHBOARD!</h3>
-    </>
+    <div className="h-dvh">
+      <Link href="/student/dashboard/homework">
+        <div className="w-4/5 h-30 my-10 mx-auto rounded-xl bg-blue-950 flex items-center justify-center">
+          <h2 className="text-3xl text-white">تکلیف</h2>
+        </div>
+      </Link>
+      <Link href="/student/dashboard/learning">
+        <div className="w-4/5 h-30 my-10 mx-auto rounded-xl bg-blue-950 flex items-center justify-center">
+          <h2 className="text-3xl text-white">یادگیری</h2>
+        </div>
+      </Link>
+    </div>
   );
 }
