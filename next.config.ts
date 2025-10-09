@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'c329615.parspack.net', // or storage.googleapis.com, etc.
+        hostname: 'files.darsbar.ir',
         pathname: '/**',
       },
     ],

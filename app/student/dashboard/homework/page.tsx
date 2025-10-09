@@ -1,6 +1,3 @@
-export default function Homework(){
-  return
-  <div>
-    
-  </div>
+export default function Homework() {
+  return <div>WELCOME TO HOMEWORK PAGE</div>;
 }
