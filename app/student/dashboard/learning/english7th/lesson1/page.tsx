@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import Image from "next/image";
+import { useRef, useState } from "react";
 
 const sounds = [
   {
@@ -110,6 +111,7 @@ const sounds = [
 ];
 
 export default function Lesson1Seventh() {
+  const [showPointers, setShowPointers] = useState(false);
   const audios = useRef<Record<string, HTMLAudioElement | null>>({});
 
   // how to make infinite optional props?
@@ -127,7 +129,7 @@ export default function Lesson1Seventh() {
   };
 
   return (
-    <div className="w-dvw h-dvh ">
+    <div className="w-dvw h-dvh">
       {sounds.map((sound) => (
         <audio
           key={sound.name}
@@ -139,8 +141,27 @@ export default function Lesson1Seventh() {
         />
       ))}
 
-      <div className="w-80 h-[480px] mx-auto bg-contain bg-no-repeat bg-[url(https://files.darsbar.ir/pics/7th/lesson1-7th.png)]">
+      <div className="w-80 h-[480px] mx-auto relative bg-contain bg-no-repeat bg-[url(https://files.darsbar.ir/pics/7th/lesson1-7th.png)]">
+        {/* meanings & pointers below */}
+        {/* <svg href="files.darsbar.ir/pics/7th/lesson1-7th-cover"></svg> */}
+        <Image
+          // className={
+          //   showPointers
+          //     ? "pt-11 absolute opacity-100"
+          //     : "pt-11 absolute opacity-0"
+          // }
+          className={`pt-11 absolute pointer-events-none duration-500 ${
+            showPointers ? "opacity-100" : "opacity-0"
+          }`}
+          src={"https://files.darsbar.ir/pics/7th/lesson1-7th-cover.png"}
+          width={320}
+          height={480}
+          alt="7th lesson1 pointers"
+        />
+
+        {/* pronounciations below */}
         <p
+          onDoubleClick={() => alert("ok!")}
           onClick={() => {
             play("lesson", "one");
           }}
@@ -295,6 +316,16 @@ export default function Lesson1Seventh() {
         >
           my name is.............
         </p>
+      </div>
+
+      <div className="border-t-2 border-t-blue-400 border-dashed text-center">
+        <button
+          onClick={() => setShowPointers((e) => !e)}
+          className="w-30 h-10 mt-1 border-1 bg-gray-200 rounded-full"
+        >
+          معنی + نکات
+        </button>
+        <p className="mx-3 my-1">**برای شنیدن تلفظ، روی متن ضربه بزنید.</p>
       </div>
     </div>
   );
