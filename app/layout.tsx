@@ -25,7 +25,7 @@ export default function RootLayout({
           <div>Logo</div>
         </header>
         <main>{children}</main>
-        <footer className="bg-black text-white">
+        <footer className="w-dvw h-auto bg-black text-white">
           created by:{" "}
           <a href="https://hosein.dev" target="_blank">
             Hosein.dev

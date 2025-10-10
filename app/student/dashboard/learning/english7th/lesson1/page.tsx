@@ -139,159 +139,159 @@ export default function Lesson1Seventh() {
         />
       ))}
 
-      <div className="w-[90%] h-full mx-auto bg-contain bg-no-repeat bg-[url(https://files.darsbar.ir/pics/7th/lesson1-7th.png)]">
+      <div className="w-80 h-[480px] mx-auto bg-contain bg-no-repeat bg-[url(https://files.darsbar.ir/pics/7th/lesson1-7th.png)]">
         <p
           onClick={() => {
             play("lesson", "one");
           }}
-          className="w-fit h-12 pt-4 mx-auto text-5xl text-center text-transparent"
+          className="w-fit h-13 pt-5 ml-23 mr-auto text-5xl text-transparent select-none text-left"
         >
-          Lesson 1
+          Lesson 1 ..
         </p>
         <p
           onClick={() => play("my-name")}
-          className="w-fit mx-auto h-6 mt-5 text-3xl text-transparent text-center"
+          className="w-fit h-7 mt-6 ml-31 mr-auto text-3xl text-transparent select-none text-left"
         >
           My Name
         </p>
         <p
           onClick={() => play("conversation")}
-          className="w-fit h-6 mr-auto mt-3 text-xl text-transparent text-left"
+          className="w-fit h-5  mt-3 ml-2 mr-auto text-xl text-transparent select-none text-left"
         >
           Conversation
         </p>
         <p
           onClick={() => play("listen-to-the")}
-          className="w-fit h-4 mr-auto mt-2 text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-1 mt-4 mr-auto text-[13px] text-transparent select-none text-left"
         >
           Listen to the English teacher greeting his students in class.
         </p>
         <p
           onClick={() => play("teacher")}
-          className="w-fit h-3 ml-3 mr-auto mt-34 text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-4 mt-38 mr-auto text-[12px] text-transparent select-none text-left"
         >
           teacherrr
         </p>
         <p
           onClick={() => play("hi-class")}
-          className="w-fit h-3 ml-14 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-15 mr-auto mt-[-13] text-[12px] text-transparent select-none text-left"
         >
-          Hi, Class!
+          Hi, Classs!
         </p>
         <p
           onClick={() => play("students")}
-          className="w-fit h-3 ml-3 mr-auto mt-[-2] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-3 mr-auto mt-1 text-[12px] text-transparent select-none text-left"
         >
-          studentss
+          students......
         </p>
         <p
           onClick={() => {
             play("hello-teacher");
             play("hello-teacher2");
           }}
-          className="w-fit h-3 ml-13 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-15 mr-auto mt-[-13] text-[12px] text-transparent select-none text-left"
         >
-          hello teacher....
+          hello teacher.......
         </p>
         <p
           onClick={() => play("teacher")}
-          className="w-fit h-3 ml-3 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-4 mr-auto text-[12px] text-transparent select-none text-left"
         >
-          teacherrr
+          teacher.....
         </p>
         <p
           onClick={() => play("thank-you")}
-          className="w-fit h-3 ml-13 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-15 mr-auto mt-[-14] text-[12px] text-transparent select-none text-left"
         >
           thank you.
         </p>
         <p
           onClick={() => play("sit-down-please")}
-          className="w-fit h-3 ml-23 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-26 mr-auto mt-[-12] text-[12px] text-transparent select-none text-left"
         >
-          sit down please..
+          sitdown please.....
         </p>
         <p
           onClick={() => play("im-your-english-teacher")}
-          className="w-fit h-3 ml-39 mr-auto mt-[-12] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-43 mr-auto mt-[-12] text-[12px] text-transparent select-none text-left"
         >
-          Im your English teacher.
+          Im your English teacher.......
         </p>
         <p
           onClick={() => play("my-name-is(teacher)", "ahmad-karimi")}
-          className="w-fit h-3 ml-13 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-15 mr-auto text-[12px] text-transparent select-none text-left"
         >
-          my name is ahmad karimi.
+          my name is ahmad karimi....
         </p>
         <p
           onClick={() => play("now-you-tell-me-your-names")}
-          className="w-fit h-3 ml-13 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-15 mr-auto mt-[-1] text-[12px] text-transparent select-none text-left"
         >
-          now you tell me your names.
+          now you tell me your names......
         </p>
         <p
           onClick={() => play("whats-your-name")}
-          className="w-fit h-3 ml-13 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-15 mr-auto text-[12px] text-transparent select-none text-left"
         >
-          whats your name ?
+          whats your name ....?
         </p>
         <p
           onClick={() => play("student", "one")}
-          className="w-fit h-3 ml-3 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-4 mr-auto text-[12px] text-transparent select-none text-left"
         >
-          student 1:
+          student 1...:
         </p>
         <p
           onClick={() => play("my-name-is-ali-mohamadi")}
-          className="w-fit h-3 ml-14 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3 ml-15 mr-auto mt-[-12] text-[12px] text-transparent select-none text-left"
         >
-          my name is Ali Mohamadi
+          my name is Ali Mohamadi........
         </p>
         <p
           onClick={() => play("teacher")}
-          className="w-fit h-3 ml-3 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-4 mr-auto text-[12px] text-transparent select-none text-left"
         >
           teacherrr
         </p>
         <p
           onClick={() => play("how-are-you-ali")}
-          className="w-fit h-3 ml-14 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-15 mr-auto mt-[-14] text-[12px] text-transparent select-none text-left"
         >
-          how are you Ali?
+          how are you Ali......?
         </p>
         <p
           onClick={() => play("student", "one")}
-          className="w-fit h-3 ml-3 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-3.5 ml-4 mr-auto mt-[-1] text-[12px] text-transparent select-none text-left"
         >
-          student 1:
+          student 1.. :
         </p>
         <p
           onClick={() => play("fine-thank-you")}
-          className="w-fit h-3 ml-14 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3.5 ml-15 mr-auto mt-[-15] text-[12px] text-transparent select-none text-left"
         >
-          fine, thank you.
+          fine, thank you.....
         </p>
         <p
           onClick={() => play("teacher")}
-          className="w-fit h-3 ml-3 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-4 ml-4 mr-auto text-[12px] text-transparent select-none text-left"
         >
-          teacherrr
+          teacher......
         </p>
         <p
           onClick={() => play("and-whats-your-name")}
-          className="w-fit h-3 ml-14 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3.5 ml-15 mr-auto mt-[-14] text-[12px] text-transparent select-none text-left"
         >
-          and whats your name?
+          and whats your name....?
         </p>
         <p
           onClick={() => play("student", "two")}
-          className="w-fit h-3 ml-3 mr-auto text-[12px] text-transparent text-left"
+          className="w-fit h-3.5 ml-4 mr-auto text-[12px] text-transparent select-none text-left"
         >
-          student 1 ...
+          student 2 ...
         </p>
         <p
           onClick={() => play("my-name-is(student)")}
-          className="w-fit h-3 ml-14 mr-auto mt-[-11] text-[12px] text-transparent text-left"
+          className="w-fit h-3.5 ml-16 mr-auto mt-[-14] text-[12px] text-transparent select-none text-left"
         >
           my name is.............
         </p>
