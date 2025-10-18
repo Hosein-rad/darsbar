@@ -4,12 +4,27 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 
-export default function Template(metadata) {
+type Metadata = {
+  sentencesAudio: { name: string; url: string }[];
+  wordsAudio: { name: string; url: string }[];
+  meanings: Record<string, string>;
+  pageData: {
+    p: { text: string; onClick: string[] | null; className: string }[];
+    button: {
+      onClick: string[];
+      onClick2?: string[];
+      className: string;
+    }[];
+  };
+};
+
+export default function Template({ metadata }: { metadata: Metadata }) {
   const audios = useRef<Record<string, HTMLAudioElement | null>>({});
   const [text, setText] = useState<string[] | null>(null);
 
   // how to make infinite optional props?
   // plays the first property audio, then at the end of it, plays the 2nd prop, then 3rd
+  //
   const play = (key: string, key2?: string, key3?: string) => {
     const first = audios.current[key];
     const second = key2 ? audios.current[key2] : null;
@@ -26,7 +41,7 @@ export default function Template(metadata) {
   return (
     <div className="w-dvw h-dvh">
       {/* mapping over audio files all at once with 1 call (pooling) */}
-      {metadata.sentencesAudio?.map((audio) => (
+      {metadata?.sentencesAudio?.map((audio) => (
         <audio
           key={audio.name}
           className="hidden"
@@ -36,7 +51,7 @@ export default function Template(metadata) {
           src={audio.url}
         />
       ))}
-      {metadata.wordsAudio?.map((audio) => (
+      {metadata?.wordsAudio?.map((audio) => (
         <audio
           key={audio.name}
           className="hidden"
@@ -92,12 +107,27 @@ export default function Template(metadata) {
         </AnimatePresence>
         {/* below the page data renders --paragraphs and audios-- */}
         {metadata?.pageData?.p?.map((item) => (
-          <p key={item.text} className={item.className}>
+          <p
+            key={item.text}
+            className={item.className}
+            onClick={() => {
+              setText(item.onClick);
+            }}
+          >
             {item.text}
           </p>
         ))}
         {metadata?.pageData?.button?.map((item) => (
-          <button key={crypto.randomUUID()} className={item.className}>
+          <button
+            key={crypto.randomUUID()}
+            className={item.className}
+            onClick={() => {
+              if (item.onClick)
+                play(item.onClick[0], item.onClick[1], item.onClick[2]);
+              if (item.onClick2)
+                play(item.onClick2[0], item.onClick2[1], item.onClick2[2]);
+            }}
+          >
             🕪
           </button>
         ))}
