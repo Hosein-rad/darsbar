@@ -1,4 +1,4 @@
-export const seventh = [
+export const seventh: {name: string, url: string}[] = [
   {
     name: "my-name-is-ali-mohamadi",
     url: "https://files.darsbar.ir/audios/7th/1/convo/my-name-is-ali-mohamadi.mp3",

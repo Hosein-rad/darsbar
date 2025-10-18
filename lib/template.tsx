@@ -1,0 +1,113 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "motion/react";
+
+export default function Template(metadata) {
+  const audios = useRef<Record<string, HTMLAudioElement | null>>({});
+  const [text, setText] = useState<string[] | null>(null);
+
+  // how to make infinite optional props?
+  // plays the first property audio, then at the end of it, plays the 2nd prop, then 3rd
+  const play = (key: string, key2?: string, key3?: string) => {
+    const first = audios.current[key];
+    const second = key2 ? audios.current[key2] : null;
+    const third = key3 ? audios.current[key3] : null;
+
+    if (!first) return;
+    if (first) first?.play().catch(console.error);
+
+    first.onended = second ? () => second.play().catch(console.error) : null;
+    if (second)
+      second.onended = third ? () => third.play().catch(console.error) : null;
+  };
+
+  return (
+    <div className="w-dvw h-dvh">
+      {/* mapping over audio files all at once with 1 call (pooling) */}
+      {metadata.sentencesAudio?.map((audio) => (
+        <audio
+          key={audio.name}
+          className="hidden"
+          ref={(el) => {
+            audios.current[audio.name] = el;
+          }}
+          src={audio.url}
+        />
+      ))}
+      {metadata.wordsAudio?.map((audio) => (
+        <audio
+          key={audio.name}
+          className="hidden"
+          ref={(el) => {
+            audios.current[audio.name] = el;
+          }}
+          src={audio.url}
+        />
+      ))}
+
+      <div className="w-80 h-[480px] mx-auto relative bg-contain bg-no-repeat bg-[url(https://files.darsbar.ir/pics/7th/lesson1-7th.png)] ">
+        {/* meanings & pointers below */}
+        {/* {detailBox(text)} */}
+        <AnimatePresence>
+          {text && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ ease: "easeOut", duration: 0.5 }}
+                className="w-dvw h-dvh absolute inset-0 backdrop-blur-sm backdrop-brightness-60 flex items-center justify-center z-10"
+                onClick={() => setText(null)}
+              />
+              {createPortal(
+                <motion.div
+                  dir="ltr"
+                  initial={{
+                    opacity: 0,
+                    scale: 0,
+                    originY: -5,
+                  }}
+                  animate={{ opacity: 1, scale: 1, originY: -3 }}
+                  exit={{ opacity: 0, scale: 0, originY: 20 }}
+                  transition={{ ease: "easeInOut", duration: 0.5 }}
+                  className="absolute inset-0 m-auto w-3/5 h-fit px-4 py-7 bg-[linear-gradient(90deg,rgba(255,255,255,1)0%,rgba(0,0,0,1)100%)]  rounded-xl text-left shadow-[0_0_60px_20px_rgba(0,100,200,0.75)] z-50"
+                >
+                  {text?.map((item) => (
+                    <div
+                      key={item}
+                      onClick={() => play(item.toLocaleLowerCase())}
+                      className="flex justify-between px-3 text-xl"
+                    >
+                      <p>{item}:</p>
+                      <p className="text-white">{metadata.meanings[item]}</p>
+                    </div>
+                  ))}
+                </motion.div>,
+                document.body
+              )}
+            </>
+          )}
+        </AnimatePresence>
+        {/* below the page data renders --paragraphs and audios-- */}
+        {metadata?.pageData?.p?.map((item) => (
+          <p key={item.text} className={item.className}>
+            {item.text}
+          </p>
+        ))}
+        {metadata?.pageData?.button?.map((item) => (
+          <button key={crypto.randomUUID()} className={item.className}>
+            🕪
+          </button>
+        ))}
+      </div>
+      <div className="border-t-2 border-t-blue-400 border-dashed text-center">
+        <p className="mx-3 my-1">
+          **برای شنیدن تلفظ جمله، روی <i className="text-blue-800">🕪</i>
+          بزنید.
+        </p>
+      </div>
+    </div>
+  );
+}
