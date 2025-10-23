@@ -3,8 +3,10 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
+import Image from "next/image";
 
 type Metadata = {
+  imgURL: string;
   sentencesAudio: { name: string; url: string }[];
   wordsAudio: { name: string; url: string }[];
   meanings: Record<string, string>;
@@ -41,20 +43,18 @@ export default function Template({ metadata }: { metadata: Metadata }) {
   return (
     <div className="w-dvw h-dvh">
       {/* mapping over audio files all at once with 1 call (pooling) */}
-      {metadata?.sentencesAudio?.map((audio) => (
+      {metadata.sentencesAudio.map((audio) => (
         <audio
           key={audio.name}
-          className="hidden"
           ref={(el) => {
             audios.current[audio.name] = el;
           }}
           src={audio.url}
         />
       ))}
-      {metadata?.wordsAudio?.map((audio) => (
+      {metadata.wordsAudio.map((audio) => (
         <audio
           key={audio.name}
-          className="hidden"
           ref={(el) => {
             audios.current[audio.name] = el;
           }}
@@ -62,7 +62,17 @@ export default function Template({ metadata }: { metadata: Metadata }) {
         />
       ))}
 
-      <div className="w-80 h-[480px] mx-auto relative bg-contain bg-no-repeat bg-[url(https://files.darsbar.ir/pics/7th/lesson1-7th.png)] ">
+      <div
+        className={`w-80 h-[480px] mx-auto relative bg-contain bg-no-repeat`}
+        // style={{ ["--bg"]: `url(${metadata.imgURL})` } as React.CSSProperties}
+      >
+        <Image
+          src={metadata.imgURL}
+          alt="background"
+          fill
+          style={{ objectFit: "cover" }}
+          priority={true}
+        />
         {/* meanings & pointers below */}
         {/* {detailBox(text)} */}
         <AnimatePresence>
@@ -73,7 +83,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ ease: "easeOut", duration: 0.5 }}
-                className="w-dvw h-dvh absolute inset-0 backdrop-blur-sm backdrop-brightness-60 flex items-center justify-center z-10"
+                className="w-full h-full absolute inset-0 backdrop-blur-sm backdrop-brightness-60 flex items-center justify-center z-10"
                 onClick={() => setText(null)}
               />
               {createPortal(
@@ -89,13 +99,24 @@ export default function Template({ metadata }: { metadata: Metadata }) {
                   transition={{ ease: "easeInOut", duration: 0.5 }}
                   className="absolute inset-0 m-auto w-3/5 h-fit px-4 py-7 bg-[linear-gradient(90deg,rgba(255,255,255,1)0%,rgba(0,0,0,1)100%)]  rounded-xl text-left shadow-[0_0_60px_20px_rgba(0,100,200,0.75)] z-50"
                 >
-                  {text?.map((item) => (
+                  {text.map((item) => (
                     <div
                       key={item}
                       onClick={() => play(item.toLocaleLowerCase())}
                       className="flex justify-between px-3 text-xl"
                     >
-                      <p>{item}:</p>
+                      <p
+                        onClick={() =>
+                          play(
+                            item
+                              .toLocaleLowerCase()
+                              .replaceAll(" ", "-")
+                              .replaceAll("'", "")
+                          )
+                        }
+                      >
+                        {item}:
+                      </p>
                       <p className="text-white">{metadata.meanings[item]}</p>
                     </div>
                   ))}
@@ -106,9 +127,9 @@ export default function Template({ metadata }: { metadata: Metadata }) {
           )}
         </AnimatePresence>
         {/* below the page data renders --paragraphs and audios-- */}
-        {metadata?.pageData?.p?.map((item) => (
+        {metadata.pageData.p.map((item) => (
           <p
-            key={item.text}
+            key={crypto.randomUUID()}
             className={item.className}
             onClick={() => {
               setText(item.onClick);
@@ -117,7 +138,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
             {item.text}
           </p>
         ))}
-        {metadata?.pageData?.button?.map((item) => (
+        {metadata.pageData.button.map((item) => (
           <button
             key={crypto.randomUUID()}
             className={item.className}
