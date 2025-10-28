@@ -49,7 +49,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
           ref={(el) => {
             audios.current[audio.name] = el;
           }}
-          src={audio.url}
+          src={`https://files.darsbar.ir/audios${audio.url}`}
         />
       ))}
       {metadata.wordsAudio.map((audio) => (
@@ -58,20 +58,18 @@ export default function Template({ metadata }: { metadata: Metadata }) {
           ref={(el) => {
             audios.current[audio.name] = el;
           }}
-          src={audio.url}
+          src={`https://files.darsbar.ir/audios${audio.url}`}
         />
       ))}
 
-      <div
-        className={`w-80 h-[480px] mx-auto relative bg-contain bg-no-repeat`}
-        // style={{ ["--bg"]: `url(${metadata.imgURL})` } as React.CSSProperties}
-      >
+      <div className={"w-80 h-[480px] mx-auto relative"}>
         <Image
           src={metadata.imgURL}
           alt="background"
           fill
           style={{ objectFit: "cover" }}
           priority={true}
+          className="-z-10"
         />
         {/* meanings & pointers below */}
         {/* {detailBox(text)} */}
@@ -83,7 +81,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ ease: "easeOut", duration: 0.5 }}
-                className="w-full h-full absolute inset-0 backdrop-blur-sm backdrop-brightness-60 flex items-center justify-center z-10"
+                className="w-full h-full absolute inset-0 backdrop-blur-sm backdrop-brightness-60 flex items-center justify-center z-20"
                 onClick={() => setText(null)}
               />
               {createPortal(
@@ -97,13 +95,13 @@ export default function Template({ metadata }: { metadata: Metadata }) {
                   animate={{ opacity: 1, scale: 1, originY: -3 }}
                   exit={{ opacity: 0, scale: 0, originY: 20 }}
                   transition={{ ease: "easeInOut", duration: 0.5 }}
-                  className="absolute inset-0 m-auto w-3/5 h-fit px-4 py-7 bg-[linear-gradient(90deg,rgba(255,255,255,1)0%,rgba(0,0,0,1)100%)]  rounded-xl text-left shadow-[0_0_60px_20px_rgba(0,100,200,0.75)] z-50"
+                  className="absolute inset-0 m-auto w-3/5 h-fit px-4 py-7 bg-[linear-gradient(90deg,rgba(255,255,255,1)0%,rgba(0,0,0,1)100%)]  rounded-xl text-left shadow-[0_0_60px_20px_rgba(0,100,200,0.75)] z-30"
                 >
                   {text.map((item) => (
                     <div
                       key={item}
                       onClick={() => play(item.toLocaleLowerCase())}
-                      className="flex justify-between px-3 text-xl"
+                      className="flex justify-between px-3 text-xl z-40"
                     >
                       <p
                         onClick={() =>
@@ -130,7 +128,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
         {metadata.pageData.p.map((item) => (
           <p
             key={crypto.randomUUID()}
-            className={item.className}
+            className={`w-fit mr-auto text-transparent select-none text-left ${item.className}`}
             onClick={() => {
               setText(item.onClick);
             }}
@@ -141,7 +139,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
         {metadata.pageData.button.map((item) => (
           <button
             key={crypto.randomUUID()}
-            className={item.className}
+            className={`absolute text-green-200 text-[10px] size-4 bg-blue-500 border-blue-500 border-1 rounded-full ${item.className}`}
             onClick={() => {
               if (item.onClick)
                 play(item.onClick[0], item.onClick[1], item.onClick[2]);

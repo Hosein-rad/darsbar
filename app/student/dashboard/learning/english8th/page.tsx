@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function English8th() {
   return (
-    <div className="text-center">
+    <div className="text-center h-screen">
       <Link href={"/student/dashboard/learning/english8th/lesson1"}>
         <h3 className="h-10 mx-10 my-2 text-2xl text-center rounded-2xl bg-green-300">
           Lesson 1: My Nationality
