@@ -11,8 +11,9 @@ const katibeh = Katibeh({
 });
 
 export const metadata: Metadata = {
-  title: "درس‌بار",
-  description: "درسبار درس بار darsbar",
+  title: "درس‌بار | پلتفرم آموزش آنلاین",
+  description:
+    "درسبار پلتفرمی برای یادگیری آنلاین در ایران است. درس‌ها و آموزش‌های متنوع برای دانش‌آموزان راهنمایی متوسطه اول. Darsbar - Persian online learning platform.",
 };
 
 export default function RootLayout({
@@ -22,8 +23,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" dir="rtl">
-      <body className={katibeh.className}>
-        <header className="fixed top-0 h-10 w-screen bg-blue-600 flex justify-between z-50">
+      <body className={`${katibeh.className} flex flex-col min-h-screen bg-blue-200`}>
+        <header className="fixed top-0 h-10 w-[100vw] bg-gradient-to-b from-purple-800 to-transparent flex justify-between z-50">
           <div className="mr-2 flex items-center justify-center gap-3">
             <Link href={"/student/profile"}>
               <Image
@@ -35,14 +36,15 @@ export default function RootLayout({
                 className="size-6 bg-blue-600 rounded-full"
               />
             </Link>
-            <Image
+            {/* DARKMODE ICON BELOW */}
+            {/* <Image
               src={"https://files.darsbar.ir/moon.png"}
               alt="account icon"
               width={24}
               height={24}
               priority={true}
               className="size-6 bg-blue-600 rounded-full"
-            />
+            /> */}
           </div>
           <Link
             href="/student/dashboard"
@@ -58,8 +60,9 @@ export default function RootLayout({
             />
           </Link>
         </header>
-        <main className="mt-10">{children}</main>
-        <footer className="absolute bottom-20 w-screen h-10 bg-black text-white z-50">
+
+        <main className="pt-10 min-h-fit">{children}</main>
+        <footer className="h-10 w-dvw static bg-black text-white text-right p-1">
           Created by:{" "}
           <a className="mr-2" href="https://hosein.dev" target="_blank">
             Hosein.dev

@@ -41,7 +41,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
   };
 
   return (
-    <div className="w-dvw h-dvh">
+    <div>
       {/* mapping over audio files all at once with 1 call (pooling) */}
       {metadata.sentencesAudio.map((audio) => (
         <audio
@@ -101,7 +101,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
                     <div
                       key={item}
                       onClick={() => play(item.toLocaleLowerCase())}
-                      className="flex justify-between px-3 text-xl z-40"
+                      className="flex justify-between px-3 text-xl select-none z-40"
                     >
                       <p
                         onClick={() =>
@@ -110,6 +110,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
                               .toLocaleLowerCase()
                               .replaceAll(" ", "-")
                               .replaceAll("'", "")
+                              .replaceAll(".", "")
                           )
                         }
                       >

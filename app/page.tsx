@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="h-screen flex flex-col justify-center items-center">
+    <div className="flex flex-col justify-center items-center">
       <h1 className="mb-10 text-6xl text-blue-900">درس‌بار</h1>
       <h2 className="text-xl text-center mb-8">
         ابزار کار دانش‌آموزان و معلمان

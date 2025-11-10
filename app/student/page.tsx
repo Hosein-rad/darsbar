@@ -54,9 +54,9 @@ export default function Home() {
   }
 
   return (
-    <div className="h-screen">
+    <>
       <Link
-        className="p-2 pb-4 px-8 bg-red-200 text-black rounded-full"
+        className="absolute top-11 left-1 pb-2 px-3 bg-red-200 text-xs text-black rounded-full"
         href={"./"}
       >
         بازگشت
@@ -64,9 +64,9 @@ export default function Home() {
       <form
         onSubmit={(e) => checkLogin(e)}
         action=""
-        className="h-4/5 flex flex-col my-auto justify-center items-center"
+        className="flex flex-col my-auto mt-8 justify-center items-center"
       >
-        <h1 className="pb-10 text-3xl text-center">
+        <h1 className="pb-5 text-3xl text-center">
           دانش‌آموز عزیز
           <br /> خوش آمدید.
         </h1>
@@ -106,17 +106,17 @@ export default function Home() {
         </button>
         <hr className="w-4/5 h-0.5 mt-7 text-gray-300" />
       </form>
-      <h2 className="mt-[-60px] text-3xl text-center text-red-800">
+      <h2 className="text-3xl text-center text-red-800">
         ‌ثبت نام نکرده‌اید؟؟
       </h2>
       <div className="w-full flex items-center justify-center">
         <Link
           href={"/student/signup"}
-          className="mt-10 pb-2 px-8 bg-gray-800 text-white rounded-full"
+          className="my-6 pb-2 px-8 bg-gray-800 text-white rounded-full"
         >
           ثبت نام
         </Link>
       </div>
-    </div>
+    </>
   );
 }
