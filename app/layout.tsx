@@ -23,7 +23,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" dir="rtl">
-      <body className={`${katibeh.className} flex flex-col min-h-screen bg-blue-200`}>
+      <body
+        className={`${katibeh.className} flex flex-col justify-between min-h-screen bg-blue-200`}
+      >
         <header className="fixed top-0 h-10 w-[100vw] bg-gradient-to-b from-purple-800 to-transparent flex justify-between z-50">
           <div className="mr-2 flex items-center justify-center gap-3">
             <Link href={"/student/profile"}>
@@ -62,7 +64,7 @@ export default function RootLayout({
         </header>
 
         <main className="pt-10 min-h-fit">{children}</main>
-        <footer className="h-10 w-dvw static bg-black text-white text-right p-1">
+        <footer className="h-10 w-dvw bg-black text-white text-right p-1">
           Created by:{" "}
           <a className="mr-2" href="https://hosein.dev" target="_blank">
             Hosein.dev

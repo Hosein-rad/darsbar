@@ -1,15 +1,24 @@
-import prisma from '@/lib/prisma'
+import prisma from "@/lib/prisma";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request): Promise<Response> {
-  const {national_id, phone_number}: {national_id: string, phone_number: string} = await request.json()
+  const {
+    national_id,
+    phone_number,
+  }: { national_id: string; phone_number: string } = await request.json();
   const user = await prisma.student.findUnique({
-  where: { national_id,phone_number },
-})
-  
+    where: { national_id, phone_number },
+  });
+
   if (user?.national_id && user.phone_number) {
-  return NextResponse.json({ success: true, user: user })
+    const cookieStore = await cookies();
+    cookieStore.set("auth", "true", {
+      path: "/",
+      maxAge: 60 * 60 * 24,
+    });
+    return NextResponse.json({ success: true, user: user });
   } else {
-  return NextResponse.json({ success: false})
+    return NextResponse.json({ success: false });
   }
 }
