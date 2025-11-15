@@ -2,20 +2,58 @@
 
 import { useState } from "react";
 
+type userData = {
+  age?: number;
+  branch?: string;
+  city?: string;
+  createdAt?: string;
+  grade?: number;
+  id?: number;
+  name?: string;
+  national_id?: string;
+  phone_number?: string;
+  school?: string;
+  updatedAt?: string;
+};
+
 export default function StudentProfile() {
   const [changedData, setChangedData] = useState({});
+  const [userData, setUserData] = useState<userData>({});
+  // let userData: userData = {};
 
-  console.log(changedData);
+  if (Object.keys(userData).length === 0) {
+    fetch("/api/students/find_user")
+      .then((res) => res.json())
+      .then((data) => {
+        setUserData(() => data.user);
+        console.log(userData.name);
+      });
+  }
+  async function sendRequest(data: Record<string, string | number>) {
+    fetch("/api/students/edit_user", {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+  }
 
   return (
     <div className="w-screen pt-4">
-      <div className="mx-4 flex flex-col gap-1">
+      <form
+        className="mx-4 flex flex-col gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          sendRequest(changedData);
+        }}
+      >
         <div className="flex justify-between">
           <label htmlFor="name">نام: </label>
           <input
             id="name"
             type="text"
-            defaultValue="حسین حسینی"
+            defaultValue={userData.name}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, name: e.target.value }))
             }
@@ -27,7 +65,7 @@ export default function StudentProfile() {
           <input
             id="national_id"
             type="number"
-            defaultValue={"4213215544"}
+            defaultValue={userData.national_id}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, national_id: e.target.value }))
             }
@@ -39,7 +77,7 @@ export default function StudentProfile() {
           <input
             id="phone_number"
             type="text"
-            defaultValue={"09173213456"}
+            defaultValue={userData.phone_number}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, phone_number: e.target.value }))
             }
@@ -51,7 +89,7 @@ export default function StudentProfile() {
           <input
             id="age"
             type="number"
-            defaultValue={"16"}
+            defaultValue={userData.age}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, age: e.target.value }))
             }
@@ -62,7 +100,7 @@ export default function StudentProfile() {
           <label htmlFor="name">شهر: </label>
           <select
             id="city"
-            defaultValue="یاسوج"
+            defaultValue={userData.city}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, city: e.target.value }))
             }
@@ -75,7 +113,7 @@ export default function StudentProfile() {
           <label htmlFor="name">مدرسه: </label>
           <select
             id="school"
-            defaultValue={"تنگاری"}
+            defaultValue={userData.school}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, school: e.target.value }))
             }
@@ -90,7 +128,7 @@ export default function StudentProfile() {
           <label htmlFor="name">کلاس: </label>
           <select
             id="grade"
-            defaultValue={"هفتم"}
+            defaultValue={userData.grade}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, grade: e.target.value }))
             }
@@ -105,7 +143,7 @@ export default function StudentProfile() {
           <label htmlFor="name">شعبه: </label>
           <select
             id="branch"
-            defaultValue={"ج"}
+            defaultValue={userData.branch}
             onChange={(e) =>
               setChangedData((c) => ({ ...c, branch: e.target.value }))
             }
@@ -118,13 +156,15 @@ export default function StudentProfile() {
             <option value="z">بدون شعبه</option>
           </select>
         </div>
-      </div>
-      <div className="mt-8 text-center">
-        <button className="px-5 pb-2 bg-purple-400 text-black rounded-full text-2xl">
-          اعمال تغییرات
-        </button>
-        <p className="m-6 pb-1 text-red-600 text-md border-1 border-black bg-white rounded-sm">حذف حساب کاربری</p>
-      </div>
+        <div className="mt-8 text-center">
+          <button className="px-5 pb-2 bg-purple-400 text-black rounded-full text-2xl">
+            اعمال تغییرات
+          </button>
+          <button className="m-6 pb-1 px-10 text-red-600 text-md border-1 border-black bg-white rounded-sm">
+            حذف حساب کاربری
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

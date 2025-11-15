@@ -419,7 +419,7 @@ export const metadata = {
       },
       {
         text: "welcome to our class.",
-        onClick: ["welcome", "to", "our", "class"],
+        onClick: ["Welcome", "to", "our", "class"],
         className: "h-3 ml-18 mt-1 text-sm",
       },
       {

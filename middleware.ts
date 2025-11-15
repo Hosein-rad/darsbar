@@ -3,8 +3,7 @@ import type { NextRequest } from "next/server";
 
 export function middleware(req: NextRequest) {
   const authCookie = req.cookies.get("auth");
-  const url = req.nextUrl.clone();
-  const path = url.pathname;
+  const path = req.nextUrl.clone().pathname;
 
   if (path === "/student" || path === "/student/signup") {
     return NextResponse.next();

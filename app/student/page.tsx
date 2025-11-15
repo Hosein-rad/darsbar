@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function Home() {
   const [national_id, setNational_id] = useState<string | undefined>();
   const [phone_number, setPhone_number] = useState<string | undefined>();
-  // const [userInfo, setUserInfo] = useState({});
-  const router = useRouter();
 
   function checkEntry() {
     const badEntry: string[] = [];
@@ -43,7 +40,7 @@ export default function Home() {
         .then((data) => data.json())
         .then((user) => {
           if (user.success) {
-            router.push("/student/dashboard");
+            window.location.href = "/student/dashboard";
           } else {
             alert(
               "دانش آموزی با این اطلاعات یافت نشد.\n اگر ثبت نام نکرده اید، اقدام کنید. "

@@ -11,9 +11,15 @@ export async function POST(request: Request): Promise<Response> {
     where: { national_id, phone_number },
   });
 
+  const userID = user?.id;
+
   if (user?.national_id && user.phone_number) {
     const cookieStore = await cookies();
     cookieStore.set("auth", "true", {
+      path: "/",
+      maxAge: 60 * 60 * 24,
+    });
+    cookieStore.set("userID", String(userID), {
       path: "/",
       maxAge: 60 * 60 * 24,
     });

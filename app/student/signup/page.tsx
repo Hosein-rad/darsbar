@@ -82,11 +82,14 @@ export default function Signup() {
         body: JSON.stringify(userInfo),
       })
         .then((data) => data.json())
-        .then((user) =>
-          user?.success
-            ? alert("ثبت شد!")
-            : alert("مشکلی پیش آمد! لطفا دوباره امتحان کنید")
-        );
+        .then((user) => {
+          if (user?.success) {
+            window.location.href = "/student";
+            alert("ثبت شد!");
+          } else {
+            alert("مشکلی پیش آمد! لطفا دوباره امتحان کنید");
+          }
+        });
     }
   }
   return (
