@@ -62,6 +62,7 @@ export default function Signup() {
     return badEntry;
   }
 
+  // Posts the data entered by user, to api, to be saved in DB
   async function postData(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const badEntry = checkEntry(userInfo);

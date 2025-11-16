@@ -28,6 +28,7 @@ export default function StudentProfile() {
         console.log(userData.name);
       });
   }
+  
   async function sendRequest(data: Record<string, string | number>) {
     fetch("/api/students/edit_user", {
       method: "POST",
