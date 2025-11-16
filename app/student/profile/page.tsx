@@ -19,7 +19,6 @@ type userData = {
 export default function StudentProfile() {
   const [changedData, setChangedData] = useState({});
   const [userData, setUserData] = useState<userData>({});
-  // let userData: userData = {};
 
   if (Object.keys(userData).length === 0) {
     fetch("/api/students/find_user")
@@ -73,7 +72,7 @@ export default function StudentProfile() {
           />
         </div>
         <div className="flex justify-between">
-          <label htmlFor="name">تلفن: </label>
+          <label htmlFor="phone_number">تلفن: </label>
           <input
             id="phone_number"
             type="text"
@@ -97,26 +96,28 @@ export default function StudentProfile() {
           />
         </div>
         <div className="flex justify-between">
-          <label htmlFor="name">شهر: </label>
+          <label htmlFor="city">شهر: </label>
           <select
             id="city"
-            defaultValue={userData.city}
-            onChange={(e) =>
-              setChangedData((c) => ({ ...c, city: e.target.value }))
-            }
+            value={userData.city}
+            onChange={(e) => {
+              setUserData((c) => ({ ...c, city: e.target.value }));
+              setChangedData((c) => ({ ...c, city: e.target.value }));
+            }}
             className="px-2 pb-1 w-2/3 h-full bg-white rounded-full"
           >
             <option value="Yasuj">یاسوج</option>
           </select>
         </div>
         <div className="flex justify-between">
-          <label htmlFor="name">مدرسه: </label>
+          <label htmlFor="school">مدرسه: </label>
           <select
             id="school"
-            defaultValue={userData.school}
-            onChange={(e) =>
-              setChangedData((c) => ({ ...c, school: e.target.value }))
-            }
+            value={userData.school}
+            onChange={(e) => {
+              setUserData((c) => ({ ...c, school: e.target.value }));
+              setChangedData((c) => ({ ...c, school: e.target.value }));
+            }}
             className="px-2 pb-1 w-2/3 h-full bg-white rounded-full"
           >
             <option value="tangari">تنگاری</option>
@@ -125,13 +126,14 @@ export default function StudentProfile() {
           </select>
         </div>
         <div className="flex justify-between">
-          <label htmlFor="name">کلاس: </label>
+          <label htmlFor="grade">کلاس: </label>
           <select
             id="grade"
-            defaultValue={userData.grade}
-            onChange={(e) =>
-              setChangedData((c) => ({ ...c, grade: e.target.value }))
-            }
+            value={userData.grade}
+            onChange={(e) => {
+              setUserData((c) => ({ ...c, grade: Number(e.target.value) }));
+              setChangedData((c) => ({ ...c, grade: e.target.value }));
+            }}
             className="px-2 pb-1 w-2/3 h-full bg-white rounded-full"
           >
             <option value="7">هفتم</option>
@@ -140,13 +142,14 @@ export default function StudentProfile() {
           </select>
         </div>
         <div className="flex justify-between">
-          <label htmlFor="name">شعبه: </label>
+          <label htmlFor="branch">شعبه: </label>
           <select
             id="branch"
-            defaultValue={userData.branch}
-            onChange={(e) =>
-              setChangedData((c) => ({ ...c, branch: e.target.value }))
-            }
+            value={userData.branch}
+            onChange={(e) => {
+              setUserData((c) => ({ ...c, branch: e.target.value }));
+              setChangedData((c) => ({ ...c, branch: e.target.value }));
+            }}
             className="px-2 pb-1 w-2/3 h-full bg-white rounded-full"
           >
             <option value="a">الف</option>
