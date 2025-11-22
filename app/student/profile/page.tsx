@@ -23,12 +23,9 @@ export default function StudentProfile() {
   if (Object.keys(userData).length === 0) {
     fetch("/api/students/find_user")
       .then((res) => res.json())
-      .then((data) => {
-        setUserData(() => data.user);
-        console.log(userData.name);
-      });
+      .then((data) => setUserData(() => data.user));
   }
-  
+
   async function sendRequest(data: Record<string, string | number>) {
     fetch("/api/students/edit_user", {
       method: "POST",
@@ -36,7 +33,13 @@ export default function StudentProfile() {
         "Content-type": "application/json",
       },
       body: JSON.stringify(data),
-    });
+    })
+      .then((res) => res.json())
+      .then((data) =>
+        data.success
+          ? alert("اطلاعات ثبت شد")
+          : alert("خطا. لطفا دوباره امتحان کنید")
+      );
   }
 
   return (
@@ -45,7 +48,11 @@ export default function StudentProfile() {
         className="mx-4 flex flex-col gap-1"
         onSubmit={(e) => {
           e.preventDefault();
-          sendRequest(changedData);
+          if (Object.keys(changedData).length) {
+            sendRequest(changedData);
+          } else {
+            alert("اطلاعات تغییری نکرده است");
+          }
         }}
       >
         <div className="flex justify-between">
