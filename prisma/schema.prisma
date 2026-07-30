@@ -1,40 +1,50 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"      
   url      = env("DATABASE_URL")
 }
 
-model Student {
-  id Int @id @default(autoincrement())
-  name String
-  age Int
-  national_id String @unique
-  phone_number String
-  school String
-  grade Int
-  branch String?
-  city String @default("Yasuj")
-  createdAt DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+  PARENT   
 }
 
-model Teacher {
-  id Int @id @default(autoincrement())
-  name String
-  age Int
-  national_id String @unique
-  personal_id String @unique
-  phone_number String
-  city String @default("Yasuj")
-  createdAt DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String    
+  name          String
+  role          Role      @default(STUDENT)
+  isApproved    Boolean   @default(false) 
+  
+  
+  studentsTaught StudentTeacher[] @relation("teacher") 
+  teachers       StudentTeacher[] @relation("student") 
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+
+model StudentTeacher {
+  id          String   @id @default(cuid())
+  studentId   String
+  teacherId   String
+  
+  
+  student     User     @relation("student", fields: [studentId], references: [id], onDelete: Cascade)
+  teacher     User     @relation("teacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  
+  
+  level       String?  
+  notes       String?  
+  
+  joinedAt    DateTime @default(now())
+  
+  @@unique([studentId, teacherId]) 
 }

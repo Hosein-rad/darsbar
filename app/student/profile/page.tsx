@@ -42,6 +42,24 @@ export default function StudentProfile() {
       );
   }
 
+  async function deleteUser() {
+    // "are you sure" pop-up window.
+    fetch("api/students/delete_user", {
+      method: "GET",
+      headers: {
+        "Content-type": "application/json",
+      },
+    })
+      .then((data) => data.json())
+      .then((user) => {
+        if (user.success) {
+          window.location.href = "/student";
+        } else {
+          alert("حذف کاربر انجام نشد! \br لطفا مجددا امتحان کنید.");
+        }
+      });
+  }
+
   return (
     <div className="w-screen pt-4">
       <form
@@ -171,11 +189,16 @@ export default function StudentProfile() {
           <button className="px-5 pb-2 bg-purple-400 text-black rounded-full text-2xl">
             اعمال تغییرات
           </button>
-          <button className="m-6 pb-1 px-10 text-red-600 text-md border-1 border-black bg-white rounded-sm">
-            حذف حساب کاربری
-          </button>
         </div>
       </form>
+      <button
+        onClick={() => {
+          deleteUser();
+        }}
+        className="my-7 mx-6 pb-1 px-10 text-center text-red-600 text-md border-1 border-black bg-white rounded-sm"
+      >
+        حذف حساب کاربری
+      </button>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export default function English7th() {
         </h3>
       </Link>
       <Link href={"/student/dashboard/learning/english7th/lesson2"}>
-        <h3 className="h-10 mx-10 my-2 text-2xl text-center rounded-2xl bg-purple-300">
+        <h3 className="h-10 mx-10 my-2 text-2xl text-center rounded-2xl jus bg-purple-300">
           Lesson 2: My Classmates
         </h3>
       </Link>

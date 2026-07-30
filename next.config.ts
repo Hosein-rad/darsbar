@@ -5,9 +5,9 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'files.darsbar.ir',
-        pathname: '/**',
+        protocol: "https",
+        hostname: "files.darsbar.ir",
+        pathname: "/**",
       },
     ],
   },

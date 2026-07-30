@@ -19,7 +19,6 @@ export default function Home() {
           <br />
           آموز
         </Link>
-
         <Link
           className="size-[40dvw] flex mx-auto justify-center items-center border-4 rounded-3xl bg-blue-100 hover:scale-110 text-center text-3xl"
           href="/teacher"

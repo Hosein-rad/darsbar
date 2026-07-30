@@ -53,7 +53,7 @@ export default function Home() {
   return (
     <>
       <Link
-        className="absolute top-11 left-1 pb-2 px-3 bg-red-200 text-xs text-black rounded-full"
+        className="pb-2 m-2 px-3 bg-red-200 text-xs text-black rounded-full"
         href={"./"}
       >
         بازگشت

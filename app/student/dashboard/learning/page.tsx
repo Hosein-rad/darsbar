@@ -7,11 +7,12 @@ export default function Learning() {
       {/* MAKE A DROP MENU FOR EACH GRADE (default opened grade = student.grade) */}
       {/* Refactor the repetitive code */}
       <div className="my-5">
-        <div className="w-11/12 h-10 mx-auto bg-blue-300 rounded-t-2xl flex justify-between">
+        <div className="w-11/12 h-10 mx-auto bg-blue-400 rounded-t-2xl flex justify-between">
           <p className="mx-5 text-xl">هفتم</p>
           <svg
-            width="30pt"
-            height="30pt"
+            className="m-1 p-1 bg-blue-300 rounded-full cursor-pointer"
+            width="25pt"
+            height="25pt"
             viewBox="0 0 48.000000 48.000000"
             preserveAspectRatio="xMidYMid meet"
           >
@@ -35,14 +36,14 @@ export default function Learning() {
             انگلیسی
           </Link>
           <Link
-            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl"
+            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl cursor-not-allowed"
             href={""}
             aria-disabled
           >
             علوم
           </Link>
           <Link
-            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl"
+            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl cursor-not-allowed"
             href={""}
           >
             ریاضی
@@ -50,11 +51,12 @@ export default function Learning() {
         </div>
       </div>
       <div className="my-5">
-        <div className="w-11/12 h-10 mx-auto bg-blue-300 rounded-t-2xl flex justify-between">
+        <div className="w-11/12 h-10 mx-auto bg-blue-400 rounded-t-2xl flex justify-between">
           <p className="mx-5 text-xl">هشتم</p>
           <svg
-            width="30pt"
-            height="30pt"
+            className="m-1 p-1 bg-blue-300 rounded-full cursor-pointer"
+            width="25pt"
+            height="25pt"
             viewBox="0 0 48.000000 48.000000"
             preserveAspectRatio="xMidYMid meet"
           >
@@ -78,14 +80,14 @@ export default function Learning() {
             انگلیسی
           </Link>
           <Link
-            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl"
+            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl cursor-not-allowed"
             href={""}
             aria-disabled
           >
             علوم
           </Link>
           <Link
-            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl"
+            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl cursor-not-allowed"
             href={""}
           >
             ریاضی
@@ -93,11 +95,12 @@ export default function Learning() {
         </div>
       </div>
       <div className="my-5">
-        <div className="w-11/12 h-10 mx-auto bg-blue-300 rounded-t-2xl flex justify-between">
+        <div className="w-11/12 h-10 mx-auto bg-blue-400 rounded-t-2xl flex justify-between">
           <p className="mx-5 text-xl">نهم</p>
           <svg
-            width="30pt"
-            height="30pt"
+            className="m-1 p-1 bg-blue-300 rounded-full cursor-pointer"
+            width="25pt"
+            height="25pt"
             viewBox="0 0 48.000000 48.000000"
             preserveAspectRatio="xMidYMid meet"
           >
@@ -121,14 +124,14 @@ export default function Learning() {
             انگلیسی
           </Link>
           <Link
-            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl"
+            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl cursor-not-allowed"
             href={""}
             aria-disabled
           >
             علوم
           </Link>
           <Link
-            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl"
+            className="m-2 w-20 h-9 text-center bg-gray-300 rounded-3xl cursor-not-allowed"
             href={""}
           >
             ریاضی
@@ -136,7 +139,7 @@ export default function Learning() {
         </div>
       </div>
 
-      <p className="my-4 w-dvw h-10 bg-purple-300 text-xl text-center">
+      <p className="my-4 w-full h-10 bg-purple-300 text-xl text-center">
         *دروس خاکستری، به زودی اضافه خواهند شد.
       </p>
     </div>

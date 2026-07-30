@@ -22,23 +22,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" dir="rtl">
+    <html lang="fa" dir="rtl">
       <body
         className={`${katibeh.className} flex flex-col justify-between min-h-screen bg-blue-200`}
       >
-        <header className="fixed top-0 h-10 w-[100vw] bg-gradient-to-b from-purple-800 to-transparent flex justify-between z-50">
+        <header className="fixed my-auto top-0 h-14 w-full bg-linear-to-b from-black to-purple-800/60 flex justify-between items-center z-50">
           <div className="mr-2 flex items-center justify-center gap-3">
             <Link href={"/student/profile"}>
               <Image
                 src={"https://files.darsbar.ir/acc-icon.png"}
                 alt="account icon"
-                width={24}
-                height={24}
+                width={30}
+                height={30}
                 priority={true}
-                className="size-6 bg-blue-600 rounded-full"
+                className="size-7 bg-blue-500 rounded-full"
               />
             </Link>
-            {/* DARKMODE ICON BELOW */}
+            {/* DARKMODE ICON */}
             {/* <Image
               src={"https://files.darsbar.ir/moon.png"}
               alt="account icon"
@@ -58,16 +58,15 @@ export default function RootLayout({
               width={24}
               height={24}
               priority={true}
-              className="ml-2 m-auto size-6 bg-blue-600 rounded-full"
+              className="ml-2 m-auto size-7 bg-blue-600 rounded-full"
             />
           </Link>
         </header>
 
-        <main className="pt-10 min-h-fit">{children}</main>
-        <footer className="h-10 w-dvw bg-black text-white text-right p-1">
-          Created by:{" "}
+        <main className="pt-14 min-h-fit">{children}</main>
+        <footer className="h-10 w-full bg-black text-white text-right p-1">
           <a className="mr-2" href="https://hosein.dev" target="_blank">
-            Hosein.dev
+            Created by: Hosein.dev
           </a>
         </footer>
       </body>

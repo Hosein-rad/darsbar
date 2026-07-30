@@ -62,7 +62,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
         />
       ))}
 
-      <div className={"w-80 h-[480px] mx-auto relative"}>
+      <div className={"w-80 h-120 mx-auto relative"}>
         <Image
           src={metadata.imgURL}
           alt="background"
@@ -140,7 +140,7 @@ export default function Template({ metadata }: { metadata: Metadata }) {
         {metadata.pageData.button.map((item) => (
           <button
             key={crypto.randomUUID()}
-            className={`absolute text-green-200 text-[10px] size-4 bg-blue-500 border-blue-500 border-1 rounded-full ${item.className}`}
+            className={`absolute text-green-200 text-[10px] size-4 bg-blue-500 border-blue-500 border rounded-full ${item.className}`}
             onClick={() => {
               if (item.onClick)
                 play(item.onClick[0], item.onClick[1], item.onClick[2]);
