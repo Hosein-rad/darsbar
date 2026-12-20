@@ -14,9 +14,9 @@ Open http://localhost:8765.
 
 All accounts use PIN `1234` (Persian and Arabic digits are accepted).
 
-- Teacher: `Hossein Nokte Rad`
-- Student: `mohammad.zare`
-- Student: `reza.sinaei`
+- Teacher: `hrad` (Hossein Nokte Rad)
+- Student: `stud1` (Mohammad Zare)
+- Student: `stud2` (Reza Nokte Sinaei)
 
 The login screen lets you select a demo account directly.
 

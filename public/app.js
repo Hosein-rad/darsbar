@@ -7,6 +7,9 @@ const STORAGE_KEY = 'darsbar.demo.v2';
 const SESSION_KEY = 'darsbar.demo.session';
 const DRAFT_KEY = 'darsbar.demo.draft';
 const accounts = ['Hossein Nokte Rad', 'mohammad.zare', 'reza.sinaei'];
+// Keep internal account IDs stable so existing results and drafts are preserved.
+const usernames = ['hrad', 'stud1', 'stud2'];
+const username = id => usernames[accounts.indexOf(id)] || '';
 const teacherId = accounts[0];
 let storageWarning = false;
 
@@ -97,7 +100,7 @@ function getDraft() {
 const repository = {
   async login(name, pin) {
     const ascii = pin.replace(/[۰-۹٠-٩]/g, d => String(d.charCodeAt(0) % 16));
-    return ascii === '1234' ? accounts.find(a => a.toLowerCase() === name.trim().toLowerCase()) || null : null;
+    return ascii === '1234' ? accounts[usernames.indexOf(name.trim().toLowerCase())] || null : null;
   },
   list() {
     return normalizeResults(volatileResults ? memoryResults : read(STORAGE_KEY, memoryResults));
@@ -132,7 +135,7 @@ function view(html, {focus=true} = {}) {
 }
 function login(preserved = {}) {
   role = null; attempt = null; screen = 'login';
-  view('<section class="login-panel"><div class="login-art"><div class="art-copy"><span class="art-mark">'+icon('book',24)+'</span><h2>'+t('هر روز، یک قدم جلوتر.','A little better every day.')+'</h2><p>'+t('تمرین‌های کوتاه برای ساختن عادت‌های بزرگ.','Small lessons. Lasting progress.')+'</p></div></div><div class="login-content"><form novalidate><span class="eyebrow">'+t('یادگیری زبان انگلیسی','English learning')+'</span><h1>'+t('خوش اومدی!','Welcome back.')+'</h1><p class="muted">'+t('برای ادامه، وارد حساب درس‌بارت شو.','Sign in to pick up where you left off.')+'</p><label for="username">'+t('نام کاربری','Username')+'</label><input id="username" dir="ltr" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="'+t('نام کاربری را وارد کن','Enter your username')+'" required><label for="pin">'+t('رمز ورود','PIN')+'</label><div class="password-field"><input id="pin" dir="ltr" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="'+t('رمز چهاررقمی','4-digit PIN')+'" required><button type="button" class="password-toggle" data-do="show-pin" aria-label="'+t('نمایش رمز','Show PIN')+'" aria-pressed="false">'+icon('eye')+'</button></div><p class="form-error" role="alert"></p><button class="primary full" type="submit">'+t('ورود به درس‌بار','Sign in')+icon('arrow')+'</button><details class="demo"><summary>'+t('حساب‌های آزمایشی','Demo accounts')+'</summary><p>'+t('برای پر کردن فرم، یک حساب را انتخاب کن.','Select an account to fill the form.')+'</p>'+accounts.map((a,i)=>'<button type="button" class="demo-user" data-do="demo" data-i="'+i+'"><span>'+ (i?t('دانش‌آموز','Student'):t('معلم','Teacher'))+'</span><bdi>'+esc(a)+'</bdi>'+icon('arrow',15)+'</button>').join('')+'<p class="demo-pin">'+t('رمز همهٔ حساب‌ها:','All PINs:')+' <bdi>1234</bdi></p></details></form></div></section>');
+  view('<section class="login-panel"><div class="login-art"><div class="art-copy"><span class="art-mark">'+icon('book',24)+'</span><h2>'+t('هر روز، یک قدم جلوتر.','A little better every day.')+'</h2><p>'+t('تمرین‌های کوتاه برای ساختن عادت‌های بزرگ.','Small lessons. Lasting progress.')+'</p></div></div><div class="login-content"><form novalidate><span class="eyebrow">'+t('یادگیری زبان انگلیسی','English learning')+'</span><h1>'+t('خوش اومدی!','Welcome back.')+'</h1><p class="muted">'+t('برای ادامه، وارد حساب درس‌بارت شو.','Sign in to pick up where you left off.')+'</p><label for="username">'+t('نام کاربری','Username')+'</label><input id="username" dir="ltr" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="'+t('نام کاربری را وارد کن','Enter your username')+'" required><label for="pin">'+t('رمز ورود','PIN')+'</label><div class="password-field"><input id="pin" dir="ltr" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="'+t('رمز چهاررقمی','4-digit PIN')+'" required><button type="button" class="password-toggle" data-do="show-pin" aria-label="'+t('نمایش رمز','Show PIN')+'" aria-pressed="false">'+icon('eye')+'</button></div><p class="form-error" role="alert"></p><button class="primary full" type="submit">'+t('ورود به درس‌بار','Sign in')+icon('arrow')+'</button><details class="demo"><summary>'+t('حساب‌های آزمایشی','Demo accounts')+'</summary><p>'+t('برای پر کردن فرم، یک حساب را انتخاب کن.','Select an account to fill the form.')+'</p>'+usernames.map((a,i)=>'<button type="button" class="demo-user" data-do="demo" data-i="'+i+'"><span>'+ (i?t('دانش‌آموز','Student'):t('معلم','Teacher'))+'</span><bdi>'+esc(a)+'</bdi>'+icon('arrow',15)+'</button>').join('')+'<p class="demo-pin">'+t('رمز همهٔ حساب‌ها:','All PINs:')+' <bdi>1234</bdi></p></details></form></div></section>');
   const form = main.querySelector('form');
   form.elements.user.value = preserved.user || '';
   form.elements.pin.value = preserved.pin || '';
@@ -205,7 +208,7 @@ function teacher(results) {
   view('<div class="dashboard-title"><div><span class="eyebrow">'+t('داشبورد معلم','Teacher dashboard')+'</span><h1>'+t('بررسی تکالیف','Homework review')+'</h1><p class="muted">'+t('پیشرفت دانش‌آموزان و نتایج تمرین‌ها در یک نگاه.','Student progress and practice results at a glance.')+'</p></div><button class="secondary refresh" data-do="home">'+icon('history',18)+t('به‌روزرسانی','Refresh')+'</button></div><div class="stats">'+statsCard(t('دانش‌آموزان','Students'),n(students.length),'users','mint')+statsCard(t('تمرین‌های ثبت‌شده','Submissions'),n(results.length),'book','amber')+statsCard(t('میانگین نمره','Average score'),avg,'target','lilac')+'</div><section class="teacher-overview"><div><h2>'+t('پیشرفت کلاس','Class progress')+'</h2><p class="muted">'+t(n(completed)+' از '+n(students.length*lessons.length)+' درس تکمیل شده است.',completed+' of '+students.length*lessons.length+' assigned lessons completed.')+'</p></div><div class="class-progress"><strong>'+n(Math.round(completed/(students.length*lessons.length)*100))+'%</strong><progress value="'+completed+'" max="'+students.length*lessons.length+'" aria-label="'+t('پیشرفت کلاس','Class progress')+'"></progress></div></section>'+classBreakdown(results)+'<div class="section-head"><div><h2>'+t('دانش‌آموزان','Students')+'</h2><p class="muted">'+t('برای مرور پاسخ‌ها، روی هر تمرین بزن.','Open any submission to review answers.')+'</p></div><label class="filter"><span class="sr-only">'+t('فیلتر دانش‌آموز','Filter students')+'</span><select id="student-filter"><option value="all">'+t('همهٔ دانش‌آموزان','All students')+'</option>'+students.map((id,i)=>'<option value="'+esc(id)+'" '+(teacherFilter===id?'selected':'')+'>'+esc(person(id))+'</option>').join('')+'</select></label></div><div class="student-list">'+students.filter(id=>teacherFilter==='all'||teacherFilter===id).map(id=>{
     const rows=results.filter(r=>r.student===id);
     const count=new Set(rows.map(r=>r.lesson)).size;
-    return '<section class="student-card"><div class="student-card-head"><div class="student-ident"><span class="student-avatar">'+esc(person(id).charAt(0))+'</span><div><h3>'+esc(person(id))+'</h3><p class="muted"><bdi>'+esc(id)+'</bdi></p></div></div><div class="student-progress"><span>'+n(count)+' / '+n(lessons.length)+' '+t('درس','lessons')+'</span><progress max="'+lessons.length+'" value="'+count+'" aria-label="'+t('درس‌های تکمیل‌شده','Lessons completed')+'"></progress></div></div>'+(rows.length?rows.map(resultRow).join(''):'<div class="empty">'+icon('history')+'<span>'+t('هنوز تمرینی تحویل نداده است.','No submissions yet.')+'</span></div>')+'</section>';
+    return '<section class="student-card"><div class="student-card-head"><div class="student-ident"><span class="student-avatar">'+esc(person(id).charAt(0))+'</span><div><h3>'+esc(person(id))+'</h3><p class="muted"><bdi>'+esc(username(id))+'</bdi></p></div></div><div class="student-progress"><span>'+n(count)+' / '+n(lessons.length)+' '+t('درس','lessons')+'</span><progress max="'+lessons.length+'" value="'+count+'" aria-label="'+t('درس‌های تکمیل‌شده','Lessons completed')+'"></progress></div></div>'+(rows.length?rows.map(resultRow).join(''):'<div class="empty">'+icon('history')+'<span>'+t('هنوز تمرینی تحویل نداده است.','No submissions yet.')+'</span></div>')+'</section>';
   }).join('')+'</div>');
   main.querySelector('#student-filter').value=teacherFilter;
   main.querySelector('#student-filter').onchange=e=>{teacherFilter=e.target.value;teacher(results);main.querySelector('#student-filter').focus();};
@@ -271,7 +274,7 @@ document.addEventListener('click',async e=>{
     }
     case 'demo': {
       const form=main.querySelector('form');
-      form.elements.user.value=accounts[Number(b.dataset.i)]||'';
+      form.elements.user.value=usernames[Number(b.dataset.i)]||'';
       form.elements.pin.value='1234';form.querySelector('[role=alert]').textContent='';
       form.querySelector('[type=submit]').focus();return;
     }

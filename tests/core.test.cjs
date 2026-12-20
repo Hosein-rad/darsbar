@@ -13,10 +13,11 @@ function harness(storageError=false){
 }
 test('all PIN digit systems and case-insensitive accounts',async()=>{
  const {run}=harness();
- assert.equal(await run("repository.login('  MOHAMMAD.ZARE  ','۱۲۳۴')"),'mohammad.zare');
- assert.equal(await run("repository.login('reza.sinaei','١٢٣٤')"),'reza.sinaei');
- assert.equal(await run("repository.login('Hossein Nokte Rad','1234')"),'Hossein Nokte Rad');
- assert.equal(await run("repository.login('reza.sinaei','1235')"),null);
+ assert.equal(await run("repository.login('  STUD1  ','۱۲۳۴')"),'mohammad.zare');
+ assert.equal(await run("repository.login('stud2','١٢٣٤')"),'reza.sinaei');
+ assert.equal(await run("repository.login('hrad','1234')"),'Hossein Nokte Rad');
+ assert.equal(await run("repository.login('stud2','1235')"),null);
+ assert.equal(await run("repository.login('mohammad.zare','1234')"),null);
 });
 test('grade every lesson precisely and reject invalid attempts',()=>{
  const {run}=harness();
