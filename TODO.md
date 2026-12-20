@@ -1,3 +1,0 @@
-- Loading Skeleton
-- "upcoming classes" list for students
-- 
