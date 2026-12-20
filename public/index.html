@@ -7,6 +7,13 @@
   <meta name="description" content="Darsbar — English practice for students and homework review for teachers.">
   <title>درس‌بار · تمرین انگلیسی</title>
   <link rel="icon" href="data:,">
+  <script>
+    try {
+      const mode = localStorage.getItem('darsbar.theme')
+      document.documentElement.dataset.theme = mode === 'light' || mode === 'dark'
+        ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    } catch {}
+  </script>
   <link rel="stylesheet" href="style.css">
   <script defer src="lessons.js"></script>
   <script defer src="app.js"></script>

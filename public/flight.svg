@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620">
+<defs>
+<linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#101445"/><stop offset=".54" stop-color="#4f34b4"/><stop offset="1" stop-color="#1b1552"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#2afffa" stop-opacity=".8"/><stop offset="1" stop-color="#656dff" stop-opacity="0"/></radialGradient>
+<linearGradient id="ice" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#70fbff"/></linearGradient>
+<linearGradient id="fold" x2="1" y2=".8"><stop stop-color="#6369ff"/><stop offset="1" stop-color="#c5eaff"/></linearGradient>
+<linearGradient id="tail"><stop stop-color="#9c71ff" stop-opacity="0"/><stop offset=".62" stop-color="#978aff"/><stop offset="1" stop-color="#9efffe"/></linearGradient>
+<radialGradient id="planet" cx=".2" cy=".2" r=".9"><stop stop-color="#ffd6ff"/><stop offset=".4" stop-color="#b677ff"/><stop offset="1" stop-color="#4527ae"/></radialGradient>
+<path id="spark" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12" fill="#fff"/>
+<pattern width="133" height="107" patternUnits="userSpaceOnUse" id="dots"><g fill="#e1edff"><circle cx="32" cy="33" r="1.2"/><circle cx="72" cy="16" r=".6"/><circle cx="92" cy="73" r="1"/><circle cx="13" cy="88" r=".8"/></g></pattern>
+<filter id="blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
+<path id="arc" d="M-20 435Q325 450 212 336C120 246 18 372 147 360Q209 353 260 271"/>
+</defs>
+<rect width="500" height="620" fill="url(#sky)"/>
+<circle cx="285" cy="220" r="254" fill="url(#halo)"/>
+<rect width="500" height="620" fill="url(#dots)" opacity=".8"/>
+<g fill="none" stroke="#cbcfff" opacity=".26" transform="rotate(-32 250 230)">
+<ellipse cx="250" cy="230" rx="340" ry="131"/><ellipse cx="250" cy="230" rx="333" ry="116" stroke-dasharray="3 7"/>
+<ellipse cx="250" cy="230" rx="265" ry="177"/></g>
+<circle cx="91" cy="112" r="24" fill="url(#planet)"/>
+<path d="M67 115C18 157 160 94 110 102" fill="none" stroke="#ffc9ff" stroke-width="2"/>
+<circle cx="412" cy="324" r="14" fill="url(#planet)"/>
+<use href="#spark" x="146" y="169"/><use href="#spark" x="374" y="78"/><use href="#spark" x="314" y="361"/><use href="#spark" x="60" y="265"/>
+<g fill="none" stroke="url(#tail)"><use href="#arc" stroke-width="11" filter="url(#blur)"/><use href="#arc" stroke-width="3"/><use href="#arc" transform="translate(-5 9)" opacity=".6"/></g>
+<path d="M123 209L387 114 297 318 244 256Z" fill="#63fffa" filter="url(#blur)"/>
+<path d="M123 209L387 114 222 237Z" fill="url(#ice)"/>
+<path d="M222 237L387 114 248 251 227 298Z" fill="#5862da"/>
+<path d="M227 298L248 251 273 267Z" fill="#292077"/>
+<path d="M248 251L387 114 297 318Z" fill="url(#fold)"/>
+<path d="M123 209L387 114 297 318M248 251L387 114" fill="none" stroke="#f4ffff" stroke-width="2"/>
+</svg>

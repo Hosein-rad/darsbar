@@ -123,12 +123,24 @@ function saveDraft() {
 function notice() {
   return storageWarning ? '<aside class="notice">'+icon('alert')+'<span>'+t('ذخیره‌سازی مرورگر در دسترس نیست یا داده‌های قبلی خراب شده‌اند. ممکن است با بستن صفحه، داده‌ها از بین بروند.','Browser storage is unavailable or previous data was invalid. Progress may be lost when this page closes.')+'</span></aside>' : '';
 }
+function themeButton() {
+  const dark=document.documentElement.dataset.theme==='dark';
+  const label=dark?t('حالت روشن','Light mode'):t('حالت تاریک','Dark mode');
+  const shape=dark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+    : '<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>';
+  return '<button class="icon-button theme" data-do="theme" title="'+label+'" aria-label="'+label+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg></button>';
+}
+function themeColor() {
+  document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme==='dark'?'#0c0e1c':'#f6f6ff';
+}
 function view(html, {focus=true} = {}) {
   document.documentElement.lang = t('fa','en');
   document.documentElement.dir = t('rtl','ltr');
   document.title = t('درس‌بار | تمرین انگلیسی','Darsbar | English practice');
   document.querySelector('.skip').textContent = t('رفتن به محتوای اصلی','Skip to main content');
-  header.innerHTML = '<div class="topbar"><button class="brand" data-do="'+(role?'home':'login')+'" aria-label="'+t('درس‌بار، صفحهٔ اصلی','Darsbar home')+'">'+brand()+'</button><div class="header-actions"><button class="icon-button language" data-do="lang" aria-label="'+t('تغییر زبان به انگلیسی','Switch language to Persian')+'">'+icon('globe')+'<span>'+t('EN','فارسی')+'</span></button>'+(role?'<span class="user-chip"><span class="avatar">'+esc(person(role).charAt(0))+'</span><span><b>'+esc(person(role))+'</b><small>'+ (role===teacherId?t('معلم','Teacher'):t('دانش‌آموز','Student'))+'</small></span></span><button class="icon-button logout" data-do="logout" aria-label="'+t('خروج','Sign out')+'">'+icon('logout')+'<span>'+t('خروج','Sign out')+'</span></button>':'')+'</div></div>';
+  header.innerHTML = '<div class="topbar"><button class="brand" data-do="'+(role?'home':'login')+'" aria-label="'+t('درس‌بار، صفحهٔ اصلی','Darsbar home')+'">'+brand()+'</button><div class="header-actions">'+themeButton()+'<button class="icon-button language" data-do="lang" aria-label="'+t('تغییر زبان به انگلیسی','Switch language to Persian')+'">'+icon('globe')+'<span>'+t('EN','فارسی')+'</span></button>'+(role?'<span class="user-chip"><span class="avatar">'+esc(person(role).charAt(0))+'</span><span><b>'+esc(person(role))+'</b><small>'+ (role===teacherId?t('معلم','Teacher'):t('دانش‌آموز','Student'))+'</small></span></span><button class="icon-button logout" data-do="logout" aria-label="'+t('خروج','Sign out')+'">'+icon('logout')+'<span>'+t('خروج','Sign out')+'</span></button>':'')+'</div></div>';
+  themeColor();
   main.innerHTML = notice() + html;
   main.removeAttribute('aria-busy');
   enterPage();
@@ -256,6 +268,15 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-do]');
   if (!b || b.disabled) return;
   switch(b.dataset.do) {
+    case 'theme': {
+      const root=document.documentElement;
+      root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+      try {localStorage.setItem('darsbar.theme',root.dataset.theme);} catch {}
+      themeColor();
+      b.outerHTML=themeButton();
+      header.querySelector('.theme').focus({preventScroll:true});
+      return;
+    }
     case 'login': return login();
     case 'lang': {
       const form=screen==='login'?main.querySelector('form'):null;
