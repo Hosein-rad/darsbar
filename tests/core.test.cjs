@@ -60,3 +60,22 @@ test('escaping dynamic HTML text',()=>{
  const {run}=harness();
  assert.equal(run("esc('<script>alert(1)</script>')"),'&lt;script&gt;alert(1)&lt;/script&gt;');
 });
+test('each grammar question has unique choices and two language explanations',()=>{
+ const {run}=harness();
+ assert.equal(run("lessons.length"),3);
+ assert.equal(run("lessons.every((lesson,i)=>lesson[2].length===10&&lesson[2].every((q,j)=>q.length===4&&new Set(q.slice(1)).size===3&&explanations[i][j].length===2&&explanations[i][j].every(text=>typeof text==='string'&&text.length>10)))"),true);
+});
+test('sparse and tampered submissions are rejected',()=>{
+ const {run}=harness();
+ run("role='mohammad.zare'");
+ assert.throws(()=>run("repository.submit(0,Array(10))"),/Incomplete/);
+ assert.throws(()=>run("repository.submit(0,Array(10).fill('<img>'))"),/Incomplete/);
+});
+test('review output contains explanations for mistakes and not for correct answers',()=>{
+ const {run}=harness();
+ run("role='mohammad.zare';fa=false");
+ const html=run("review(repository.submit(0,lessons[0][2].map((q,i)=>i===0?q[2]:q[1])))");
+ assert.match(html,/With she in the present simple/);
+ assert.equal((html.match(/class="grammar-note"/g)||[]).length,1);
+ assert.equal((html.match(/class="answer correct"/g)||[]).length,9);
+});

@@ -48,7 +48,10 @@ const url = process.env.BASE_URL || 'http://127.0.0.1:8765';
  const correct=['walks','eat','Does',"don't",'brushes','work','do','has',"doesn't",'take'];
  for(let i=0;i<correct.length;i++){
    await page.locator('[data-do=jump][data-i="'+i+'"]').click();
-   await page.locator('.option').filter({hasText:correct[i]}).evaluateAll((buttons,answer)=>{const button=buttons.find(b=>b.dataset.choice===answer);if(!button)throw new Error('answer missing: '+answer);button.click()},correct[i]);
+   const options = await page.locator('.option').all();
+   let chosen = false;
+   for(const option of options){if(await option.getAttribute('data-choice')===correct[i]){await option.click();chosen=true;break;}}
+   assert.equal(chosen,true,'correct option exists');
  }
  await click('[data-do=next]');
  await expectText('.score-ring',/10/);

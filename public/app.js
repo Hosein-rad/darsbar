@@ -73,7 +73,7 @@ const validLesson = i => Number.isInteger(i) && i >= 0 && i < lessons.length;
 function validResult(r) {
   return r && accounts.slice(1).includes(r.student) && validLesson(r.lesson) &&
     Array.isArray(r.answers) && r.answers.length === lessons[r.lesson][2].length &&
-    r.answers.every((a,i) => lessons[r.lesson][2][i].slice(1).includes(a)) &&
+    lessons[r.lesson][2].every((q,i) => q.slice(1).includes(r.answers[i])) &&
     Number.isFinite(r.date) && r.date >= 0 && r.date < 8.64e15;
 }
 function normalizeResults(value) {
@@ -181,7 +181,7 @@ function resultRow(r) {
 function review(r) {
   return lessons[r.lesson][2].map(([q,correct],i) => {
     const ok=r.answers[i]===correct;
-    return '<div class="answer '+(ok?'correct':'incorrect')+'"><span class="answer-icon">'+icon(ok?'check':'close',17)+'</span><div><b dir="ltr" lang="en">'+(i+1)+'. '+esc(q)+'</b><p><span>'+t('پاسخ شما: ','Your answer: ')+'</span><bdi>'+esc(r.answers[i])+'</bdi>'+(!ok?' <span class="correct-text">· '+t('پاسخ درست: ','Correct: ')+'<bdi>'+esc(correct)+'</bdi></span>':'')+'</p></div></div>';
+    return '<div class="answer '+(ok?'correct':'incorrect')+'"><span class="answer-icon">'+icon(ok?'check':'close',17)+'</span><div><b dir="ltr" lang="en">'+(i+1)+'. '+esc(q)+'</b><p><span>'+t('پاسخ شما: ','Your answer: ')+'</span><bdi>'+esc(r.answers[i])+'</bdi>'+(!ok?' <span class="correct-text">· '+t('پاسخ درست: ','Correct: ')+'<bdi>'+esc(correct)+'</bdi></span>':'')+'</p>'+(!ok?'<p class="grammar-note">'+esc(t(...explanations[r.lesson][i]))+'</p>':'')+'</div></div>';
   }).join('');
 }
 function teacher(results) {

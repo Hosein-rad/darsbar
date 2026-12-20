@@ -292,3 +292,4 @@ select{max-width:100%;color:var(--ink);padding:10px 12px;border:1px solid #cbded
 }
 @media(max-width:360px){.user-chip{display:none}.stat .muted{font-size:.64rem}.lesson-card{padding:15px}.quiz-progress-count .icon{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.answer .grammar-note{background:#f1f5f2;color:#426459;border-inline-start:3px solid #90b8a7;border-radius:4px;padding:8px 10px;margin-top:8px;line-height:1.75;max-width:100%}
