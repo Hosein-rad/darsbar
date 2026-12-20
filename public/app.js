@@ -130,6 +130,8 @@ function view(html, {focus=true} = {}) {
   document.querySelector('.skip').textContent = t('رفتن به محتوای اصلی','Skip to main content');
   header.innerHTML = '<div class="topbar"><button class="brand" data-do="'+(role?'home':'login')+'" aria-label="'+t('درس‌بار، صفحهٔ اصلی','Darsbar home')+'">'+brand()+'</button><div class="header-actions"><button class="icon-button language" data-do="lang" aria-label="'+t('تغییر زبان به انگلیسی','Switch language to Persian')+'">'+icon('globe')+'<span>'+t('EN','فارسی')+'</span></button>'+(role?'<span class="user-chip"><span class="avatar">'+esc(person(role).charAt(0))+'</span><span><b>'+esc(person(role))+'</b><small>'+ (role===teacherId?t('معلم','Teacher'):t('دانش‌آموز','Student'))+'</small></span></span><button class="icon-button logout" data-do="logout" aria-label="'+t('خروج','Sign out')+'">'+icon('logout')+'<span>'+t('خروج','Sign out')+'</span></button>':'')+'</div></div>';
   main.innerHTML = notice() + html;
+  main.removeAttribute('aria-busy');
+  enterPage();
   footer.innerHTML = '<span>'+t('درس‌بار · نسخهٔ آزمایشی ۰.۱.۰','Darsbar · Prototype v0.1.0')+'</span><span>'+t('داده‌ها فقط در همین مرورگر ذخیره می‌شوند.','Data is stored in this browser only.')+'</span>';
   if (focus) { window.scrollTo(0,0); main.focus({preventScroll:true}); }
 }
@@ -315,4 +317,72 @@ document.addEventListener('keydown',e=>{
   const index=['1','2','3'].indexOf(key.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)%16)));
   if(index>=0){const option=main.querySelectorAll('.option')[index];if(option){e.preventDefault();option.click();option.focus();}}
 });
+// The viewport clips the elastic translation so it cannot add scroll range.
+let renderedScreen, entrance;
+function enterPage() {
+  const next = screen==='question' ? 'question-'+attempt.index : screen;
+  const previous = renderedScreen;
+  renderedScreen = next;
+  if (previous===next || !main.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const quizStep = next.startsWith('question-') && previous?.startsWith('question-');
+  entrance?.cancel();
+  entrance = main.animate([
+    {opacity:.55,transform:'translateY('+(quizStep?3:7)+'px)'},
+    {opacity:1,transform:'translateY(0)'}
+  ],{duration:quizStep?130:210,easing:'cubic-bezier(.2,.7,.25,1)'});
+}
+
+function enableBounce() {
+  const page = document.querySelector('.page');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let touch, wheelTimer, distance=0, bounce;
+  function pull(pixels) {
+    bounce?.cancel();
+    distance = 48*(1-Math.exp(-pixels/145));
+    page.style.transform='translateY('+distance+'px)';
+  }
+  function release() {
+    touch=null;
+    clearTimeout(wheelTimer);
+    page.style.transform='';
+    if (distance && !reduced.matches) {
+      bounce=page.animate([
+        {transform:'translateY('+distance+'px)'},
+        {transform:'translateY('+(-distance*.065)+'px)',offset:.68},
+        {transform:'translateY(0)'}
+      ],{duration:330,easing:'cubic-bezier(.22,.7,.35,1)'});
+    }
+    distance=0;
+  }
+  // Track only vertical pulls. Leave native scrolling, pinch zoom and form controls alone.
+  window.addEventListener('touchstart',e=>{
+    release();
+    if (!reduced.matches && e.touches.length===1 && !e.target.closest('input,select,textarea')) {
+      touch={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    }
+  },{passive:true});
+  window.addEventListener('touchmove',e=>{
+    if (!touch) return;
+    const {clientX:x,clientY:y}=e.touches[0];
+    if (scrollY>0 || y<touch.y) {
+      if (distance) release();
+      else touch={x,y};
+      return;
+    }
+    const dy=y-touch.y;
+    if (dy>5 && dy>Math.abs(x-touch.x)) pull(dy-5);
+  },{passive:true});
+  for (const event of ['touchend','touchcancel','blur']) window.addEventListener(event,release);
+  window.addEventListener('wheel',e=>{
+    if (touch || reduced.matches || e.ctrlKey || e.defaultPrevented) return;
+    if (scrollY>0 || e.deltaY>=0) { if(distance)release(); return; }
+    if (Math.abs(e.deltaX)>-e.deltaY || e.target.closest('input,select,textarea')) return;
+    const delta=Math.min(90,-e.deltaY*(e.deltaMode?16:1));
+    pull(Math.min(180,distance*3+delta*.65));
+    clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(release,85);
+  },{passive:true});
+  reduced.addEventListener('change',()=>{entrance?.cancel();bounce?.cancel();release();});
+}
+if (typeof window!=='undefined' && document.body.animate) enableBounce();
 if(role)home();else login();

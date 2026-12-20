@@ -316,3 +316,28 @@ input[aria-invalid=true]{border-color:#b74747;background:#fffafa}
  .overview-lesson h3{font-size:.87rem}
  .overview-score b{font-size:1rem}
 }
+
+.viewport{overflow:clip;flex:1}
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.skeleton{pointer-events:none}
+.skeleton .login-art{background:#dbede6}
+.skeleton .login-art::before{display:none}
+.skeleton i{display:block;background:#e6eeea;border-radius:11px;position:relative;overflow:hidden}
+.topbar.skeleton i{width:114px;height:36px}
+.topbar.skeleton i:last-child{width:76px}
+.ghost-form{padding:10%;display:grid;align-content:center;gap:24px}
+.ghost-form i{height:48px}
+.ghost-form i:first-child{width:60%;height:34px}
+.ghost-form i:nth-child(2){width:82%;height:14px;margin-bottom:12px}
+.ghost-form i:last-child{background:#d4e9e1}
+@media (prefers-reduced-motion:no-preference){
+  html{overscroll-behavior-y:none}
+  .skeleton i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,#ffffffa6,transparent 85%);animation:sheen 1.4s ease-in-out infinite}
+  .option[aria-pressed=true] span:first-child{animation:confirm-choice .18s ease-out}
+  details[open] > :not(summary){animation:unfold .17s ease-out}
+  button:enabled{transition-property:background-color,border-color,box-shadow,transform,opacity;transition-duration:.15s}
+  button:enabled:active{transform:scale(.985)}
+}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes confirm-choice{50%{transform:scale(1.09)}}
+@keyframes unfold{from{opacity:.4;transform:translateY(-3px)}}
