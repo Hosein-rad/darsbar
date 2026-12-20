@@ -79,3 +79,10 @@ test('review output contains explanations for mistakes and not for correct answe
  assert.equal((html.match(/class="grammar-note"/g)||[]).length,1);
  assert.equal((html.match(/class="answer correct"/g)||[]).length,9);
 });
+test('teacher lesson analytics use latest attempt per learner and ignore repeat attempts',()=>{
+ const {run}=harness();
+ run("role='mohammad.zare';repository.submit(0,lessons[0][2].map(q=>q[1]));repository.submit(0,lessons[0][2].map(q=>q[2]));role='reza.sinaei';repository.submit(0,lessons[0][2].map(q=>q[1]));");
+ assert.equal(run("summarizeClass(repository.list())[0].completed"),2);
+ assert.equal(run("summarizeClass(repository.list())[0].average"),50);
+ assert.equal(run("summarizeClass(repository.list())[1].average"),null);
+});

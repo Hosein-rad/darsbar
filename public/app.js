@@ -77,8 +77,10 @@ function validResult(r) {
     Number.isFinite(r.date) && r.date >= 0 && r.date < 8.64e15;
 }
 function normalizeResults(value) {
-  if (!Array.isArray(value)) return [];
-  return value.filter(validResult).map(r => ({
+  if (!Array.isArray(value)) { storageWarning=true;return []; }
+  const valid=value.filter(validResult);
+  if(valid.length!==value.length)storageWarning=true;
+  return valid.map(r => ({
     ...r, score:r.answers.filter((a,i) => a === lessons[r.lesson][2][i][1]).length
   })).sort((a,b) => b.date - a.date);
 }
@@ -139,14 +141,17 @@ function login(preserved = {}) {
     e.preventDefault();
     const error = form.querySelector('[role=alert]');
     const submit = form.querySelector('[type=submit]');
+    for(const input of [form.elements.user, form.elements.pin])input.removeAttribute('aria-invalid');
     if (!form.elements.user.value.trim() || !form.elements.pin.value) {
       error.textContent = t('نام کاربری و رمز را وارد کن.','Enter your username and PIN.');
+      const missing=!form.elements.user.value.trim()?form.elements.user:form.elements.pin;
+      missing.setAttribute('aria-invalid','true');missing.focus();
       return;
     }
     submit.disabled = true;
     try {
       const account = await repository.login(form.elements.user.value,form.elements.pin.value);
-      if (!account) { error.textContent = t('نام کاربری یا رمز اشتباه است.','Incorrect username or PIN.'); return; }
+      if (!account) { error.textContent = t('نام کاربری یا رمز اشتباه است.','Incorrect username or PIN.'); form.elements.pin.setAttribute('aria-invalid','true');form.elements.pin.focus();return; }
       role = account;
       write(SESSION_KEY, role, true);
       historyOpen = false;
@@ -184,11 +189,20 @@ function review(r) {
     return '<div class="answer '+(ok?'correct':'incorrect')+'"><span class="answer-icon">'+icon(ok?'check':'close',17)+'</span><div><b dir="ltr" lang="en">'+(i+1)+'. '+esc(q)+'</b><p><span>'+t('پاسخ شما: ','Your answer: ')+'</span><bdi>'+esc(r.answers[i])+'</bdi>'+(!ok?' <span class="correct-text">· '+t('پاسخ درست: ','Correct: ')+'<bdi>'+esc(correct)+'</bdi></span>':'')+'</p>'+(!ok?'<p class="grammar-note">'+esc(t(...explanations[r.lesson][i]))+'</p>':'')+'</div></div>';
   }).join('');
 }
+function summarizeClass(results) {
+  return lessons.map((_,lesson) => {
+    const latest=accounts.slice(1).map(id=>results.find(r=>r.student===id&&r.lesson===lesson)).filter(Boolean);
+    return {lesson, completed:latest.length, total:accounts.length-1, average:latest.length?Math.round(latest.reduce((sum,r)=>sum+r.score*10,0)/latest.length):null};
+  });
+}
+function classBreakdown(results) {
+  return '<section class="lesson-overview"><div class="section-head"><div><h2>'+t('وضعیت هر درس','Progress by lesson')+'</h2><p class="muted">'+t('بر اساس آخرین تلاش هر دانش‌آموز','Based on each student’s latest attempt')+'</p></div></div><div class="lesson-overview-list">'+summarizeClass(results).map(item=>'<article class="overview-row"><div class="overview-lesson"><span class="mini-icon '+['mint','amber','lilac'][item.lesson]+'">'+icon('book',18)+'</span><div><h3>'+esc(title(item.lesson))+'</h3><span class="muted">'+esc(topic(item.lesson))+'</span></div></div><div class="overview-progress"><div class="progress-label"><span>'+n(item.completed)+' / '+n(item.total)+' '+t('دانش‌آموز','students')+'</span></div><progress max="'+item.total+'" value="'+item.completed+'" aria-label="'+esc(title(item.lesson))+'"></progress></div><div class="overview-score"><span class="muted">'+t('میانگین','Average')+'</span><b>'+(item.average===null?'—':n(item.average)+'%')+'</b></div></article>').join('')+'</div></section>';
+}
 function teacher(results) {
   const students=accounts.slice(1);
   const completed=students.reduce((sum,id)=>sum+new Set(results.filter(r=>r.student===id).map(r=>r.lesson)).size,0);
   const avg=results.length?n(Math.round(results.reduce((sum,r)=>sum+r.score,0)/results.length*10))+'%':'—';
-  view('<div class="dashboard-title"><div><span class="eyebrow">'+t('داشبورد معلم','Teacher dashboard')+'</span><h1>'+t('بررسی تکالیف','Homework review')+'</h1><p class="muted">'+t('پیشرفت دانش‌آموزان و نتایج تمرین‌ها در یک نگاه.','Student progress and practice results at a glance.')+'</p></div></div><div class="stats">'+statsCard(t('دانش‌آموزان','Students'),n(students.length),'users','mint')+statsCard(t('تمرین‌های ثبت‌شده','Submissions'),n(results.length),'book','amber')+statsCard(t('میانگین نمره','Average score'),avg,'target','lilac')+'</div><section class="teacher-overview"><div><h2>'+t('پیشرفت کلاس','Class progress')+'</h2><p class="muted">'+t(n(completed)+' از '+n(students.length*lessons.length)+' درس تکمیل شده است.',completed+' of '+students.length*lessons.length+' assigned lessons completed.')+'</p></div><div class="class-progress"><strong>'+n(Math.round(completed/(students.length*lessons.length)*100))+'%</strong><progress value="'+completed+'" max="'+students.length*lessons.length+'" aria-label="'+t('پیشرفت کلاس','Class progress')+'"></progress></div></section><div class="section-head"><div><h2>'+t('دانش‌آموزان','Students')+'</h2><p class="muted">'+t('برای مرور پاسخ‌ها، روی هر تمرین بزن.','Open any submission to review answers.')+'</p></div><label class="filter"><span class="sr-only">'+t('فیلتر دانش‌آموز','Filter students')+'</span><select id="student-filter"><option value="all">'+t('همهٔ دانش‌آموزان','All students')+'</option>'+students.map((id,i)=>'<option value="'+esc(id)+'" '+(teacherFilter===id?'selected':'')+'>'+esc(person(id))+'</option>').join('')+'</select></label></div><div class="student-list">'+students.filter(id=>teacherFilter==='all'||teacherFilter===id).map(id=>{
+  view('<div class="dashboard-title"><div><span class="eyebrow">'+t('داشبورد معلم','Teacher dashboard')+'</span><h1>'+t('بررسی تکالیف','Homework review')+'</h1><p class="muted">'+t('پیشرفت دانش‌آموزان و نتایج تمرین‌ها در یک نگاه.','Student progress and practice results at a glance.')+'</p></div><button class="secondary refresh" data-do="home">'+icon('history',18)+t('به‌روزرسانی','Refresh')+'</button></div><div class="stats">'+statsCard(t('دانش‌آموزان','Students'),n(students.length),'users','mint')+statsCard(t('تمرین‌های ثبت‌شده','Submissions'),n(results.length),'book','amber')+statsCard(t('میانگین نمره','Average score'),avg,'target','lilac')+'</div><section class="teacher-overview"><div><h2>'+t('پیشرفت کلاس','Class progress')+'</h2><p class="muted">'+t(n(completed)+' از '+n(students.length*lessons.length)+' درس تکمیل شده است.',completed+' of '+students.length*lessons.length+' assigned lessons completed.')+'</p></div><div class="class-progress"><strong>'+n(Math.round(completed/(students.length*lessons.length)*100))+'%</strong><progress value="'+completed+'" max="'+students.length*lessons.length+'" aria-label="'+t('پیشرفت کلاس','Class progress')+'"></progress></div></section>'+classBreakdown(results)+'<div class="section-head"><div><h2>'+t('دانش‌آموزان','Students')+'</h2><p class="muted">'+t('برای مرور پاسخ‌ها، روی هر تمرین بزن.','Open any submission to review answers.')+'</p></div><label class="filter"><span class="sr-only">'+t('فیلتر دانش‌آموز','Filter students')+'</span><select id="student-filter"><option value="all">'+t('همهٔ دانش‌آموزان','All students')+'</option>'+students.map((id,i)=>'<option value="'+esc(id)+'" '+(teacherFilter===id?'selected':'')+'>'+esc(person(id))+'</option>').join('')+'</select></label></div><div class="student-list">'+students.filter(id=>teacherFilter==='all'||teacherFilter===id).map(id=>{
     const rows=results.filter(r=>r.student===id);
     const count=new Set(rows.map(r=>r.lesson)).size;
     return '<section class="student-card"><div class="student-card-head"><div class="student-ident"><span class="student-avatar">'+esc(person(id).charAt(0))+'</span><div><h3>'+esc(person(id))+'</h3><p class="muted"><bdi>'+esc(id)+'</bdi></p></div></div><div class="student-progress"><span>'+n(count)+' / '+n(lessons.length)+' '+t('درس','lessons')+'</span><progress max="'+lessons.length+'" value="'+count+'" aria-label="'+t('درس‌های تکمیل‌شده','Lessons completed')+'"></progress></div></div>'+(rows.length?rows.map(resultRow).join(''):'<div class="empty">'+icon('history')+'<span>'+t('هنوز تمرینی تحویل نداده است.','No submissions yet.')+'</span></div>')+'</section>';
@@ -295,7 +309,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{
   if(screen!=='question' || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName))return;
   const key=e.key.toLowerCase();
-  const index=['1','2','3'].indexOf(key);
+  const index=['1','2','3'].indexOf(key.replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)%16)));
   if(index>=0){const option=main.querySelectorAll('.option')[index];if(option){e.preventDefault();option.click();option.focus();}}
 });
 if(role)home();else login();
