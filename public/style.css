@@ -73,3 +73,24 @@ header .row b{display:none}
 .quiz .row{font-size:14px}
 small{letter-spacing:1px}
 }
+.lang{display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.report+.report{margin-top:16px}
+[dir=rtl] body{font-family:Tahoma,Arial,sans-serif;line-height:1.75}
+[dir=rtl] :is(h1,h2,small,.brand){letter-spacing:0}
+[dir=rtl] small{font-size:14px}
+[dir=rtl] strong{float:left}
+[dir=rtl] input:placeholder-shown{text-align:right}
+[dir=rtl] .hero{background-position:left 54%}
+[dir=rtl] .quiz [lang=en],.answer b[lang=en]{font-family:system-ui,sans-serif;display:flex;text-align:left}
+.answer b[lang=en]{display:block!important}
+[dir=rtl] .row b{white-space:nowrap}
+[dir=rtl] button{font-family:inherit}
+@media(max-width:850px){[dir=rtl] .hero{background-position:left bottom}}
+@media(max-width:530px){
+header,.row{gap:7px}
+header .light{padding:7px 9px}
+.report h2{font-size:18px}
+.report .pill{white-space:nowrap}
+[dir=rtl] .hero{background-size:105px}
+.hero small{display:block;max-width:65%}
+}
