@@ -26,3 +26,11 @@ PINs and answers are visible to the client. Use fictional data only. Real classr
 ## Delivery
 
 Vercel project `darsbar` builds previews from `preview/v0.1.0`. Verify the deployment commit before assigning `darsbar-demo.vercel.app`. A successful build alone does not confirm the alias moved. See the [repository README](README.md) for local setup and tests.
+
+## Planned rebuild · v0.2.0
+
+See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The sections above describe the current prototype.
+
+Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Hosting and schema details remain open.
+
+Design direction for review: separate course material from assignment rules and individual attempts. The server should enforce timing, save answers incrementally and finalize an attempt only once, even when a submission is retried. A restored session continues the original attempt.
