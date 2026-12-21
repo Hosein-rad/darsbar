@@ -1,21 +1,3 @@
-# Darsbar architecture
+# Architecture
 
-Darsbar is a static Persian-first English homework demo. The browser handles navigation, grading and persistence.
-
-| File | Responsibility |
-| --- | --- |
-| public/index.html | Page shell and script loading |
-| public/app.js | Sign-in, student quizzes, history, teacher review and UI state |
-| public/lessons.js | Lesson and exercise content |
-| public/style.css | Responsive layouts, light and dark palettes and glass surfaces |
-| public/flight.svg | Sign-in illustration |
-
-## Data flow
-
-A student selects a demo account and starts a lesson. Session storage holds the session and unfinished attempt. The browser grades the submission and saves results in local storage. Teacher review reads results from that same browser profile and origin. Changing the preview hostname can make saved results appear missing.
-
-PINs and answers are visible to the client. Use fictional data only. Real classroom use would require authenticated server sessions, role checks, shared storage and server-side grading.
-
-## Delivery
-
-Vercel project `darsbar` builds previews from `preview/v0.1.0`. Verify the deployment commit before assigning `darsbar-demo.vercel.app`. A successful build alone does not confirm the alias moved. See the [repository README](../../README.md) for local setup and tests.
+See the [current architecture](../../ARCHITECTURE.md) at the repository root.

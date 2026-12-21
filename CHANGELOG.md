@@ -1,0 +1,21 @@
+# Darsbar changelog
+
+Summarize changes that teachers and students can see. Group changes by version and keep the latest first.
+
+## 0.1.0 · Demo
+
+- Students can practice three ten-question English lessons, resume unfinished attempts and review their answers.
+- Teachers can filter student submissions and inspect scores and lesson-level results in the same browser.
+- Persian and English interfaces support right-to-left and left-to-right layouts.
+- Added loading placeholders, motion preferences, light and dark themes, and translucent panels.
+
+### Selected milestones
+
+| Change | Commit |
+| --- | --- |
+| First working prototype | [39b672c](https://github.com/Hosein-rad/darsbar/commit/39b672cf6ef2358f30bdb247886cdd18c564816b) |
+| Persian and English, two student accounts | [749ba78](https://github.com/Hosein-rad/darsbar/commit/749ba7812b730a7ecbd40e24a992df129fd74c62) |
+| Simplified usernames | [ef93068](https://github.com/Hosein-rad/darsbar/commit/ef9306821259f098c2c1ddd7bd8634dd584960c9) |
+| Motion and loading states | [8b91f66](https://github.com/Hosein-rad/darsbar/commit/8b91f6632a9e2e441ac84ec2cda4297fc4f45417) |
+| Light and dark modes | [ec00c6b](https://github.com/Hosein-rad/darsbar/commit/ec00c6be6c491cb66117b8aa09dc06dc4a207cc7) |
+| Frosted glass theme | [72be2b3](https://github.com/Hosein-rad/darsbar/commit/72be2b382260e6a19cc4e7b168a1222687b0dd09) |
