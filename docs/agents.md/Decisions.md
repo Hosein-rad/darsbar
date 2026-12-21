@@ -20,7 +20,7 @@ The existing prototype stays at v0.1.0. The next milestone is v0.2.0, replacing 
 - Allow one timed attempt per assigned quiz. Only the first score counts. Save answers as work progresses. See decision 004 for the updated connection policy. Keep the attempt policy configurable later.
 - Defer parent accounts, teacher content sharing, public signup and monetization. No subscription or freemium implementation is planned.
 
-## 004 · Assignments, practice and offline completion
+## 004 · Assignments, practice and offline completion (revised by 005)
 
 - Required assignments appear first. Each student gets one timed attempt per assignment. Practice exercises allow unlimited attempts. Keep individual answers and display scores out of 20, with unit-level progress charts. Separate official and practice results.
 - Allow a teacher to release assignment content for practice on a schedule while preserving the original assignment and score. Students in higher grades can use earlier-grade material for practice. Access to future grades and protection of questions still used by another class need a release policy.
@@ -29,3 +29,13 @@ The existing prototype stays at v0.1.0. The next milestone is v0.2.0, replacing 
 - Desired rule: leaving the exam ends editing. Mobile browsers cannot reliably distinguish app switches, device interruptions and process termination. Decide how to treat brief interruptions, serious outages and teacher overrides before implementation. This replaces the earlier assumption of one automatic return after disconnection. Never treat a client timestamp as proof that an offline answer was entered before the deadline.
 
 Open decisions: grace period for leaving the page, handling uploads received after expiry, practice release across cohorts and grades, and retention of answer history.
+
+## 005 · Participation first, v0.2.0
+
+This supersedes the timed exam, forced exit, limited recovery and prerequisite requirements in 003 and 004. The initial measure of success is whether students return and complete their work.
+
+- Essential exercises are required and prioritized. One attempt per student per assigned exercise. Students may resume unfinished work. Only the single finalized result contributes to official progress charts, scored out of 20.
+- Practice is optional and repeatable. Keep practice history separate. No countdown, deadline, tab monitoring, disqualification or automatic submission on exit.
+- Start online and confirm the required questions, media and app resources are available locally before the attempt begins. Keep grading keys on the server. Save answers locally and sync as connectivity permits. Distinguish pending delivery from confirmed submission. Retrying an upload must never create another attempt.
+- Design proposal: stable question IDs and optional topic tags now. Preserve question versions and individual responses. Defer the full question bank interface, skill scoring and per-student vocabulary recommendations.
+- Future content library: stand-alone articles, videos and other resources that can also serve as prerequisites. Timing and implementation are undecided.

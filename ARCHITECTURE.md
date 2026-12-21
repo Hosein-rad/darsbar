@@ -33,4 +33,4 @@ See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The se
 
 Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Hosting and schema details remain open.
 
-Design direction for review: separate course material from assignment rules and individual attempts. The server should enforce timing, save answers incrementally and finalize an attempt only once, even when a submission is retried. A restored session continues the original attempt.
+Design direction for review: separate course material from assignment rules and individual attempts. Exercises are untimed. Prepare the required materials for offline use, save answers locally and sync them to the server. Finalize each attempt only once even when delivery is retried. See decision 005 for scoring and scope. A restored session continues the original attempt.
