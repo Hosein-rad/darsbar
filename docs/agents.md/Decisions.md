@@ -17,7 +17,15 @@ The existing prototype stays at v0.1.0. The next milestone is v0.2.0, replacing 
 - Start with Hosein teaching English to his own students. He creates accounts and issues credentials. Login only. Give each student a unique student ID. Phone collection and the exact login field remain undecided.
 - The teacher dashboard centers on course management. Teachers own the material they create. Start with courses, ordered units and quizzes containing questions. Unit counts vary. A separate session layer is optional pending a concrete use case.
 - A student may enroll in multiple courses. Leave room for several teachers to teach the same student and for subjects beyond English. Sharing a student does not automatically grant access to another teacher's content or results.
-- Allow one timed attempt per assigned quiz. Only the first score counts. Save answers as work progresses and permit one return after a connection loss within the same attempt. Keep the attempt policy configurable later.
+- Allow one timed attempt per assigned quiz. Only the first score counts. Save answers as work progresses. See decision 004 for the updated connection policy. Keep the attempt policy configurable later.
 - Defer parent accounts, teacher content sharing, public signup and monetization. No subscription or freemium implementation is planned.
 
-Open questions include the timer during a disconnection, what consumes the single return, what to do at expiry or another interruption, and how long to retain historical answers.
+## 004 · Assignments, practice and offline completion
+
+- Required assignments appear first. Each student gets one timed attempt per assignment. Practice exercises allow unlimited attempts. Keep individual answers and display scores out of 20, with unit-level progress charts. Separate official and practice results.
+- Allow a teacher to release assignment content for practice on a schedule while preserving the original assignment and score. Students in higher grades can use earlier-grade material for practice. Access to future grades and protection of questions still used by another class need a release policy.
+- Before a timed attempt, show preparation material hosted by Darsbar (reading or video), a readiness confirmation and clear exam instructions. Start online. The timer continues and students can keep answering if the network fails. An uninterrupted offline session does not consume a return.
+- Save answers locally during outages. At completion or timeout, lock editing and distinguish pending upload from server receipt. Reopening the profile in the same browser should retry delivery without starting another attempt. The server grades and accepts each final submission at most once.
+- Desired rule: leaving the exam ends editing. Mobile browsers cannot reliably distinguish app switches, device interruptions and process termination. Decide how to treat brief interruptions, serious outages and teacher overrides before implementation. This replaces the earlier assumption of one automatic return after disconnection. Never treat a client timestamp as proof that an offline answer was entered before the deadline.
+
+Open decisions: grace period for leaving the page, handling uploads received after expiry, practice release across cohorts and grades, and retention of answer history.
