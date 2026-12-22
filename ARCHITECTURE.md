@@ -2,7 +2,9 @@
 
 ## Current application
 
-The v0.2.0 rebuild serves a Persian RTL landing page from `src/app/page.tsx`. The root layout sets document direction and imports Tailwind from `src/styles/globals.css`. The Node runtime needs no database or remote assets. The layout below describes future features.
+The v0.2.0 landing page at `src/app/[locale]/page.tsx` is statically generated for Persian and English. The locale layout sets document language, direction and title. Server components use next-intl with bundled dictionaries from `messages`. Tailwind and both font families load locally.
+
+`src/proxy.ts` redirects `/` to the saved locale or Persian. Explicit locale URLs take precedence and ordinary document visits update a one-year first-party preference cookie. The globe is a normal link so browser history retains each locale URL. No database or external service is involved.
 
 ## Archived demo
 

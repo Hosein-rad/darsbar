@@ -4,6 +4,7 @@ Summarize changes that teachers and students can see. Group changes by version a
 
 ## Unreleased · 0.2.0
 
+- Switch between Persian and English with the globe link. Darsbar remembers the selected language and serves both fonts locally (#9).
 - Adopt GitHub Issues and develop for the rebuild.
 - Replace the static demo with a Persian landing page that follows the device color scheme (#7).
 
