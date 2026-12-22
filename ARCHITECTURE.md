@@ -1,5 +1,11 @@
 # Darsbar architecture
 
+## Current application
+
+The v0.2.0 rebuild serves a Persian RTL landing page from `src/app/page.tsx`. The root layout sets document direction and imports Tailwind from `src/styles/globals.css`. The Node runtime needs no database or remote assets. The layout below describes future features.
+
+## Archived demo
+
 The v0.1.0 baseline is a static Persian-first English homework demo. The browser handles navigation, grading and persistence.
 
 | File | Responsibility |
@@ -18,7 +24,7 @@ PINs and answers are visible to the client. Use fictional data only. Real classr
 
 ## Boundaries for future changes
 
-- The current app is HTML, CSS and JavaScript. The browser renders screens and calls the repository functions in `public/app.js` for demo login, attempt history and submissions.
+- The archived app is HTML, CSS and JavaScript. The browser renders screens and calls the repository functions in `public/app.js` for demo login, attempt history and submissions.
 - Keep lesson content independent of the screen layout. A future backend must keep grading keys on the server, validate submissions, and enforce who can see each result.
 - Preserve individual attempts and the question version used for grading so edits to a lesson do not change past results.
 - Teacher review covers a class. A future admin area needs its own permissions and routes. No admin features are implemented.
@@ -27,9 +33,9 @@ PINs and answers are visible to the client. Use fictional data only. Real classr
 
 The current VPS webhook publishes static files from main. Before switching to Next.js, validate the Node build, process management, database migrations, health checks and rollback separately. Verify backups and restoration before collecting real student data.
 
-## Planned rebuild · v0.2.0
+## Rebuild · v0.2.0
 
-See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The sections above describe the current prototype.
+See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The archived prototype is separate from the Next.js application.
 
 Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot. Physical schema and authentication library review remain pending.
 

@@ -2,3 +2,8 @@ node_modules/
 playwright-report/
 test-results/
 .vercel/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*

@@ -1,51 +1,35 @@
-# Darsbar · v0.2.0 planning
+# Darsbar · v0.2.0
 
-The classroom rebuild is on hold. This branch still contains the static prototype. See [GitHub Issues](https://github.com/Hosein-rad/darsbar/issues), [handoff](docs/agents.md/README.md), [contributor rules](AGENTS.md), [architecture](ARCHITECTURE.md) and [decisions](docs/agents.md/Decisions.md).
+A Persian RTL landing page built with Next.js App Router, React, strict TypeScript and Tailwind CSS. Use Node.js 24 and npm on Windows or Linux. No credentials or external services are needed.
 
-Use `develop` for integration. Only an approved release goes to `main`. The [v0.1.0 snapshot](https://github.com/Hosein-rad/darsbar/tree/archive/v0.1.0) preserves the production baseline.
+## Local development
 
-## Static demo only
+Run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/page.tsx` to change the page. The npm scripts use `cross-env` to disable Next.js telemetry on both platforms. Keep it installed in production because `npm start` uses it.
 
-Use fictional accounts. This demo stores results in the browser.
+## Production check
 
-## Run locally
+Run `npm run typecheck`, then `npm run build` and `npm start -- --hostname 127.0.0.1`. Visit the same URL and stop the server with Ctrl+C. This checks local Node startup only.
 
-```sh
-python -m http.server 8765 -d public
-```
+See [architecture](ARCHITECTURE.md) and [decisions](docs/agents.md/Decisions.md). The static v0.1.0 demo remains in the archive at `eae007c426d3fff111a31d1854a1d50abb530683`.
 
-Open http://localhost:8765.
+## Quality checks
 
-## Demo accounts
+Use a clean checkout and run these commands in order.
 
-All accounts use PIN `1234` (Persian and Arabic digits are accepted).
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked dependencies. |
+| `npm run lint` | Check Next.js and TypeScript rules with ESLint. |
+| `npm run format:check` | Check source, tests and tooling with Prettier. Use `npm run format` to rewrite them. |
+| `npm run typecheck` | Generate route types and run strict TypeScript checks. |
+| `npm test` | Render the landing page on the server with Vitest. |
+| `npm run build` | Produce the Next.js build required by the smoke tests. |
+| `npm run test:e2e` | Start the production server on loopback port 3108 and run Playwright. |
 
-- Teacher: `hrad` (Hossein Nokte Rad)
-- Student: `stud1` (Mohammad Zare)
-- Student: `stud2` (Reza Nokte Sinaei)
+Before the first browser run, install Chromium with `npx playwright install chromium`. On Linux hosts missing browser libraries use `npx playwright install --with-deps chromium`. For an existing Chromium installation, set `CHROMIUM_PATH` to its executable before running `npm run test:e2e`. Use `export CHROMIUM_PATH=/usr/bin/chromium` in Bash or `$env:CHROMIUM_PATH = "C:\Browsers\Chromium\chrome.exe"` in PowerShell, adjusting the path as needed.
 
-The login screen lets you select a demo account directly.
+Keep port 3108 free. Each test uses an isolated browser context with no accounts or student records. The smoke tests cover Persian RTL layout at mobile and desktop widths in both color schemes and reject external browser requests. English localization is outside this milestone.
 
-## Checks
+## ESLint compatibility
 
-```sh
-node --check public/app.js
-node --check public/lessons.js
-node --test tests/core.test.cjs
-```
-
-For browser smoke tests, install Playwright separately and run the local web server. The test script checks real UI interactions and mobile overflow.
-
-```sh
-npm install --no-save playwright
-npx playwright install chromium
-node tests/smoke.cjs
-BASE_URL=http://127.0.0.1:8765 node tests/motion.cjs
-node tests/theme.cjs
-```
-
-Optional: `CHROMIUM_PATH` selects a system Chromium executable; `BASE_URL` selects another test host; `SCREENSHOT_DIR` enables screenshots (create that directory first).
-
-## Important limitations
-
-This is not a production authentication or data system. PINs, quiz answers and grading are client-side, and results live in browser-local storage; session and unfinished quizzes are saved in session storage. The teacher sees only submissions made in that browser. Demo accounts and data must not be used for real student records. Use a server with authenticated sessions, database-backed submissions, server-side grading and role-based authorization before real use. Keep the future separate admin dashboard behind its own server permissions; there is no admin UI in this version.
+Keep ESLint 9.39.5 until the Next.js preset supports ESLint 10 throughout its dependency tree. With `eslint-config-next@16.5.3`, three installed plugins exclude ESLint 10 from their peer ranges. The highest supported major is 9 for `eslint-plugin-import@2.32.0` and `eslint-plugin-jsx-a11y@6.10.2`, and the React plugin `eslint-plugin-react@7.37.5` accepts ESLint 9 starting at 9.7. Recheck with `npm install --dry-run --strict-peer-deps eslint@10` before upgrading. npm currently rejects 10.17.0 with ERESOLVE.
