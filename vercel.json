@@ -1,1 +1,0 @@
-{"framework":null,"outputDirectory":"public","buildCommand":"node --check public/app.js && node --check public/lessons.js && node --test tests/core.test.cjs"}
