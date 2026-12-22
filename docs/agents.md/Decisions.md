@@ -39,3 +39,13 @@ This supersedes the timed exam, forced exit, limited recovery and prerequisite r
 - Start online and confirm the required questions, media and app resources are available locally before the attempt begins. Keep grading keys on the server. Save answers locally and sync as connectivity permits. Distinguish pending delivery from confirmed submission. Retrying an upload must never create another attempt.
 - Design proposal: stable question IDs and optional topic tags now. Preserve question versions and individual responses. Defer the full question bank interface, skill scoring and per-student vocabulary recommendations.
 - Future content library: stand-alone articles, videos and other resources that can also serve as prerequisites. Timing and implementation are undecided.
+
+## 006 · Weekly lessons and preparation for v0.2.0
+
+This restores lesson prerequisites where configured, superseding that part of decision 005. The untimed exercise and scoring rules remain in force.
+
+- Start with one teacher and student accounts. On one teacher page, show each student's name and their featured lesson for the week, with completion visible even when collapsed. Expand the row in place to see completed lessons and scores. Collapse it again with the same control.
+- Show the featured lesson first for students, alongside their ordered lessons and optional practice. A new week changes priority without imposing a deadline or resetting a submission.
+- A lesson can have zero, one or several preparation items such as a self-hosted article or video. Track completion per student. Show outstanding requirements before the quiz. If none remain, allow immediate access.
+- Keep the select-answer-then-Next interaction. Each quiz has its own question count. Grade 9 distinguishes vocabulary and grammar, grade 8 uses those categories where useful, and grade 7 can mix topics without labels. Reading and listening may follow.
+- Keep resources and questions reusable. Defer both library screens and menu entries.
