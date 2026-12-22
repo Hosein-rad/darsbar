@@ -31,21 +31,32 @@ The current VPS webhook publishes static files from main. Before switching to Ne
 
 See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The sections above describe the current prototype.
 
-Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. Folder layout, schema and authentication remain open.
+Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot. Physical schema and authentication library review remain pending.
 
 Design direction for review: separate course material from assignment rules and individual attempts. Exercises are untimed. Prepare the required materials for offline use, save answers locally and sync them to the server. Finalize each attempt only once even when delivery is retried. See decision 005 for scoring and scope. A restored session continues the original attempt.
 
-### Proposed v0.2.0 data model for review
+### Approved layout
 
-| Records | Purpose |
+Use a feature-based modular monolith. Create directories only when used. Map @/* to src/*.
+
+- src/app handles routing and composition. Start with a minimal root page. Introduce [locale]/(auth), [locale]/student and [locale]/teacher with localization and their respective features. Keep API routes under src/app/api.
+- src/features groups auth, users, classes, courses, lessons, questions, quizzes, assignments, results and resources. Keep queries, validation, actions and components close to their feature.
+- Example flow follows src/app/[locale]/student/lessons/[id]/page.tsx → src/features/lessons/queries/get-lesson.ts → src/db. Server code checks authorization. Client components never import database code or grading keys.
+- Use src/components/ui and src/components/shared for reusable UI, src/lib for utilities, src/config for settings and src/styles for global styles. Shared modules never depend on routes or features.
+- Use src/i18n and messages/fa.json and messages/en.json for translations. Keep public assets in public/fonts, public/images and public/icons. Keep private uploads out of public.
+- Use src/db/schema and src/db/index.ts for server-only PostgreSQL access. Root drizzle, scripts, tests and docs contain migrations, maintenance tools, tests and documentation respectively.
+
+### Logical model for the pilot
+
+| Records | Relationship and invariant |
 | --- | --- |
-| users, courses, enrollments | One teacher owns each course initially. Students can enroll in several courses. |
-| lessons | Ordered course entries. A lesson can represent a textbook unit for now. |
-| resources, lesson_resources, resource_completions | Link reusable materials in order. Record who completed which resource. No links means no prerequisites. |
-| quizzes, questions, quiz_questions | Attach an ordered set of questions to a lesson quiz. Optional topic labels describe content independently of the answer format. |
-| assignments | Link a student to a lesson quiz, specify essential or practice, and optionally feature it for a week. |
-| attempts, answers | Save progress and finalized results. Preserve the presented question versions and keep grading keys server-side. |
+| users, roles, user_roles, sessions | Unique sign-in IDs. Many roles per account. Student, teacher, parent and admin. See decision 008. Adapter tables may change after #6. |
+| schools, classes, class_members | Each class has a school, grade and section. Distinguish identically named classes by school and ID. Users can join many classes. |
+| subjects, courses, enrollments, lessons | English initially. Prospect 1–3 for grades 7–9 with 8, 7 and 6 editable lessons. Allow supplementary lessons and many courses per student. |
+| resources, lesson_resources, resource_completions | Zero or more ordered reusable prerequisites per lesson. Track completion per student and resource. |
+| questions, question_versions, question_options | Preserve author and immutable versions. Filter by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Four options, exactly one correct. Skill is independent of format. |
+| quizzes, quiz_questions | Variable ordered questions. Freeze question versions at publication so later edits cannot change prior grading. |
+| assignments, assignment_recipients | Store assigning teacher and quiz. Expand one or many classes, an individual or selected students into unique assignment/student pairs. Optional weekly feature. A recipient without a submission still appears in the teacher view. |
+| attempts, answers | Bind attempts to recipients. Essential allows one final submission, practice unlimited. Resume the same attempt. Deduplicate offline retries and grade on server out of 20. Only essential results contribute to progress charts. |
 
-Proposed default: at most one featured assignment per student per Tehran calendar week across courses. Keep the display week separate from access dates. Fetch students even when there is no submission. Show a score only after server confirmation. Expand history on demand. A late upload updates its original assignment.
-
-Open for review: whether a student confirms preparation manually or the system checks video progress. Acknowledgment records what the student reports. It cannot prove comprehension.
+Proposed default is one featured assignment per student per Tehran calendar week across courses. Display week does not limit access. A late upload updates its original assignment. Prerequisite acknowledgment method remains open.

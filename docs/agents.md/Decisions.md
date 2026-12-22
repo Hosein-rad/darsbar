@@ -53,3 +53,11 @@ This restores lesson prerequisites where configured, superseding that part of de
 ## 007 · v0.2.0 planning and release workflow
 
 GitHub Issues replaces the file queue. Develop is the integration branch. Main is reserved for approved VPS releases. This supersedes the demo branch and Vercel workflow in 001. Preserve v0.1.0 at commit eae007c426d3fff111a31d1854a1d50abb530683. Implementation is on hold pending owner decisions on layout, schema and authentication.
+
+## 008 · Classroom pilot and account policy
+
+The owner approves the layout and logical model in ARCHITECTURE.md. Start with one teacher and roughly 100 students. Allow shared students across classes and teachers. Hosein holds both teacher and admin roles. Only the owner provisions or deactivates accounts. Keep content and attribution after deactivation. Defer parent and admin screens, badges, messaging and public registration.
+
+Each student receives a unique student ID and their own random password privately via شاد. No mandatory first-login change or periodic rotation. Never reuse the demo PIN. Use a trusted provisioning routine to hash credentials before database storage. No plaintext credentials in database, logs, scripts or Git. Owner resets after identity verification. Revoke sessions on reset or deactivation. Students can log out. Pilot defaults are 30 days idle and 90 days absolute, with shorter privileged sessions to be specified in #6. Preserve offline drafts across expiry but require the same authenticated user before access or sync.
+
+Teachers share the question bank. Basic dropdowns supersede deferral in 006. Sharing students or questions grants no access to another teacher’s assignments, grades or mistakes. Defer the materials library. Use npm. Only explicitly released issues may proceed. Architecture approval does not authorize implementation of auth, schema or deployment.
