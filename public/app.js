@@ -144,7 +144,7 @@ function view(html, {focus=true} = {}) {
   main.innerHTML = notice() + html;
   main.removeAttribute('aria-busy');
   enterPage();
-  footer.innerHTML = '<span>'+t('درس‌بار · نسخهٔ آزمایشی ۰.۱.۰','Darsbar · Prototype v0.1.0')+'</span><span>'+t('داده‌ها فقط در همین مرورگر ذخیره می‌شوند.','Data is stored in this browser only.')+'</span>';
+  footer.innerHTML = '<span>'+t('درس‌بار · نسخهٔ آزمایشی','Darsbar · Prototype')+' <bdi dir="ltr" style="display:inline-block;padding:2px 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);font-weight:700">v0.1.0</bdi></span><span>'+t('داده‌ها فقط در همین مرورگر ذخیره می‌شوند.','Data is stored in this browser only.')+'</span>';
   if (focus) { window.scrollTo(0,0); main.focus({preventScroll:true}); }
 }
 function login(preserved = {}) {
