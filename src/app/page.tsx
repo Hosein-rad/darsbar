@@ -9,7 +9,10 @@ export default function Home() {
           fill="currentColor"
         >
           <path d="M5 13q13-2 25 6v36q-12-8-25-6zM59 13q-13-2-25 6v36q12-8 25-6z" />
-          <path fill="#2dd4bf" d="M42 12Q50 10 52 2q2 8 10 10-8 2-10 10-2-8-10-10" />
+          <path
+            fill="#2dd4bf"
+            d="M42 12Q50 10 52 2q2 8 10 10-8 2-10 10-2-8-10-10"
+          />
         </svg>
         <h1 className="text-5xl font-bold leading-relaxed">درس‌بار</h1>
         <p className="mt-3 text-lg leading-9">فضایی برای تمرین زبان انگلیسی</p>
