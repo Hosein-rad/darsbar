@@ -1,21 +1,12 @@
-# Darsbar 0.1.0 — bilingual homework prototype
+# Darsbar · v0.2.0 planning
 
-A static, Persian-first English learning prototype with RTL/LTR switching, student exercise history, a teacher review dashboard, and resumable quiz attempts.
+The classroom rebuild is on hold. This branch still contains the static prototype. See [GitHub Issues](https://github.com/Hosein-rad/darsbar/issues), [handoff](docs/agents.md/README.md), [contributor rules](AGENTS.md), [architecture](ARCHITECTURE.md) and [decisions](docs/agents.md/Decisions.md).
 
-## Project guide
+Use `develop` for integration. Only an approved release goes to `main`. The [v0.1.0 snapshot](https://github.com/Hosein-rad/darsbar/tree/archive/v0.1.0) preserves the production baseline.
 
-[Open the demo](https://darsbar-demo.vercel.app/) · [Working branch](https://github.com/Hosein-rad/darsbar/tree/preview/v0.1.0)
+## Static demo only
 
-Development happens on `preview/v0.1.0`. The default branch `main` is reserved for a separately approved release.
-
-| Question | Read |
-| --- | --- |
-| What should Codex do next? | [Task queue](docs/agents.md/tasks.md) |
-| How do we hand work over? | [Planning and execution](docs/agents.md/README.md) |
-| What rules should Codex follow? | [AGENTS.md](AGENTS.md) |
-| How does Darsbar work? | [Architecture](ARCHITECTURE.md) |
-| Why did we choose this approach? | [Decision log](docs/agents.md/Decisions.md) |
-| What changed for users? | [Changelog](CHANGELOG.md) |
+Use fictional accounts. This demo stores results in the browser.
 
 ## Run locally
 

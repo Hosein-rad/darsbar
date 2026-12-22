@@ -2,6 +2,10 @@
 
 Summarize changes that teachers and students can see. Group changes by version and keep the latest first.
 
+## Unreleased · 0.2.0 planning
+
+- Adopt GitHub Issues and develop for the rebuild. Application code remains unchanged.
+
 ## 0.1.0 · Demo
 
 - Students can practice three ten-question English lessons, resume unfinished attempts and review their answers.

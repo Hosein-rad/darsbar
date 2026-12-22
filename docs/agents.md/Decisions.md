@@ -9,3 +9,47 @@ Use the preview branch and stable demo URL for experiments so a design iteration
 ## 002 · Keep both visual themes
 
 Preserve the violet and mint palette, Persian and English layouts, and light and dark modes. Use translucent surfaces where text remains readable. Keep solid fallbacks for reduced transparency. Revisit if contrast or rendering performance suffers.
+
+## 003 · v0.2.0 rebuild and v1 classroom scope
+
+The existing prototype stays at v0.1.0. The next milestone is v0.2.0, replacing the proposed v0.1.1 label. The first classroom release should save teaching time by making it easy to assign practice and review individual answers.
+
+- Start with Hosein teaching English to his own students. He creates accounts and issues credentials. Login only. Give each student a unique student ID. Phone collection and the exact login field remain undecided.
+- The teacher dashboard centers on course management. Teachers own the material they create. Start with courses, ordered units and quizzes containing questions. Unit counts vary. A separate session layer is optional pending a concrete use case.
+- A student may enroll in multiple courses. Leave room for several teachers to teach the same student and for subjects beyond English. Sharing a student does not automatically grant access to another teacher's content or results.
+- Allow one timed attempt per assigned quiz. Only the first score counts. Save answers as work progresses. See decision 004 for the updated connection policy. Keep the attempt policy configurable later.
+- Defer parent accounts, teacher content sharing, public signup and monetization. No subscription or freemium implementation is planned.
+
+## 004 · Assignments, practice and offline completion (revised by 005)
+
+- Required assignments appear first. Each student gets one timed attempt per assignment. Practice exercises allow unlimited attempts. Keep individual answers and display scores out of 20, with unit-level progress charts. Separate official and practice results.
+- Allow a teacher to release assignment content for practice on a schedule while preserving the original assignment and score. Students in higher grades can use earlier-grade material for practice. Access to future grades and protection of questions still used by another class need a release policy.
+- Before a timed attempt, show preparation material hosted by Darsbar (reading or video), a readiness confirmation and clear exam instructions. Start online. The timer continues and students can keep answering if the network fails. An uninterrupted offline session does not consume a return.
+- Save answers locally during outages. At completion or timeout, lock editing and distinguish pending upload from server receipt. Reopening the profile in the same browser should retry delivery without starting another attempt. The server grades and accepts each final submission at most once.
+- Desired rule: leaving the exam ends editing. Mobile browsers cannot reliably distinguish app switches, device interruptions and process termination. Decide how to treat brief interruptions, serious outages and teacher overrides before implementation. This replaces the earlier assumption of one automatic return after disconnection. Never treat a client timestamp as proof that an offline answer was entered before the deadline.
+
+Open decisions: grace period for leaving the page, handling uploads received after expiry, practice release across cohorts and grades, and retention of answer history.
+
+## 005 · Participation first, v0.2.0
+
+This supersedes the timed exam, forced exit, limited recovery and prerequisite requirements in 003 and 004. The initial measure of success is whether students return and complete their work.
+
+- Essential exercises are required and prioritized. One attempt per student per assigned exercise. Students may resume unfinished work. Only the single finalized result contributes to official progress charts, scored out of 20.
+- Practice is optional and repeatable. Keep practice history separate. No countdown, deadline, tab monitoring, disqualification or automatic submission on exit.
+- Start online and confirm the required questions, media and app resources are available locally before the attempt begins. Keep grading keys on the server. Save answers locally and sync as connectivity permits. Distinguish pending delivery from confirmed submission. Retrying an upload must never create another attempt.
+- Design proposal: stable question IDs and optional topic tags now. Preserve question versions and individual responses. Defer the full question bank interface, skill scoring and per-student vocabulary recommendations.
+- Future content library: stand-alone articles, videos and other resources that can also serve as prerequisites. Timing and implementation are undecided.
+
+## 006 · Weekly lessons and preparation for v0.2.0
+
+This restores lesson prerequisites where configured, superseding that part of decision 005. The untimed exercise and scoring rules remain in force.
+
+- Start with one teacher and student accounts. On one teacher page, show each student's name and their featured lesson for the week, with completion visible even when collapsed. Expand the row in place to see completed lessons and scores. Collapse it again with the same control.
+- Show the featured lesson first for students, alongside their ordered lessons and optional practice. A new week changes priority without imposing a deadline or resetting a submission.
+- A lesson can have zero, one or several preparation items such as a self-hosted article or video. Track completion per student. Show outstanding requirements before the quiz. If none remain, allow immediate access.
+- Keep the select-answer-then-Next interaction. Each quiz has its own question count. Grade 9 distinguishes vocabulary and grammar, grade 8 uses those categories where useful, and grade 7 can mix topics without labels. Reading and listening may follow.
+- Keep resources and questions reusable. Defer both library screens and menu entries.
+
+## 007 · v0.2.0 planning and release workflow
+
+GitHub Issues replaces the file queue. Develop is the integration branch. Main is reserved for approved VPS releases. This supersedes the demo branch and Vercel workflow in 001. Preserve v0.1.0 at commit eae007c426d3fff111a31d1854a1d50abb530683. Implementation is on hold pending owner decisions on layout, schema and authentication.
