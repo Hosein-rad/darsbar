@@ -1,10 +1,14 @@
 # Darsbar · v0.2.0
 
-A Persian RTL landing page built with Next.js App Router, React, strict TypeScript and Tailwind CSS. Use Node.js 24 and npm on Windows or Linux. No credentials or external services are needed.
+A Persian and English landing page built with Next.js App Router, React, strict TypeScript and Tailwind CSS. Use Node.js 24 and npm on Windows or Linux. No credentials or external services are needed.
 
 ## Local development
 
-Run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/page.tsx` to change the page. The npm scripts use `cross-env` to disable Next.js telemetry on both platforms. Keep it installed in production because `npm start` uses it.
+Run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/[locale]/page.tsx` to change the page. The npm scripts use `cross-env` to disable Next.js telemetry on both platforms. Keep it installed in production because `npm start` uses it.
+
+## Language and fonts
+
+Open `/` for the saved language (Persian on first visit). Use the globe link or visit `/fa` or `/en` directly. Keep matching keys in `messages/fa.json` and `messages/en.json`. Both files are bundled locally. The Arabic subset of Vazirmatn and Latin subset of Inter are variable WOFF2 files from Fontsource. Their SIL Open Font Licenses are in `public/fonts`.
 
 ## Production check
 
@@ -28,7 +32,7 @@ Use a clean checkout and run these commands in order.
 
 Before the first browser run, install Chromium with `npx playwright install chromium`. On Linux hosts missing browser libraries use `npx playwright install --with-deps chromium`. For an existing Chromium installation, set `CHROMIUM_PATH` to its executable before running `npm run test:e2e`. Use `export CHROMIUM_PATH=/usr/bin/chromium` in Bash or `$env:CHROMIUM_PATH = "C:\Browsers\Chromium\chrome.exe"` in PowerShell, adjusting the path as needed.
 
-Keep port 3108 free. Each test uses an isolated browser context with no accounts or student records. The smoke tests cover Persian RTL layout at mobile and desktop widths in both color schemes and reject external browser requests. English localization is outside this milestone.
+Keep port 3108 free. Each test uses an isolated browser context with no accounts or student records. The smoke tests cover Persian RTL and English LTR layouts at mobile and desktop widths in both color schemes and reject external browser requests. They also check both local fonts, keyboard switching, refresh, browser Back and the saved preference.
 
 ## ESLint compatibility
 
