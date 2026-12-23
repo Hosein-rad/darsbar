@@ -15,9 +15,13 @@
     "format:check": "prettier --check src tests scripts \"*.config.*\" package.json tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:check": "node --conditions=react-server --import tsx scripts/check.ts"
+    "db:check": "node --conditions=react-server --import tsx scripts/check.ts",
+    "db:migrate": "node --conditions=react-server --import tsx scripts/migrate.ts",
+    "owner": "node --conditions=react-server --import tsx scripts/owner.ts",
+    "test:auth": "node --conditions=react-server --import tsx --test tests/auth.integration.ts"
   },
   "dependencies": {
+    "better-auth": "^1.7.31",
     "cross-env": "^10.1.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
@@ -34,6 +38,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "prettier": "^3.10.3",

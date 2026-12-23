@@ -62,14 +62,14 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     await check("fa");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link")).toBeFocused();
+    await expect(page.getByRole("link", { name: "English" })).toBeFocused();
     await page.keyboard.press("Enter");
     await check("en");
     await page.goBack();
     await check("fa");
     await page.reload();
     await check("fa");
-    await page.getByRole("link").click();
+    await page.getByRole("link", { name: "English" }).click();
     await check("en");
     const preference = (await context.cookies()).find(
       (c) => c.name === "NEXT_LOCALE",
@@ -80,7 +80,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check("en");
     await page.goto("/");
     await check("en");
-    await page.getByRole("link").click();
+    await page.getByRole("link", { name: "فارسی" }).click();
     await check("fa");
     await page.goto("/");
     await check("fa");

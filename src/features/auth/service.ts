@@ -1,0 +1,239 @@
+import "server-only";
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
+import { betterAuth } from "better-auth/minimal";
+import { username } from "better-auth/plugins";
+import { hashPassword } from "better-auth/crypto";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { eq, and, sql } from "drizzle-orm";
+import { db } from "../../db";
+import {
+  user,
+  session,
+  userRoles,
+  attempts,
+  account,
+  verification,
+} from "../../db/schema/auth";
+import {
+  normalizePin,
+  policy,
+  usernamePattern,
+  validCredential,
+} from "./policy";
+
+type Transaction = Parameters<
+  Parameters<ReturnType<typeof db>["transaction"]>[0]
+>[0];
+
+export function settings() {
+  const secret = process.env.BETTER_AUTH_SECRET;
+  const baseURL = process.env.BETTER_AUTH_URL;
+  if (!secret || secret.length < 32 || !baseURL)
+    throw new Error("Missing auth configuration");
+  if (!URL.canParse(baseURL)) throw new Error("Invalid auth origin");
+  const url = new URL(baseURL);
+  const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (
+    url.origin !== baseURL ||
+    !(url.protocol === "https:" || (local && url.protocol === "http:"))
+  )
+    throw new Error("Invalid auth origin");
+  return { secret, baseURL, local };
+}
+
+// No Better Auth catch-all handler. Only the guarded server operations below are reachable.
+function auth(database: Transaction | ReturnType<typeof db>) {
+  const { secret, baseURL } = settings();
+  return betterAuth({
+    baseURL,
+    secret,
+    telemetry: { enabled: false },
+    logger: { disabled: true },
+    user: {
+      additionalFields: {
+        staffCredential: {
+          type: "boolean",
+          required: true,
+          input: false,
+          returned: false,
+          defaultValue: false,
+        },
+      },
+    },
+    database: drizzleAdapter(database, {
+      provider: "pg",
+      schema: { user, session, account, verification },
+    }),
+    plugins: [username({ immutableUsername: true })],
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: true,
+      minPasswordLength: 15,
+    },
+    disabledPaths: [
+      "/sign-in/email",
+      "/sign-up/email",
+      "/request-password-reset",
+      "/reset-password",
+      "/change-password",
+      "/update-user",
+    ],
+    session: {
+      expiresIn: 90 * 86400,
+      disableSessionRefresh: true,
+      cookieCache: { enabled: false },
+    },
+    advanced: {
+      useSecureCookies: baseURL.startsWith("https:"),
+      defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
+    },
+  });
+}
+
+async function privileges(tx: Transaction, person: typeof user.$inferSelect) {
+  const rows = await tx
+    .select()
+    .from(userRoles)
+    .where(eq(userRoles.userId, person.id));
+  const roles = rows.map((r) => r.role);
+  if (!person.active || !roles.length) return null;
+  const limits = policy(roles);
+  // A role assignment alone must never upgrade a PIN or its existing sessions.
+  return limits.staff === person.staffCredential ? { roles, ...limits } : null;
+}
+
+// Reserve before password verification, including direct server calls. Concurrent
+// attempts share atomic counters. Successful attempts release their reservations.
+async function reserve(scope: string, limit: number) {
+  const key = createHmac("sha256", settings().secret)
+    .update(scope)
+    .digest("hex");
+  const [row] = await db()
+    .insert(attempts)
+    .values({
+      key,
+      count: 1,
+      until: sql`date_trunc('milliseconds',now())+interval '15 minutes'`,
+    })
+    .onConflictDoUpdate({
+      target: attempts.key,
+      set: {
+        count: sql`case when ${attempts.until} <= now() then 1 else ${attempts.count}+1 end`,
+        until: sql`case when ${attempts.until} <= now() then date_trunc('milliseconds',now())+interval '15 minutes' else ${attempts.until} end`,
+      },
+      setWhere: sql`${attempts.until} <= now() or ${attempts.count} < ${limit}`,
+    })
+    .returning();
+  return row;
+}
+export async function login(raw: string, password: string, ip: string) {
+  const name = raw.trim().toLowerCase();
+  if (
+    !isIP(ip) ||
+    !usernamePattern.test(name) ||
+    !password ||
+    password.length > 128
+  )
+    return null;
+  // Normalize IPv6 representations before counting requests.
+  const address = isIP(ip) === 6 ? new URL(`http://[${ip}]`).hostname : ip;
+  const network = await reserve("ip:" + address, 50);
+  if (!network) return null;
+  const identity = await reserve("user:" + name, 5);
+  if (!identity) return null;
+  // Bound retention of expired account and IP counters on the small pilot.
+  await db()
+    .delete(attempts)
+    .where(sql`${attempts.until} <= now()`);
+  return db().transaction(async (tx) => {
+    // Serialize with the owner's reset/deactivate transaction.
+    const [person] = await tx
+      .select()
+      .from(user)
+      .where(eq(user.username, name))
+      .for("update");
+    const limits = person && (await privileges(tx, person));
+    const value = limits?.staff ? password : normalizePin(password);
+    if (!limits || !validCredential(value, limits.staff)) {
+      await hashPassword(password);
+      return null;
+    }
+    const result = await auth(tx).api.signInUsername({
+      body: { username: name, password: value, rememberMe: true },
+      returnHeaders: true,
+    });
+    const [issued] = await tx
+      .update(session)
+      .set({ expiresAt: new Date(Date.now() + limits.idle) })
+      .where(
+        and(
+          eq(session.token, result.response.token),
+          eq(session.userId, person.id),
+        ),
+      )
+      .returning({ id: session.id });
+    if (!issued) throw new Error("Session creation failed");
+    for (const reservation of [network, identity]) {
+      await tx
+        .update(attempts)
+        .set({ count: sql`${attempts.count}-1` })
+        .where(
+          and(
+            eq(attempts.key, reservation.key),
+            eq(attempts.until, reservation.until),
+          ),
+        );
+    }
+    return result.headers.getSetCookie();
+  });
+}
+
+export async function currentIdentity(headers: Headers) {
+  const active = await auth(db()).api.getSession({
+    headers,
+    query: { disableCookieCache: true, disableRefresh: true },
+  });
+  if (!active) return null;
+  return db().transaction(async (tx) => {
+    const [person] = await tx
+      .select()
+      .from(user)
+      .where(eq(user.id, active.user.id))
+      .for("share");
+    const limits = person && (await privileges(tx, person));
+    const [row] = await tx
+      .select()
+      .from(session)
+      .where(eq(session.id, active.session.id))
+      .for("update");
+    if (!row) return null;
+    const now = Date.now();
+    if (
+      !limits ||
+      row.expiresAt.getTime() <= now ||
+      row.updatedAt.getTime() + limits.idle <= now ||
+      row.createdAt.getTime() + limits.absolute <= now
+    ) {
+      await tx.delete(session).where(eq(session.id, row.id));
+      return null;
+    }
+    const expiresAt = new Date(
+      Math.min(now + limits.idle, row.createdAt.getTime() + limits.absolute),
+    );
+    await tx
+      .update(session)
+      .set({ updatedAt: new Date(now), expiresAt })
+      .where(eq(session.id, row.id));
+    return { id: person.id, username: person.username, roles: limits.roles };
+  });
+}
+
+export async function logout(headers: Headers) {
+  const api = auth(db()).api;
+  const active = await api.getSession({ headers });
+  if (active)
+    await db().delete(session).where(eq(session.id, active.session.id));
+  const result = await api.signOut({ headers, returnHeaders: true });
+  return result.headers.getSetCookie();
+}

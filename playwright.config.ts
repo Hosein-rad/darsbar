@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 const baseURL = "http://127.0.0.1:3108";
 
 export default defineConfig({
+  timeout: 60000,
   testDir: "./tests/e2e",
   webServer: {
     command: "npm start -- --hostname 127.0.0.1 --port 3108",

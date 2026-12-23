@@ -15,7 +15,7 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  const locale = url.pathname.slice(1);
+  const locale = url.pathname.split("/")[1];
   // Only document navigation should change the preference, never a prefetch.
   if (
     hasLocale(locales, locale) &&
@@ -34,4 +34,4 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/fa", "/en"] };
+export const config = { matcher: ["/", "/fa/:path*", "/en/:path*"] };
