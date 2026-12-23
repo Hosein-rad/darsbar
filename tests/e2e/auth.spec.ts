@@ -51,7 +51,7 @@ for (const locale of ["fa", "en"]) {
     await name.fill(fixture.username);
     await password.fill("x");
     await password.press("Enter");
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator("form").getByRole("alert")).toBeVisible();
     if (staff) await page.getByRole("checkbox").check();
     await name.fill(fixture.username);
     await name.press("Tab");
