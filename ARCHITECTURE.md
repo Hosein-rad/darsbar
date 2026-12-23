@@ -6,6 +6,8 @@ The v0.2.0 landing page at `src/app/[locale]/page.tsx` is statically generated f
 
 `src/proxy.ts` redirects `/` to the saved locale or Persian. Explicit locale URLs take precedence and ordinary document visits update a one-year first-party preference cookie. The globe is a normal link so browser history retains each locale URL. No database or external service is involved.
 
+Server-only database access starts lazily in `src/db/index.ts` through a shared pg pool and Drizzle. No connection is opened at build time.
+
 ## Archived demo
 
 The v0.1.0 baseline is a static Persian-first English homework demo. The browser handles navigation, grading and persistence.

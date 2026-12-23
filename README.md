@@ -37,3 +37,31 @@ Keep port 3108 free. Each test uses an isolated browser context with no accounts
 ## ESLint compatibility
 
 Keep ESLint 9.39.5 until the Next.js preset supports ESLint 10 throughout its dependency tree. With `eslint-config-next@16.5.3`, three installed plugins exclude ESLint 10 from their peer ranges. The highest supported major is 9 for `eslint-plugin-import@2.32.0` and `eslint-plugin-jsx-a11y@6.10.2`, and the React plugin `eslint-plugin-react@7.37.5` accepts ESLint 9 starting at 9.7. Recheck with `npm install --dry-run --strict-peer-deps eslint@10` before upgrading. npm currently rejects 10.17.0 with ERESOLVE.
+
+## Disposable PostgreSQL (Linux and Windows)
+
+Use Node 24, npm and Docker Engine or Docker Desktop with Linux containers. Run `npm ci`. Use a fresh terminal. Keep this database disposable and use synthetic accounts only. No VPS settings are needed. Pick an unused port and container name if necessary.
+
+Bash on Linux
+
+```bash
+export POSTGRES_PASSWORD=$(node -p "require('crypto').randomBytes(32).toString('hex')")
+export DATABASE_URL="postgresql://pilot:$POSTGRES_PASSWORD@127.0.0.1:55432/darsbar_test"
+```
+
+PowerShell on Windows
+
+```powershell
+$env:POSTGRES_PASSWORD = node -p "require('crypto').randomBytes(32).toString('hex')"
+$env:DATABASE_URL = "postgresql://pilot:$($env:POSTGRES_PASSWORD)@127.0.0.1:55432/darsbar_test"
+```
+
+Then run these commands in either shell. Wait for pg_isready to report accepting connections.
+
+```text
+docker run --rm -d --name darsbar-test -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pilot -e POSTGRES_PASSWORD -e POSTGRES_DB=darsbar_test postgres:17
+docker exec darsbar-test pg_isready -U pilot -d darsbar_test
+npm run db:check
+```
+
+The check runs only SELECT 1. Without DATABASE_URL it exits unsuccessfully with a generic diagnostic. The URL must include a user, encoded password, host and database without query parameters. After testing, run `docker stop darsbar-test` to discard the container and close the terminal. Never commit or print environment values.
