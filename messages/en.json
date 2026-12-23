@@ -3,5 +3,13 @@
   "name": "Darsbar",
   "description": "A place to practice English",
   "status": "The new version is on its way.",
-  "switchLanguage": "فارسی"
+  "switchLanguage": "فارسی",
+  "login": "Sign in",
+  "username": "Username",
+  "pin": "Student PIN",
+  "password": "Staff password",
+  "staff": "Use a staff password",
+  "error": "Sign-in failed. Check your details or try again later.",
+  "signedIn": "Signed in",
+  "logout": "Sign out"
 }

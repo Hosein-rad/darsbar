@@ -6,6 +6,14 @@ The v0.2.0 landing page at `src/app/[locale]/page.tsx` is statically generated f
 
 `src/proxy.ts` redirects `/` to the saved locale or Persian. Explicit locale URLs take precedence and ordinary document visits update a one-year first-party preference cookie. The globe is a normal link so browser history retains each locale URL. No database or external service is involved.
 
+Server-only database access starts lazily in `src/db/index.ts` through a shared pg pool and Drizzle. No connection is opened at build time.
+
+### Pilot identity
+
+The only public credential operations are same-origin form POSTs to `/api/{locale}/login` and `/api/{locale}/logout`. The app privately calls Better Auth's username and session APIs with the Drizzle adapter. No catch-all handler is mounted. A first-party signed cookie identifies a database session. `currentIdentity` reloads the account, roles and session on access, checks both time limits and advances idle expiry only up to the absolute deadline. There is no client-side session cache. This identifies the user only. Future resource authorization must be checked separately.
+
+The owner CLI creates users and credential accounts transactionally with Better Auth hashes. IDs are independent of sign-in names. Internal UUID-based .invalid addresses accommodate the adapter without delivery. No role-editing or password-change endpoint exists. Exclusive user locks serialize sign-in with resets and disablement. A staff credential flag prevents a student session or PIN from acquiring staff access. Login limits are PostgreSQL counters keyed by a secret-derived digest of the normalized username or client IP.
+
 ## Archived demo
 
 The v0.1.0 baseline is a static Persian-first English homework demo. The browser handles navigation, grading and persistence.
@@ -39,7 +47,7 @@ The current VPS webhook publishes static files from main. Before switching to Ne
 
 See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The archived prototype is separate from the Next.js application.
 
-Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot. Physical schema and authentication library review remain pending.
+Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot. The classroom schema remains pending. See decision 009 for authentication.
 
 Design direction for review: separate course material from assignment rules and individual attempts. Exercises are untimed. Prepare the required materials for offline use, save answers locally and sync them to the server. Finalize each attempt only once even when delivery is retried. See decision 005 for scoring and scope. A restored session continues the original attempt.
 
@@ -58,7 +66,7 @@ Use a feature-based modular monolith. Create directories only when used. Map @/*
 
 | Records | Relationship and invariant |
 | --- | --- |
-| users, roles, user_roles, sessions | Unique sign-in IDs. Many roles per account. Student, teacher, parent and admin. See decision 008. Adapter tables may change after #6. |
+| users, roles, user_roles, sessions | Unique sign-in IDs. Many roles per account. Student, teacher, parent and admin. See decision 008. See decision 009 and the identity migration. |
 | schools, classes, class_members | Each class has a school, grade and section. Distinguish identically named classes by school and ID. Users can join many classes. |
 | subjects, courses, enrollments, lessons | English initially. Prospect 1–3 for grades 7–9 with 8, 7 and 6 editable lessons. Allow supplementary lessons and many courses per student. |
 | resources, lesson_resources, resource_completions | Zero or more ordered reusable prerequisites per lesson. Track completion per student and resource. |

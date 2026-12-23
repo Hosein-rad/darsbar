@@ -11,28 +11,39 @@
     "start": "cross-env NEXT_TELEMETRY_DISABLED=1 next start",
     "typecheck": "cross-env NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "format": "prettier --write src tests \"*.config.*\" package.json tsconfig.json",
-    "format:check": "prettier --check src tests \"*.config.*\" package.json tsconfig.json",
+    "format": "prettier --write src tests scripts \"*.config.*\" package.json tsconfig.json",
+    "format:check": "prettier --check src tests scripts \"*.config.*\" package.json tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:check": "node --conditions=react-server --import tsx scripts/check.ts",
+    "db:migrate": "node --conditions=react-server --import tsx scripts/migrate.ts",
+    "owner": "node --conditions=react-server --import tsx scripts/owner.ts",
+    "test:auth": "node --conditions=react-server --import tsx --test tests/auth.integration.ts"
   },
   "dependencies": {
+    "better-auth": "^1.7.31",
     "cross-env": "^10.1.0",
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "next-intl": "^4.17.4",
+    "pg": "^8.23.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^24",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }
