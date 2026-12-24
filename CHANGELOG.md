@@ -4,6 +4,7 @@ Summarize changes that teachers and students can see. Group changes by version a
 
 ## Unreleased · 0.2.0
 
+- Use one username and password form without choosing an account type (#24).
 - Sign in with a student username and PIN or a staff username and password in Persian or English. Sign out from the protected confirmation page (#6).
 
 - Switch between Persian and English with the globe link. Darsbar remembers the selected language and serves both fonts locally (#9).

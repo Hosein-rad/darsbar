@@ -46,7 +46,10 @@ test("dotted PIN login, uniqueness, privilege changes and revocation", async () 
   ok(signed?.some((v) => /httponly/i.test(v) && /samesite=lax/i.test(v)));
   const first = cookie(signed);
   ok((await currentIdentity(first))?.id === person.id);
-  const second = cookie(await login(student, pin, ip));
+  const arabic = pin.replace(/\d/g, (d) =>
+    String.fromCharCode(1632 + Number(d)),
+  );
+  const second = cookie(await login(student, arabic, ip));
   await logout(first);
   ok(!(await currentIdentity(first)));
   ok(await currentIdentity(second));
