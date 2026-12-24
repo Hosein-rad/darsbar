@@ -26,13 +26,13 @@ Use a clean checkout and run these commands in order.
 | `npm run lint` | Check Next.js and TypeScript rules with ESLint. |
 | `npm run format:check` | Check source, tests and tooling with Prettier. Use `npm run format` to rewrite them. |
 | `npm run typecheck` | Generate route types and run strict TypeScript checks. |
-| `npm test` | Render the landing page on the server with Vitest. |
+| `npm test` | Run unit tests and the [restricted-role check](docs/operations.md) when configured. |
 | `npm run build` | Produce the Next.js build required by the smoke tests. |
 | `npm run test:e2e` | Start the production server on loopback port 3108 and run Playwright. |
 
 Before the first browser run, install Chromium with `npx playwright install chromium`. On Linux hosts missing browser libraries use `npx playwright install --with-deps chromium`. For an existing Chromium installation, set `CHROMIUM_PATH` to its executable before running `npm run test:e2e`. Use `export CHROMIUM_PATH=/usr/bin/chromium` in Bash or `$env:CHROMIUM_PATH = "C:\Browsers\Chromium\chrome.exe"` in PowerShell, adjusting the path as needed.
 
-Keep port 3108 free. Each test uses an isolated browser context with no accounts or student records. The smoke tests cover Persian RTL and English LTR layouts at mobile and desktop widths in both color schemes and reject external browser requests. They also check both local fonts, keyboard switching, refresh, browser Back and the saved preference.
+Keep port 3108 free. Each test uses an isolated browser context with synthetic accounts only for login checks. The smoke tests cover Persian RTL and English LTR layouts at mobile and desktop widths in both color schemes and reject external browser requests. They also check both local fonts, keyboard switching, refresh, browser Back and the saved preference.
 
 ## ESLint compatibility
 
@@ -85,7 +85,7 @@ $env:BETTER_AUTH_SECRET = node -p "require('crypto').randomBytes(32).toString('h
 ```
 
 1. Review `drizzle/0000_identity.sql`. Run `npm run db:migrate` against the fresh local database. Drizzle tracks applied migrations. Only loopback port 55432 and database darsbar_test are accepted by the pilot scripts.
-2. Run `npm run test:auth`, `npm run build` and `npm run test:e2e` with the same environment. Use the browser setup above. Auth browser cases skip without DATABASE_URL. Tests add synthetic accounts. Discard the database after use.
+2. Run `npm test`, `npm run test:auth`, `npm run build` and `npm run test:e2e` with the same environment. Use the browser setup above. Auth browser cases skip without DATABASE_URL. Tests add synthetic accounts. Discard the database after use.
 3. For manual checks use `npm start -- --hostname 127.0.0.1 --port 3108` after Playwright exits. Visit http://127.0.0.1:3108/fa/login or /en/login. If using the dev server instead, set BETTER_AUTH_URL to its exact origin.
 
 ### Owner commands

@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/i18n/switch";
-import { Credential } from "@/features/auth/credential";
 
 export default async function Login({
   params,
@@ -40,11 +39,19 @@ export default async function Login({
             required
           />
         </label>
-        <Credential
-          staff={t("staff")}
-          pin={t("pin")}
-          password={t("password")}
-        />
+        <label className="block">
+          {t("password")}
+          <input
+            className="field"
+            name="password"
+            dir="ltr"
+            type="password"
+            autoComplete="current-password"
+            inputMode="text"
+            maxLength={128}
+            required
+          />
+        </label>
         {(await searchParams).error && (
           <p role="alert" className="text-red-800 dark:text-red-200">
             {t("error")}
