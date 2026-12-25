@@ -2,6 +2,8 @@
 
 A Persian and English landing page built with Next.js App Router, React, strict TypeScript and Tailwind CSS. Use Node.js 24 and npm on Windows or Linux. The landing page and build require no credentials. Login uses local PostgreSQL.
 
+For the current milestone, approved scope, outstanding work and documentation map, start with [PROJECT_STATE.md](docs/PROJECT_STATE.md). GitHub Issues are the only work queue.
+
 ## Local development
 
 Run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/[locale]/page.tsx` to change the page. The npm scripts use `cross-env` to disable Next.js telemetry on both platforms. Keep it installed in production because `npm start` uses it.
