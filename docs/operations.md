@@ -1,4 +1,4 @@
-# Authentication readiness
+# Operations and authentication readiness
 
 ## Lesson from development · 2026-12-24
 
@@ -27,3 +27,24 @@ Record cloud results, VPS development verification and production verification s
 ## Sanitized incident evidence
 
 An authorized operator runs the existing `darsbar-debug` on the affected environment. Inspect locally and share only the timestamp with time zone, environment, deployed SHA, failing operation, SQLSTATE if available and relevant pass/fail counts. Separate earlier events from diagnostic probes. Omit raw logs, PINs, passwords, cookies, session values, database URLs, student records and environment values.
+
+## Release tagging and manual rollback
+
+### Release checklist
+
+- Work on an approved issue in a reviewable branch targeting develop. Keep the existing local quality gates in the [README](../README.md#quality-checks) mandatory; report applicable checks, results, environment and reasons for any skipped or inapplicable checks. Documentation-only changes require documentation review, not an unnecessary runtime build. GitHub Actions is deferred by owner decision (see [decision 011](agents.md/Decisions.md)).
+- After owner-approved integration, verify the protected development preview, deployed commit SHA and expected behavior. Record evidence separately from local checks. Production remains on main and must not change during development validation.
+- For an approved release milestone, record the version, exact accepted commit SHA, changelog, PR references, verification evidence and any migration/configuration changes. Record the last known-good deployed SHA and schema compatibility before deployment. Keep any credentials or environment values outside Git.
+- Create an annotated tag `vX.Y.Z` only at an owner-approved release milestone, not at every merge. For example, after checking the exact accepted commit and ensuring the tag name is unused: `git tag -a vX.Y.Z <accepted-commit-sha> -m "Release vX.Y.Z"`, then explicitly push that tag with `git push origin vX.Y.Z`. Replace the placeholders; neither command is authorized by this document. Never move or reuse a published release tag. Keep the changelog and version metadata aligned with the approved version.
+- Tagging, merging to main and production deployment are separate actions requiring explicit owner authorization. The current static production demo is not yet a validated Next.js deployment (#28).
+
+### Manual rollback checklist
+
+1. Identify the affected environment, deployed SHA, symptom, time and last known-good release or commit. Stop additional releases to that environment until the owner agrees on recovery. Preserve sanitized logs and evidence. Never assume a successful merge proves the deployed revision.
+2. Assess whether the failure is code-only, configuration-related or involves a database migration. Confirm the last known-good application is compatible with the current database schema and configuration. If compatibility is uncertain, stop and investigate rather than blindly reverting code or restoring a dump.
+3. For an ordinary code regression, create an approved revert branch from the affected integration branch and revert the identified change. For a merge commit, inspect its parents and the intended mainline before reverting. Review the revert in a PR, run applicable checks, and obtain owner approval before merging; do not reset shared branches or force-push. Development recovery stays on develop and must not change main.
+4. For urgent deployment recovery, the authorized VPS operator may restore the recorded last known-good revision using the verified environment-specific deployment procedure. Confirm the exact SHA, dependencies, configuration compatibility and service identity; rebuild/restart only the intended application as needed. Do not copy development credentials or deployment files into production. Reconcile any emergency deployment with a reviewed Git change afterward.
+5. For database-related incidents, preserve the current state and assess a forward fix or a separately approved recovery plan. Do not automatically reverse migrations, drop data or restore over a live database. Verify encrypted off-server backups and test recovery in isolation first. Account for potential lost writes since the backup; obtain owner approval before any destructive recovery. See #28 for production backup and fresh-cluster recovery validation.
+6. Verify recovery: expected deployed SHA, app startup and health, relevant synthetic user flows, database access and logs. Confirm the unaffected environment stayed unchanged. Record the before/after commit, exact actions, checks, result, remaining issues and elapsed recovery time.
+
+These are approved workflow procedures, not evidence that an operational rollback has been executed. Production-specific deployment commands, health checks, monitoring and rollback validation remain pending in [#28](https://github.com/Hosein-rad/darsbar/issues/28), before switching from the static demo. Owner performs authorized VPS operations; no live access or deployment is authorized by this documentation change.
