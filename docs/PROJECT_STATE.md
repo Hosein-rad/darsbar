@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-25 (Asia/Tehran). Baseline: develop at [103b22cd](https://github.com/Hosein-rad/darsbar/commit/103b22cd9947f2f538df868145f348639f42ba37).
+Last reviewed: 2026-12-29 (architecture only, Asia/Tehran). Documentation baseline: develop at [0e367015](https://github.com/Hosein-rad/darsbar/commit/0e3670152e814eed60d79a10389dd1afd4930a0e).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -8,7 +8,9 @@ Last reviewed: 2026-12-25 (Asia/Tehran). Baseline: develop at [103b22cd](https:/
 
 - v0.2.0: build a self-hosted classroom pilot for Hosein's English students. Initial target around 100 students; plan for up to 300–400 students and 3–4 teachers, without overengineering.
 - First usable workflow: invited student signs in, completes weekly essential work or optional practice, receives confirmed score; teacher sees featured lesson completion, score and mistakes with expandable history. Admin provisions accounts outside a dashboard for now.
-- No signup, public parent/admin screens, messaging, payments, badges, advanced offline exams, timer or tab restrictions. Essential finalized submission is single-attempt; practice is repeatable and excluded from official progress. Preparation items optional per lesson. See [decisions](agents.md/Decisions.md) for precise rules; classroom schema review (#5) remains open, including retry and answer history details.
+- No signup, profile editing, public parent/admin screens, messaging, payments, XP, badges, attempt timers or tab restrictions. See [decision 012](agents.md/Decisions.md) for approved targets and [database handoff](../ARCHITECTURE.md#database-review-handoff-5-18-19) for #5. Classroom implementation remains pending.
+- One official opportunity per student and exercise version. Default 24 hours to start, then 72 additional hours to upload. Permanent cross-grade practice opens after the last scheduled start window. Missing and expired work count as zero unless excused. Keep all answers. Only official work affects progress.
+- Pilot targets include explicit teacher grants, versioned prerequisites, single student session with replacement warning, local recovery and server-confirmed grading. These require implementation and verification.
 - Prioritize decisions expensive to reverse. Defer cheap-to-reverse improvements until needed. Avoid external browser/server runtime requests; locally bundle fonts, icons, UI and translations. No paid services without owner approval.
 
 ## Technical baseline
@@ -26,7 +28,7 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | --- | --- | --- |
 | A · Infrastructure | Development backups operational, owner-reported restore and restart tests. Production readiness still pending. | #14, #26, #28 |
 | B · Development workflow | Branches, issues, PR review; release/rollback documentation and CI decision remain. | #15 |
-| C · Architecture | Layout, pilot roles, logical classroom model agreed; schema detail review remains. | #4 (closed), #16, #5 |
+| C · Architecture | Classroom rules and review cases documented in #31. Schema review and access tests remain. | #4 (closed), #16, #5 |
 | D · App foundation | Next.js, tooling, bilingual navigation implemented; UI foundation pending. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Auth schema and Drizzle connectivity implemented; classroom tables/constraints not implemented. | #11 (closed), #5, #18 |
 | F · Authentication | Unified login, database sessions and account management implemented; final live smoke tests and future record isolation outstanding. | #6, #24 (closed), #19 |
