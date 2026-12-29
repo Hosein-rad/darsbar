@@ -26,7 +26,7 @@ The v0.1.0 baseline is a static Persian-first English homework demo. The browser
 | public/style.css | Responsive layouts, light and dark palettes and glass surfaces |
 | public/flight.svg | Sign-in illustration |
 
-## Data flow
+### Archived demo data flow
 
 A student selects a demo account and starts a lesson. Session storage holds the session and unfinished attempt. The browser grades the submission and saves results in local storage. Teacher review reads results from that same browser profile and origin. Changing the preview hostname can make saved results appear missing.
 
@@ -49,7 +49,7 @@ See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The ar
 
 Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot. The classroom schema remains pending. See decision 009 for authentication.
 
-Design direction for review: separate course material from assignment rules and individual attempts. Exercises are untimed. Prepare the required materials for offline use, save answers locally and sync them to the server. Finalize each attempt only once even when delivery is retried. See decision 005 for scoring and scope. A restored session continues the original attempt.
+Decision 012 governs the classroom design below. These are approved pilot targets. Classroom schema review and implementation require separate releases.
 
 ### Approved layout
 
@@ -62,17 +62,57 @@ Use a feature-based modular monolith. Create directories only when used. Map @/*
 - Use src/i18n and messages/fa.json and messages/en.json for translations. Keep public assets in public/fonts, public/images and public/icons. Keep private uploads out of public.
 - Use src/db/schema and src/db/index.ts for server-only PostgreSQL access. Root drizzle, scripts, tests and docs contain migrations, maintenance tools, tests and documentation respectively.
 
-### Logical model for the pilot
+### Classroom responsibilities and access
 
-| Records | Relationship and invariant |
-| --- | --- |
-| users, roles, user_roles, sessions | Unique sign-in IDs. Many roles per account. Student, teacher, parent and admin. See decision 008. See decision 009 and the identity migration. |
-| schools, classes, class_members | Each class has a school, grade and section. Distinguish identically named classes by school and ID. Users can join many classes. |
-| subjects, courses, enrollments, lessons | English initially. Prospect 1–3 for grades 7–9 with 8, 7 and 6 editable lessons. Allow supplementary lessons and many courses per student. |
-| resources, lesson_resources, resource_completions | Zero or more ordered reusable prerequisites per lesson. Track completion per student and resource. |
-| questions, question_versions, question_options | Preserve author and immutable versions. Filter by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Four options, exactly one correct. Skill is independent of format. |
-| quizzes, quiz_questions | Variable ordered questions. Freeze question versions at publication so later edits cannot change prior grading. |
-| assignments, assignment_recipients | Store assigning teacher and quiz. Expand one or many classes, an individual or selected students into unique assignment/student pairs. Optional weekly feature. A recipient without a submission still appears in the teacher view. |
-| attempts, answers | Bind attempts to recipients. Essential allows one final submission, practice unlimited. Resume the same attempt. Deduplicate offline retries and grade on server out of 20. Only essential results contribute to progress charts. |
+Authentication supplies the stable user ID, roles and current session. Each feature enforces resource access on the server. Hosein holds teacher and administrator roles. Only the administrator provisions accounts, manages schools, institutes and teacher access, excuses absences and corrects grades. Students have no profile editor in the pilot.
 
-Proposed default is one featured assignment per student per Tehran calendar week across courses. Display week does not limit access. A late upload updates its original assignment. Prerequisite acknowledgment method remains open.
+Classroom management keeps a standardized directory with stable organization IDs, classes and current memberships. A school class has a grade and section. Institute classes have names and codes. Allow no membership or simultaneous memberships, including multiple classes at one institute. Keep course enrollment separate. Historical rosters are unnecessary for the pilot.
+
+An explicit teacher–student grant controls discovery and new assignments. Filter authorized students by organization, grade, section, class name or code. Allow individual additions and exclusions within that scope. Recheck grants when publishing and save one recipient per assignment and student, even across overlapping classes. Later roster changes leave this list intact.
+
+Students see their own records. Teachers see recipients, completion, scores, mistakes and answer history for their own assignments. Revocation removes discovery and new assignment rights while preserving review of the teacher's own historical results. Shared students, classes and questions grant no access to another teacher's results or private practice history.
+
+### Content and prerequisites
+
+Subjects contain courses based on textbooks and ordered, editable lessons. Start with English and Prospect 1–3 for grades 7–9 (8, 7 and 6 lessons). Allow supplementary lessons and multiple courses per student. Filter the shared question bank by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Keep skill independent of format. Pilot questions have four options and exactly one correct answer.
+
+Keep stable question and exercise (quiz) identities, original creators and immutable published versions. Each revision records its editor and optional change reason. A published exercise version freezes ordered question versions and teacher-selected point weights. Adding, removing or revising a question creates a new exercise version when published. Preserve originals. Difficulty belongs to the question version and is independent of academic weight.
+
+Allow zero or more ordered requirements on an assignment or exercise, including reusable lesson resources and other exercises. Keep optional recommendations separate. Reject cycles. Prior server-confirmed completion of the required exercise version counts, even at zero. Track material acknowledgment per student and resource. Allow later rules for minimum scores or playback verification. External embeds would require revisiting the runtime policy.
+
+### Assignment and practice lifecycle
+
+An assignment references one published exercise version, its assigning teacher, recipients and deadlines. Group work by subject. Multiple assignments may coexist each week. Featuring one never restricts access.
+
+1. Before practice release, teachers can schedule the version for multiple groups. Deduplicate official eligibility across teachers by student and exercise version. Flag duplicate recipients without exposing another teacher's details. Avoid a second obligation, score or missing penalty. Independently authored exercises with identical questions remain distinct in the pilot.
+2. Only recipients can start online during their window. Use server time and record the start against the student and version. Default to 24 hours to start and another 72 hours after start eligibility closes for server receipt. Store both deadlines per assignment. Keep defaults if dashboard controls are deferred. No separate attempt timer or forced exit.
+3. Block practice until the last scheduled start window for that version closes. Then release it permanently for unlimited practice to all authenticated students across grades. No new official assignments can use that version. A modified version is eligible. A timely official start keeps its original submission deadline even during practice.
+4. A recipient who never started is missing at start close. A started attempt remains pending until submitted or expired at the receipt deadline. Late retries cannot create a new official result. Retain recoverable local work for possible administrative review.
+
+### Attempts, sessions and delivery
+
+The exercise engine distinguishes official and practice attempts explicitly. Bind official attempts to their recipients and permanent student IDs. Standalone practice needs no assignment. Preserve all attempts, individual answers including skips, question versions, timestamps and results for both modes.
+
+Target one active student session. After credential verification, warn before replacing a session and emphasize unfinished work. Confirmation revokes the old session. An offline device learns of revocation upon reconnecting. Require the same student to authenticate again before accessing or syncing saved work. A new login never creates a second official attempt.
+
+Prepare questions and required media locally before starting. Keep keys on the server. Save drafts and pending submissions in IndexedDB on the original browser. Lock answers when the student finishes. Show a prominent offline warning, remaining upload time and a manual retry option. Retry on reconnect while open and recover on return. Device storage can be cleared. Cross-device draft transfer is deferred.
+
+Finalize once per attempt ID. Validate ownership, timing and answers on the server. A retry after lost acknowledgment returns the existing result even after the deadline. Show official scores only after server confirmation.
+
+### Results and corrections
+
+Grade out of 20 using published weights. Allow skipped answers for zero credit. Official averages and progress include one official result per student and exercise version. Missing and expired work count as zero. An administrator may excuse either, excluding it from calculations while preserving the record. An earned zero remains a score. Pending work and practice do not affect official averages.
+
+An administrator can invalidate a faulty question version globally through a pilot maintenance command. Remove it from active selection, preserve historical references and award full weight on every affected submitted attempt, including skipped answers. Apply the same rule to pending submissions when graded. Recompute from the published weights so repeated corrections never double-credit. Leave missing, expired and excused records alone. Preserve unaffected versions.
+
+### Database review handoff (#5, #18, #19)
+
+Reconcile the existing identity schema with these relationships. Review keys, constraints, indexes and transaction boundaries in #5 before migrations. Include these cases in the ER review and subsequent tests.
+
+- Two teachers share one student and a question. Each sees only their own assignment results, including after grant changes. Overlapping class selections yield one recipient.
+- Concurrent publication and starts cannot create duplicate obligations or attempts. Serialize scheduling against permanent practice release.
+- With a Saturday noon opening, default start eligibility closes Sunday noon and upload closes Wednesday noon (Tehran time). A Sunday 11:59 start can submit Monday. Check a missed start, an expired upload, an excuse and a genuine zero separately.
+- Retry a confirmed upload after session replacement and after the deadline. Expect the same score and one submission. Reject a different user.
+- Review four-option integrity, immutable revisions, prerequisite cycles and prior completion. Invalidate a two-point question twice. A 14/20 missing those points becomes 16/20 once. An already correct answer earns no extra points.
+
+Defer XP and bonuses, personalization, similarity detection, public achievements, editable profiles, full resource and administrative dashboards, and advanced anti-cheating. Retained answer history and difficulty support future XP rules independently of grades.
