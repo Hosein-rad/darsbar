@@ -10,6 +10,8 @@ Use the preview branch and stable demo URL for experiments so a design iteration
 
 Preserve the violet and mint palette, Persian and English layouts, and light and dark modes. Use translucent surfaces where text remains readable. Keep solid fallbacks for reduced transparency. Revisit if contrast or rendering performance suffers.
 
+For current classroom rules see decision 012. Entries 003–006 retain the earlier reasoning.
+
 ## 003 · v0.2.0 rebuild and v1 classroom scope
 
 The existing prototype stays at v0.1.0. The next milestone is v0.2.0, replacing the proposed v0.1.1 label. The first classroom release should save teaching time by making it easy to assign practice and review individual answers.
@@ -79,3 +81,14 @@ Owner approved 2026-12-26 (Asia/Tehran). Keep existing local quality checks mand
 Use semantic versioning (MAJOR.MINOR.PATCH): major for breaking public changes, minor for backward-compatible features, patch for backward-compatible fixes. Before 1.0, the interface is still evolving. Preserve the existing v0.1.0 demo and target v0.2.0; do not create a release tag for every PR. Use annotated, immutable `vX.Y.Z` tags at owner-approved release milestones, referencing the exact accepted commit. A tag is not permission to promote or deploy production.
 
 Rollback is manual, environment-specific and owner-authorized. Prefer a reviewed revert PR over rewriting shared branch history. Application rollback does not automatically reverse database migrations or authorize restoring data. Follow the [release and rollback procedure](../operations.md#release-tagging-and-manual-rollback). Validate the real production Node deployment and rollback before launch under #28; no runtime or infrastructure changes are authorized by #15. This supplements decision 007 and maintains separate development and production release authority.
+
+## 012 · Classroom boundaries, official credit and recovery (#31, 2026-12-29)
+
+Hosein approved the [pilot architecture](../../ARCHITECTURE.md#classroom-responsibilities-and-access) under #16. This decision supersedes conflicting classroom rules in 003–006 and the previous logical model. It extends 008–009. Implementation is separately scoped.
+
+- Keep minimal classes and current memberships so students can attend simultaneous institute classes. Separate teacher grants from membership and snapshot recipients so roster changes cannot rewrite results. Preserve teachers' own historical review rights after revocation. Keep other teachers' results private.
+- Freeze published exercise versions and award official credit once per student and version across teachers. Allow multiple assignments per week. After the last scheduled start window closes, release the version permanently for all students to practice. Prior exposure rules out future official use of that version.
+- Separate a default 24-hour online start window from an additional 72 hours for receipt. This accommodates outages. Preserve one attempt through retries and student session replacement. Require confirmation before replacing the sole active student session. Grade on the server.
+- Count missed starts and expired submissions as zero to discourage selective participation. Only admins may excuse these or correct results. Invalidate faulty question versions globally for full credit on affected submissions. Keep earned zeros distinct from absences.
+- Keep difficulty separate from point weights. Retain every official and practice answer for future personalized learning. Defer XP policy. Prerequisites accept prior completion of the same version regardless of score, or acknowledgment for materials.
+- Revisit timing and recovery after pilot feedback. See the [schema review cases](../../ARCHITECTURE.md#database-review-handoff-5-18-19) before releasing implementation.
