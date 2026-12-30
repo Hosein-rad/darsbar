@@ -27,8 +27,8 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | Area | State at checkpoint | Issue references |
 | --- | --- | --- |
 | A · Infrastructure | Development backups operational, owner-reported restore and restart tests. Production readiness still pending. | #14, #26, #28 |
-| B · Development workflow | Branches, issues, PR review; release/rollback documentation and CI decision remain. | #15 |
-| C · Architecture | Classroom rules and review cases documented in #31. Schema design accepted in #5. Access tests remain. | #4 (closed), #16, #5 |
+| B · Development workflow | Agreed workflow scope complete; local checks mandatory, GitHub Actions deferred, release tagging and manual rollback documented. Production rollback testing remains #28. | #15 (closed), #28 |
+| C · Architecture | Classroom rules and review cases documented in #31. Schema design accepted in #5. Access tests remain. | #4 (closed), #16 (closed), #5 (closed) |
 | D · App foundation | Next.js, tooling, bilingual navigation implemented; UI foundation pending. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Auth schema and Drizzle connectivity implemented; classroom schema source accepted, Drizzle Kit still auth-only. | #11 (closed), #5, #18 |
 | F · Authentication | Unified login, database sessions and account management implemented; final live smoke tests and future record isolation outstanding. | #6, #24 (closed), #19 |
@@ -47,9 +47,9 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 ### Next priorities
 
-1. Complete #26 and remaining foundation verification/documentation (#15, #16, #10, #19) at the agreed minimal scope.
-2. Owner accepts foundation checkpoint; update this file with evidence and linked deferred tasks.
-3. Review the [local PostgreSQL 16 plan](postgres-local.md). Only documentation and planning are released for #18. Require documentation approval and separate authorization before enabling classroom migrations. Verify synthetic flows and #19 access controls, then recovery and isolation under #14/#28 before a separately approved small private beta. Iterate before exam-critical use.
+1. Review the [local PostgreSQL 16 plan](postgres-local.md). Only documentation and planning are released for #18. Require documentation approval and separate authorization before enabling classroom migrations.
+2. Complete remaining foundation work (#10, #17, #19) and #26 when separately released. Development workflow #15, architecture #16 and schema design #5 are closed. Owner accepts the foundation checkpoint after scope and evidence are reconciled.
+3. Verify synthetic flows and #19 access controls, then recovery and isolation under #14/#28 before a separately approved small private beta. Iterate before exam-critical use.
 4. Production only after #28 and the pilot release checks have been satisfied and explicitly approved.
 
 This list indicates priority only; no task is authorized by this document.
