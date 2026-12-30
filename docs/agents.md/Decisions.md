@@ -10,7 +10,7 @@ Use the preview branch and stable demo URL for experiments so a design iteration
 
 Preserve the violet and mint palette, Persian and English layouts, and light and dark modes. Use translucent surfaces where text remains readable. Keep solid fallbacks for reduced transparency. Revisit if contrast or rendering performance suffers.
 
-For current classroom rules see decision 012. Entries 003–006 retain the earlier reasoning.
+For current classroom rules see decisions 012 and 013. Entries 003–006 retain the earlier reasoning.
 
 ## 003 · v0.2.0 rebuild and v1 classroom scope
 
@@ -99,3 +99,11 @@ Hosein accepted #33 in #5 on 2026-12-30. These amendments supersede earlier conf
 - Count missed starts and expired submissions as zero to discourage selective participation. Only admins may excuse these or correct results. Invalidate faulty question versions globally for full credit on affected submissions. Keep earned zeros distinct from absences.
 - Keep difficulty separate from point weights. Retain every official and practice answer for future personalized learning. Defer XP policy. Prerequisites accept prior completion of the same version regardless of score, or acknowledgment for materials.
 - Revisit timing and recovery after pilot feedback. See the [schema review cases](../../ARCHITECTURE.md#database-review-handoff-5-18-19) before releasing implementation.
+
+## 013 · Server-controlled assignments (#37)
+
+Supersedes delivery, recovery and release timing in 012 and earlier offline provisions. For the pilot, reliable cross-device resume and one authoritative answer history justify requiring connectivity for each step.
+
+- Serve one frozen item at a time. Lock accepted choices and skips. Save and advance in one request. Finalize on the last answer. Retry without duplicate writes. See [attempt lifecycle](../../ARCHITECTURE.md#attempts-sessions-and-delivery).
+- Default to 24 hours to start plus 72 hours to complete after start close. Apply a hard server cutoff. Release practice at the latest completion cutoff across groups, regardless of active sessions.
+- Resume confirmed progress after session replacement. Defer local persistence, offline sync, per-question timers and personalized sequencing. Revisit offline support based on pilot connectivity. #19 covers sessions, #22 delivery and #38 answer timestamps.
