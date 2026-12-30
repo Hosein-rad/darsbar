@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-30 (#18 local verification, Asia/Tehran). Baseline: develop at [4d4b8ba](https://github.com/Hosein-rad/darsbar/commit/4d4b8babb3af4253c8776618502f1725bb48d5f3).
+Last reviewed: 2026-12-30 (#18 development VPS integration, owner-reported, Asia/Tehran). Baseline: develop at [ffac51a0](https://github.com/Hosein-rad/darsbar/commit/ffac51a076998229fdb6ecbda0c4ebd88b704c7b).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -30,8 +30,8 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | B · Development workflow | Agreed workflow scope complete; local checks mandatory, GitHub Actions deferred, release tagging and manual rollback documented. Production rollback testing remains #28. | #15 (closed), #28 |
 | C · Architecture | Classroom rules and review cases documented in #31. Schema design accepted in #5. Access tests remain. | #4 (closed), #16 (closed), #5 (closed) |
 | D · App foundation | Next.js, tooling, bilingual navigation implemented; UI foundation pending. | #7, #8, #9 (closed), #10, #17 |
-| E · Database | Identity and classroom migrations tested locally on empty and auth-only PostgreSQL 16. Live grants and service authorization remain unverified. | #11 (closed), #5, #18 |
-| F · Authentication | Unified login, database sessions and account management implemented; final live smoke tests and future record isolation outstanding. | #6, #24 (closed), #19 |
+| E · Database | Fresh and auth-only upgrades verified locally (#35). Development classroom migration and existing-account login successful (owner-reported); service authorization, operational recovery and production migration remain separate. | #11, #5, #18 (closed); #19, #28 |
+| F · Authentication | Unified login, database sessions and account management implemented; one existing account passed after development migration. Broader live authentication tests, effective runtime grants, aliases and resource isolation outstanding. | #6, #24 (closed), #19 |
 | G · Student dashboard | Not implemented for the rebuild. | #20 |
 | H · Teacher dashboard | Not implemented for the rebuild. | #21, #27 |
 | I · Exercise engine | Not implemented for the rebuild. | #22 |
@@ -47,8 +47,8 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 ### Next priorities
 
-1. Review [local PostgreSQL 16 verification](postgres-local.md) under #18. Authorization covers only disposable databases.
-2. Complete remaining foundation work (#10, #17, #19) and #26 when separately released. Development workflow #15, architecture #16 and schema design #5 are closed. Owner accepts the foundation checkpoint after scope and evidence are reconciled.
+1. Complete staged authentication and authorization verification in #19 when separately released. #18 local and development database integration is accepted; see [verification record](postgres-local.md).
+2. Complete remaining application foundation work (#10, #17) and #26 when separately released. Development workflow #15, architecture #16 and schema design #5 are closed. Owner accepts the foundation checkpoint after scope and evidence are reconciled.
 3. Verify synthetic flows and #19 access controls, then recovery and isolation under #14/#28 before a separately approved small private beta. Iterate before exam-critical use.
 4. Production only after #28 and the pilot release checks have been satisfied and explicitly approved.
 

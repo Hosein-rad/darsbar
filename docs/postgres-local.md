@@ -35,7 +35,7 @@ The upgrade harness copies only 0000 and its journal entry to a temporary direct
 
 ## Verify permissions through separate connections
 
-Use the [operations regression model](operations.md#repeatable-cloud-check). The owner reports development login works. Exact VPS grants remain unverified. Compare against an owner-supplied sanitized privilege summary before claiming parity.
+Use the [operations regression model](operations.md#repeatable-cloud-check). The owner reports inspecting existing development role permissions and successful existing-account login after migration 0001. Exact effective post-migration VPS grants have not been independently reviewed; confirm applicable grants and denied operations under #19 before expanding access.
 
 | Connection | Expected evidence |
 | --- | --- |
@@ -54,6 +54,15 @@ Windows, Docker Desktop engine 29.10.2, linux/amd64, PostgreSQL 16.16. Both fres
 Both paths verified denied privileges (42501), invalid relationships (23503), invalid values (23514) and duplicate rejection (23505). Racing two official inserts produced one attempt. Repeating a conditional confirmation changed zero rows. The original 14/20 remained reproducible after new question versions and grant removal. Practice inserts test database shape only. The harness does not implement scheduling, retry APIs, grading or student isolation.
 
 The initial Vitest regression failed at SET LOCAL ROLE (42501). PostgreSQL 16 requires the fixture creator to be able to assume its new role. Enabling createrole_self_grant = 'set' only for fixture creation resolved it. The harness resets the setting and removes CREATEROLE before auth integration and browser tests. Final results were 4 Vitest, 4 auth integration and 14 Playwright tests passed. No VPS comparison performed.
+
+### Development VPS integration checkpoint · 2026-12-30 (owner-reported)
+
+- Identified PostgreSQL 16 development cluster `dbpilot` on port `55432`; inspected database and existing role permissions.
+- Preserved encrypted pre-migration database and global-role backups separately; checked existing migration history and SHA-256 checksum.
+- Confirmed classroom migration files on the deployed development application, executed migration 0001 and reported successful post-migration database verification.
+- Confirmed successful login with one existing account. Production was excluded from the migration procedure.
+
+Headquarters accepted the owner's report alongside the reviewed local evidence for the #18 database integration milestone. Headquarters did not access the VPS or independently verify live schema counts, journal hashes, effective post-migration privileges or restoration of these specific backups. One login is a smoke test, not authorization coverage. Confirm effective runtime grants and broader synthetic authentication and record-level access in #19; verify server grading, deadline and submission/recovery behavior under #22. Test recovery and environment isolation under #14/#28 before real student use; production migration and rollback remain separate release requirements. Never point the disposable test harness at the durable VPS development or production databases, even if its URL guard accepts the connection string.
 
 ### Subsequent runs
 

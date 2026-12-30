@@ -49,7 +49,7 @@ See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The ar
 
 Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot and decision 009 for authentication.
 
-Decision 012 governs the classroom design below. These are approved pilot targets. Hosein accepted the [initial design](src/db/schema/classroom.ts) in [#5](https://github.com/Hosein-rad/darsbar/issues/5) on 2026-12-30. Drizzle Kit includes auth.ts and classroom.ts. Migration 0001 adds classroom storage after 0000_identity. Runtime grants, alias backfill and classroom services are separate from schema creation. Verification under #18 is local only.
+Decision 012 governs the classroom design below. These are approved pilot targets. Hosein accepted the [initial design](src/db/schema/classroom.ts) in [#5](https://github.com/Hosein-rad/darsbar/issues/5) on 2026-12-30. Drizzle Kit includes auth.ts and classroom.ts. Migration 0001 adds classroom storage after 0000_identity. Runtime grants, alias backfill and classroom services are separate from schema creation. Fresh and auth-only upgrade migrations were verified locally under #35; the owner reports migration 0001 applied to development PostgreSQL 16 and existing-account login succeeded (#18). Service authorization, effective post-migration privilege review and production migration remain separate.
 
 ### Approved layout
 
