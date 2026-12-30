@@ -66,7 +66,7 @@ Use a feature-based modular monolith. Create directories only when used. Map @/*
 
 Authentication supplies the stable user ID, roles and current session. Each feature enforces resource access on the server. Hosein holds teacher and administrator roles. Only the administrator provisions accounts, manages schools, institutes and teacher access, excuses absences and corrects grades. Students have no profile editor in the pilot.
 
-Under decision 009, a unique normalized Persian username, English username or student code will resolve to the same student UUID and existing six-digit PIN. Staff still require strong passwords. Alias handling and verification belong to #19. The current login uses the dotted Latin username.
+Under decision 009, a unique normalized Persian username, English username or student code will resolve to the same student UUID and existing six-digit PIN. Staff still require strong passwords. Alias handling and core session controls are released for implementation in #40 under #19; the current login uses the dotted Latin username.
 
 Classroom management keeps a standardized directory with stable organization IDs, classes and current memberships. A class may exist without an organization. A school class has a grade and section. Institute classes have names and codes. Allow no membership or simultaneous memberships, including multiple classes at one institute. Defer explicit student-course enrollment and its history. Grants and assignment recipients suffice for the pilot. Historical rosters are unnecessary for the pilot.
 
@@ -95,13 +95,15 @@ An assignment references one published exercise version, its assigning teacher, 
 
 The exercise engine distinguishes official and practice attempts explicitly. Bind official attempts to their recipients and permanent student IDs. Standalone practice needs no assignment. Preserve all attempts, individual answers including skips, question versions, timestamps and results for both modes.
 
-Target one active student session. After credential verification warn before replacing a session, highlighting unfinished work. Confirmation revokes the old session. Recheck session validity and ownership on every request. Resume on any device as the same student. Only unconfirmed input may be lost.
+Target one active student session. After credential verification, warn before replacing an active student session. Cancellation preserves the existing session; confirmation revokes it and establishes the replacement. These core identity/session controls belong to #40 under #19. Recheck session validity and ownership on every request. Examination-specific warnings about unfinished work and cross-device resume of the same student's server-confirmed attempt belong to #22; only unconfirmed input may be lost.
 
 For official work, create or reuse the attempt under lock. Return only the first unanswered item in frozen order. Keep grading keys and correctness feedback private until finalization. A saved skip counts as answered. No saved row means unreached. Derive progress without another table.
 
 Each Next request identifies the attempt, position and choice or explicit skip. In one transaction lock the attempt, check for a replay and enforce the server cutoff before any new answer. An identical retry returns current authorized progress or the confirmed result, including after a lost final response past cutoff. Reject conflicting or out-of-order writes. Never reopen expired work. Validate and persist each answer once, with server acceptance time (pending #38). Return the next item in the same response. On the last answer, grade and finalize atomically against frozen weights and applicable invalidations.
 
-On connection loss pause and retry online. Reload authoritative progress after reconnection. Practice may use simpler delivery with the same bank, server grading and attempt history. Defer offline persistence and synchronization, per-question timers, adaptation and dynamic sequences.
+On connection loss pause and retry online. Reload authoritative progress after reconnection.
+
+Official assignments require sequential, server-controlled delivery and individually locked answers. Practice exercises may load all questions together and submit answers in a batch rather than enforcing the official per-question delivery and locking flow. Both use the same question bank, frozen question versions, server-side grading and preserved individual answer/attempt history; practice remains excluded from official progress. Never deliver grading keys to the client. Defer offline persistence and synchronization, per-question timers, adaptation and dynamic sequences.
 
 ### Results and corrections
 
