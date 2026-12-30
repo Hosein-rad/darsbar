@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-30 (#18 development VPS integration, owner-reported, Asia/Tehran). Baseline: develop at [ffac51a0](https://github.com/Hosein-rad/darsbar/commit/ffac51a076998229fdb6ecbda0c4ebd88b704c7b).
+Last reviewed: 2026-12-30 (#37 architecture acceptance and #40 authentication release, Asia/Tehran). Baseline: develop at [d34736e6](https://github.com/Hosein-rad/darsbar/commit/d34736e64ee181de829bcdd6fa23855d3b61cd4a).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -10,7 +10,7 @@ Last reviewed: 2026-12-30 (#18 development VPS integration, owner-reported, Asia
 - First usable workflow: invited student signs in, completes weekly essential work or optional practice, receives confirmed score; teacher sees featured lesson completion, score and mistakes with expandable history. Admin provisions accounts outside a dashboard for now.
 - No signup, profile editing, public parent/admin screens, messaging, payments, XP, badges, attempt timers or tab restrictions. See [decisions 012 and 013](agents.md/Decisions.md) for approved targets and [database handoff](../ARCHITECTURE.md#database-review-handoff-5-18-19) for #5. Hosein accepted #33 in [#5](https://github.com/Hosein-rad/darsbar/issues/5). Classes can be independent. Keep the catalog, defer enrollment history and explicit enrollment, and count official diagnostics and placement exams overall even without a primary course. Hide unverified affiliations and other teachers’ results. Selective profile sharing remains deferred.
 - One official opportunity per student and exercise version. Default 24 hours to start, then 72 additional hours to complete. Permanent cross-grade practice opens at the latest scheduled completion deadline. Missing and expired work count as zero unless excused. Keep all answers. Only official work affects progress.
-- Pilot targets include explicit teacher grants, versioned prerequisites, single student session with replacement warning, sequential online answers, cross-device resume and server grading (#22, #38). Offline synchronization and adaptive selection are deferred. These require implementation and verification.
+- Pilot targets include explicit teacher grants, versioned prerequisites and single student session with replacement warning (#40). Official assignments use sequential online delivery and locked individual answers; practice may load all items and batch-submit. Both retain server grading and individual answer history. Exam-specific warnings and cross-device attempt recovery belong to #22; #38 stays on hold until exercise engine development. Offline synchronization and adaptive selection are deferred. These require implementation and verification.
 - Prioritize decisions expensive to reverse. Defer cheap-to-reverse improvements until needed. Avoid external browser/server runtime requests; locally bundle fonts, icons, UI and translations. No paid services without owner approval.
 
 ## Technical baseline
@@ -28,10 +28,10 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | --- | --- | --- |
 | A · Infrastructure | Development backups operational, owner-reported restore and restart tests. Production readiness still pending. | #14, #26, #28 |
 | B · Development workflow | Agreed workflow scope complete; local checks mandatory, GitHub Actions deferred, release tagging and manual rollback documented. Production rollback testing remains #28. | #15 (closed), #28 |
-| C · Architecture | Classroom rules and review cases documented in #31. Schema design accepted in #5. Access tests remain. | #4 (closed), #16 (closed), #5 (closed) |
+| C · Architecture | Classroom rules and schema accepted; decision 013 and sequential official delivery accepted in #37/#39. Practice delivery clarified. Access and service tests remain. | #4, #16, #5, #37 (closed); #22 |
 | D · App foundation | Next.js, tooling, bilingual navigation implemented; UI foundation pending. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Fresh and auth-only upgrades verified locally (#35). Development classroom migration and existing-account login successful (owner-reported); service authorization, operational recovery and production migration remain separate. | #11, #5, #18 (closed); #19, #28 |
-| F · Authentication | Unified login, database sessions and account management implemented; one existing account passed after development migration. Broader live authentication tests, effective runtime grants, aliases and resource isolation outstanding. | #6, #24 (closed), #19 |
+| F · Authentication | Existing login, sessions and account management implemented; #40 released for aliases, single-session replacement and local auth regression tests. Broader live verification and record-level isolation remain outstanding. | #6, #24 (closed); #19, #40 |
 | G · Student dashboard | Not implemented for the rebuild. | #20 |
 | H · Teacher dashboard | Not implemented for the rebuild. | #21, #27 |
 | I · Exercise engine | Not implemented for the rebuild. | #22 |
@@ -47,7 +47,7 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 ### Next priorities
 
-1. Complete staged authentication and authorization verification in #19 when separately released. #18 local and development database integration is accepted; see [verification record](postgres-local.md).
+1. Implement only released #40 under #19 against latest develop, using local Docker PostgreSQL and synthetic accounts. Review migrations (if any), automated test evidence and PR before integration. #19 remains open for later applicable live verification and resource authorization. #18 local and development database integration is accepted; see [verification record](postgres-local.md).
 2. Complete remaining application foundation work (#10, #17) and #26 when separately released. Development workflow #15, architecture #16 and schema design #5 are closed. Owner accepts the foundation checkpoint after scope and evidence are reconciled.
 3. Verify synthetic flows and #19 access controls, then recovery and isolation under #14/#28 before a separately approved small private beta. Iterate before exam-critical use.
 4. Production only after #28 and the pilot release checks have been satisfied and explicitly approved.
