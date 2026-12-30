@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { requireDisposable } from "../scripts/local";
-import { provision } from "../src/features/auth/owner";
+import { assignAliases, provision } from "../src/features/auth/owner";
 import { db } from "../src/db";
 
 async function seed() {
@@ -14,7 +14,9 @@ async function seed() {
     staff ? ["teacher", "admin"] : ["student"],
   );
   if (!secret) throw new Error();
-  process.send({ username, secret });
+  const code = "00" + BigInt("0x" + randomBytes(8).toString("hex")).toString();
+  if (!staff) await assignAliases(username, "\u06a9\u06cc\u0627" + code, code);
+  process.send({ username, secret, code });
   await db().$client.end();
 }
 seed().catch(() => {

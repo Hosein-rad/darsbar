@@ -83,19 +83,24 @@ async function verify(upgrade) {
         env: {
           ...env,
           DATABASE_URL: url(user),
+          ...(command.includes("test:e2e")
+            ? { TEST_RUNTIME_URL: url("runtime_test") }
+            : {}),
           BETTER_AUTH_URL: "http://127.0.0.1:3108",
           BETTER_AUTH_SECRET: signing,
           NEXT_TELEMETRY_DISABLED: "1",
         },
         encoding: "utf8",
         stdio: "pipe",
-        timeout: 240000,
+        timeout: 480000,
       },
     );
     console.log(
       output
         .split("\n")
-        .filter((l) => /passed|skipped|# pass|migration.*complete/i.test(l))
+        .filter((l) =>
+          /passed|skipped|pass [0-9]|# pass|migration.*complete/i.test(l),
+        )
         .join("\n"),
     );
   }
@@ -172,7 +177,7 @@ async function verify(upgrade) {
     );
     const owner = await connect("migrator");
     async function seed() {
-      await owner.query(`insert into users(id,name,username,email,staff_credential) select n,n,n,n||'@example.invalid',n like 't%' from unnest(array['s1','s2','t1','t2']) n;
+      await owner.query(`insert into users(id,name,username,email,staff_credential) select n,n,left(n,1)||'.fixture'||right(n,1),n||'@example.invalid',n like 't%' from unnest(array['s1','s2','t1','t2']) n;
  insert into user_roles select id,case when staff_credential then 'teacher' else 'student' end from users;
  insert into accounts(id,user_id,account_id,provider_id,password) values ('a','s1','s1','credential',gen_random_uuid()::text);
  insert into sessions(id,user_id,token,expires_at) values ('b','s1',gen_random_uuid()::text,now()+interval '1 hour');
@@ -237,6 +242,30 @@ async function verify(upgrade) {
       await connect("runtime_test"),
       await connect("runtime_test"),
     );
+    await owner.query(`revoke all on subjects,courses,lessons,assignment_recipients,exercise_items,exercise_attempts,attempt_answers from runtime_test;
+ revoke insert(student_id,exercise_version_id,assignment_id,mode),update(received_at,score) on exercise_attempts from runtime_test;
+ grant select on login_identifiers to runtime_test;
+ grant select,insert,delete on verifications to runtime_test`);
+    const restricted = await connect("runtime_test");
+    assert.equal(
+      (await restricted.query("select current_user")).rows[0].current_user,
+      "runtime_test",
+    );
+    await restricted.query("select * from login_identifiers");
+    for (const stmt of [
+      "delete from login_identifiers where false",
+      "select * from lessons",
+      "select * from exercise_attempts",
+      "insert into exercise_attempts(student_id) values ('s1')",
+      "update users set active=false where false",
+      "update accounts set password=password where false",
+      "set role migrator",
+    ]) {
+      await assert.rejects(restricted.query(stmt), { code: "42501" });
+    }
+    npm("run owner -- upgrade", "migrator");
+    npm("run owner -- upgrade", "migrator");
+    npm("run db:check", "runtime_test");
     if (upgrade) {
       await root.query("grant migrator to fixture with set true, inherit true");
       // PostgreSQL 16 needs explicit SET membership for the transaction's new role.
@@ -254,6 +283,12 @@ async function verify(upgrade) {
   } finally {
     await Promise.allSettled(clients.map((c) => c.end()));
     docker(["stop", id]);
+    for (
+      let i = 0;
+      i < 20 && docker(["ps", "-aq", "--filter", "id=" + id]);
+      i++
+    )
+      await new Promise((r) => setTimeout(r, 250));
     assert(!docker(["ps", "-aq", "--filter", "id=" + id]));
     console.log("Removed disposable container");
   }

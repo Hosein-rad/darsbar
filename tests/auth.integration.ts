@@ -1,16 +1,31 @@
 import { test, after } from "node:test";
-import { ok } from "node:assert/strict";
+import { ok, rejects } from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { requireDisposable } from "../scripts/local";
 import { db } from "../src/db";
-import { account, session, userRoles } from "../src/db/schema/auth";
 import {
+  account,
+  session,
+  userRoles,
+  verification,
+} from "../src/db/schema/auth";
+import {
+  assignAliases,
+  upgradeIdentity,
   provision,
   generateCredential,
   manage,
 } from "../src/features/auth/owner";
-import { currentIdentity, login, logout } from "../src/features/auth/service";
+import {
+  beginLogin,
+  confirm,
+  cancel,
+  fingerprint,
+  currentIdentity,
+  login,
+  logout,
+} from "../src/features/auth/service";
 import { policy } from "../src/features/auth/policy";
 
 requireDisposable();
@@ -49,6 +64,7 @@ test("dotted PIN login, uniqueness, privilege changes and revocation", async () 
   const arabic = pin.replace(/\d/g, (d) =>
     String.fromCharCode(1632 + Number(d)),
   );
+  await logout(first);
   const second = cookie(await login(student, arabic, ip));
   await logout(first);
   ok(!(await currentIdentity(first)));
@@ -159,5 +175,143 @@ test("secure HTTPS session cookie, credential reset revokes every active session
     ok(!(await currentIdentity(first)) && !(await currentIdentity(second)));
   } finally {
     process.env.BETTER_AUTH_URL = original;
+  }
+});
+
+test("atomic account upgrade, canonical and normalized collision handling", async () => {
+  const names = ["a.", "b.", "c.", "d."].map((p) => p + "upgrade" + suffix);
+  const records = await Promise.all(
+    names.map((n, i) => provision(n, i === 3 ? ["teacher"] : ["student"])),
+  );
+  const ids = records.map((r) => r.id!);
+  // Simulate pre-backfill accounts on schema 0001.
+  await db().execute(
+    sql`delete from login_identifiers where user_id in (${sql.join(
+      ids.map((id) => sql`${id}`),
+      sql`,`,
+    )})`,
+  );
+  await db().execute(
+    sql`insert into login_identifiers values (${names[0]},${ids[1]},'username')`,
+  );
+  await rejects(upgradeIdentity());
+  await db().execute(
+    sql`delete from login_identifiers where normalized_key=${names[0]}`,
+  );
+  for (const i of [1, 2, 3]) {
+    for (const age of i === 1 ? [0, 31, 91] : [0, 0]) {
+      await db()
+        .insert(session)
+        .values({
+          id: randomUUID(),
+          token: randomUUID(),
+          userId: ids[i],
+          createdAt: new Date(Date.now() - age * 86400000),
+          updatedAt: new Date(Date.now() - (age === 31 ? age : 0) * 86400000),
+          expiresAt: new Date(Date.now() + 3600000),
+        });
+    }
+  }
+  await Promise.all([upgradeIdentity(), upgradeIdentity()]);
+  for (const [i, count] of [0, 3, 0, 2].entries())
+    ok(
+      (await db().select().from(session).where(eq(session.userId, ids[i])))
+        .length === count,
+    );
+  ok(await login(names[2], records[2].secret!, ip));
+  const race = await Promise.allSettled([
+    assignAliases(names[0], "\u0643\u064a", "0012"),
+    assignAliases(names[1], "\u06a9\u06cc", "0013"),
+  ]);
+  ok(race.filter((r) => r.status === "fulfilled").length === 1);
+  await rejects(assignAliases(names[3], "\u0633", "009"));
+  const duplicate = await Promise.all([
+    provision("x.race" + suffix, ["student"]),
+    provision("X.RACE" + suffix, ["student"]),
+  ]);
+  ok(duplicate.filter((r) => r.id).length === 1);
+});
+
+test("parallel aliases, expired, cancelled and competing replacements", async () => {
+  const name = "k.student" + suffix;
+  const { id, secret } = await provision(name, ["student"]);
+  ok(secret && id);
+  await assignAliases(name, " \u0643\u064a\u0627 ", "00\u06f1\u0667");
+  const attempts = await Promise.all(
+    [name, "\u06a9\u06cc\u0627", "0017"].map((n) => beginLogin(n, secret, ip)),
+  );
+  const issued = attempts.filter((r) => r?.cookies);
+  ok(issued.length === 1);
+  const first = cookie(issued[0]!.cookies!);
+  const tickets = attempts.flatMap((r) => (r?.challenge ? [r.challenge] : []));
+  ok(tickets.length === 2);
+  ok(!(await confirm(tickets[0], "x", ip)));
+  ok(await currentIdentity(first));
+  await cancel(tickets[0]);
+  ok(!(await confirm(tickets[0], secret, ip)));
+  await db()
+    .update(verification)
+    .set({ expiresAt: new Date(0) })
+    .where(eq(verification.id, fingerprint(tickets[1])));
+  ok(!(await confirm(tickets[1], secret, ip)));
+  ok(!(await confirm("invalid", secret, ip)));
+  ok((await currentIdentity(first))?.id === id);
+  const rivals = await Promise.all(
+    [name, "0017"].map((n) => beginLogin(n, secret, ip)),
+  );
+  const results = await Promise.all(
+    rivals.map((r) => confirm(r!.challenge!, secret, ip)),
+  );
+  ok(results.filter((r) => r?.cookies).length === 1);
+  ok(!(await currentIdentity(first)));
+  const next = cookie(results.find((r) => r?.cookies)!.cookies!);
+  ok((await currentIdentity(next))?.id === id);
+  const pending = await beginLogin(name, secret, ip);
+  await manage(name, "disable");
+  ok(!(await confirm(pending!.challenge!, secret, ip)));
+  ok(!(await currentIdentity(next)));
+  ok(!(await login("0017", secret, ip)));
+});
+
+test("shared concurrent alias limit and unknown identifier protection", async () => {
+  const name = "z.rate" + suffix;
+  const { secret } = await provision(name, ["student"]);
+  ok(secret);
+  await assignAliases(name, "\u0631\u0632", "0008");
+  const variants = [
+    name.toUpperCase(),
+    "\u0631\u0632",
+    "0008",
+    "\u06f0\u06f0\u06f0\u0668",
+    " " + name,
+  ];
+  await Promise.all(
+    variants.map((v, i) => login(v, "x", "192.0.2." + (40 + i))),
+  );
+  ok(!(await login(name, secret, ip)));
+  ok(!(await login("0008", secret, ip)));
+  ok(!(await login("unknown" + suffix, secret, ip)));
+});
+
+test("student and teacher idle and absolute expiry", async () => {
+  for (const role of ["teacher", "student"] as const) {
+    const name = "e." + role + suffix;
+    const { secret, id } = await provision(name, [role]);
+    ok(secret && id);
+    for (const field of ["updatedAt", "createdAt"] as const) {
+      const headers = cookie(await login(name, secret, ip));
+      const limits = policy([role]);
+      await db()
+        .update(session)
+        .set({
+          [field]: new Date(
+            Date.now() -
+              (field === "updatedAt" ? limits.idle : limits.absolute) -
+              1000,
+          ),
+        })
+        .where(eq(session.userId, id));
+      ok(!(await currentIdentity(headers)));
+    }
   }
 });

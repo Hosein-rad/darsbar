@@ -24,3 +24,17 @@ export function validCredential(value: string, staff: boolean) {
 }
 export const usernamePattern = /^[a-z][a-z0-9._]{2,29}$/;
 export const studentPattern = /^[a-z]\.[a-z]+(?:[2-9]|[1-9][0-9]+)?$/;
+
+export function identifier(raw: string) {
+  const key = normalizePin(raw.trim().normalize("NFC"))
+    .replaceAll("\u064a", "\u06cc")
+    .replaceAll("\u0643", "\u06a9")
+    .replace(/[A-Z]/g, (c) => c.toLowerCase());
+  if (usernamePattern.test(key)) return { key, kind: "username" };
+  if (/^[0-9]{1,30}$/.test(key)) return { key, kind: "student_number" };
+  const letter =
+    "[\u0621-\u063a\u0641-\u0642\u0644-\u0648\u067e\u0686\u0698\u06a9\u06af\u06cc]";
+  if (new RegExp("^" + letter + "(?:" + letter + "|[0-9._]){0,29}$").test(key))
+    return { key, kind: "persian" };
+  return null;
+}
