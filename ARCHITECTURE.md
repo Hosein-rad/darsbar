@@ -49,7 +49,7 @@ See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The ar
 
 Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot and decision 009 for authentication.
 
-Decision 012 governs the classroom design below. These are approved pilot targets. Hosein accepted the [initial design](src/db/schema/classroom.ts) in [#5](https://github.com/Hosein-rad/darsbar/issues/5) on 2026-12-30. Drizzle Kit includes auth.ts and classroom.ts. Migration 0001 adds classroom storage after 0000_identity. Runtime grants, alias backfill and classroom services are separate from schema creation. Fresh and auth-only upgrade migrations were verified locally under #35; the owner reports migration 0001 applied to development PostgreSQL 16 and existing-account login succeeded (#18). Service authorization, effective post-migration privilege review and production migration remain separate.
+Decisions 012 and 013 govern the classroom design below. These are approved pilot targets. Hosein accepted the [initial design](src/db/schema/classroom.ts) in [#5](https://github.com/Hosein-rad/darsbar/issues/5) on 2026-12-30. Drizzle Kit includes auth.ts and classroom.ts. Migration 0001 adds classroom storage after 0000_identity. Runtime grants, alias backfill and classroom services are separate from schema creation. Fresh and auth-only upgrade migrations were verified locally under #35; the owner reports migration 0001 applied to development PostgreSQL 16 and existing-account login succeeded (#18). Service authorization, effective post-migration privilege review and production migration remain separate.
 
 ### Approved layout
 
@@ -87,19 +87,21 @@ Allow zero or more ordered requirements on an assignment or exercise, including 
 An assignment references one published exercise version, its assigning teacher, recipients and deadlines. Group work by subject. Multiple assignments may coexist each week. Featuring one never restricts access.
 
 1. Before practice release, teachers can schedule the version for multiple groups. Deduplicate official eligibility across teachers by student and exercise version. Flag duplicate recipients without exposing another teacher's details. Avoid a second obligation, score or missing penalty. Independently authored exercises with identical questions remain distinct in the pilot.
-2. Only recipients can start online during their window. Use server time and record the start against the student and version. Default to 24 hours to start and another 72 hours after start eligibility closes for server receipt. Store both deadlines per assignment. Keep defaults if dashboard controls are deferred. No separate attempt timer or forced exit.
-3. Block practice until the last scheduled start window for that version closes. Then release it permanently for unlimited practice to all authenticated students across grades. No new official assignments can use that version. A modified version is eligible. A timely official start keeps its original submission deadline even during practice.
-4. A recipient who never started is missing at start close. A started attempt remains pending until submitted or expired at the receipt deadline. Late retries cannot create a new official result. Retain recoverable local work for possible administrative review.
+2. Verify recipient, prerequisites and server time at start. The default 24-hour start window includes opening and excludes start close. A timely start can resume until the hard completion cutoff (receipt_closes_at), by default 72 hours after start close. Store both deadlines per assignment. No per-attempt timer.
+3. At the latest scheduled completion cutoff for that version, release it permanently for unlimited practice to all authenticated students across grades. Under the version lock, check the existing release before scheduling and keep practice_release.opens_at equal to the latest cutoff for assigned versions. No active-user checks, early release, grace period or reassignment after release. A modified version is eligible.
+4. No start by start close means missing. At or after the assignment cutoff, any unfinished attempt is expired. Preserve partial answers. Neither partial work nor a late retry earns official credit.
 
 ### Attempts, sessions and delivery
 
 The exercise engine distinguishes official and practice attempts explicitly. Bind official attempts to their recipients and permanent student IDs. Standalone practice needs no assignment. Preserve all attempts, individual answers including skips, question versions, timestamps and results for both modes.
 
-Target one active student session. After credential verification, warn before replacing a session and emphasize unfinished work. Confirmation revokes the old session. An offline device learns of revocation upon reconnecting. Require the same student to authenticate again before accessing or syncing saved work. A new login never creates a second official attempt.
+Target one active student session. After credential verification warn before replacing a session, highlighting unfinished work. Confirmation revokes the old session. Recheck session validity and ownership on every request. Resume on any device as the same student. Only unconfirmed input may be lost.
 
-Prepare questions and required media locally before starting. Keep keys on the server. Save drafts and pending submissions in IndexedDB on the original browser. Lock answers when the student finishes. Show a prominent offline warning, remaining upload time and a manual retry option. Retry on reconnect while open and recover on return. Device storage can be cleared. Cross-device draft transfer is deferred.
+For official work, create or reuse the attempt under lock. Return only the first unanswered item in frozen order. Keep grading keys and correctness feedback private until finalization. A saved skip counts as answered. No saved row means unreached. Derive progress without another table.
 
-Finalize once per attempt ID. Validate ownership, timing and answers on the server. A retry after lost acknowledgment returns the existing result even after the deadline. Show official scores only after server confirmation.
+Each Next request identifies the attempt, position and choice or explicit skip. In one transaction lock the attempt, check for a replay and enforce the server cutoff before any new answer. An identical retry returns current authorized progress or the confirmed result, including after a lost final response past cutoff. Reject conflicting or out-of-order writes. Never reopen expired work. Validate and persist each answer once, with server acceptance time (pending #38). Return the next item in the same response. On the last answer, grade and finalize atomically against frozen weights and applicable invalidations.
+
+On connection loss pause and retry online. Reload authoritative progress after reconnection. Practice may use simpler delivery with the same bank, server grading and attempt history. Defer offline persistence and synchronization, per-question timers, adaptation and dynamic sequences.
 
 ### Results and corrections
 
@@ -113,8 +115,8 @@ The design review is complete. Use the [local PostgreSQL plan](docs/postgres-loc
 
 - Two teachers share one student and a question. Each sees only their own assignment results, including after grant changes. Overlapping class selections yield one recipient.
 - Concurrent publication and starts cannot create duplicate obligations or attempts. Serialize scheduling against permanent practice release.
-- With a Saturday noon opening, default start eligibility closes Sunday noon and upload closes Wednesday noon (Tehran time). A Sunday 11:59 start can submit Monday. Check a missed start, an expired upload, an excuse and a genuine zero separately.
-- Retry a confirmed upload after session replacement and after the deadline. Expect the same score and one submission. Reject a different user.
+- With a Saturday noon opening, default start eligibility closes Sunday noon and completion closes Wednesday noon (Tehran time). A Sunday 11:59 start can resume Monday. Reject new answers at Wednesday noon. Check a missed start, an expired attempt, an excuse and a genuine zero separately.
+- Retry a confirmed final answer after session replacement and after the deadline. Expect the same score and one submission. Reject a different user.
 - Review four-option integrity, immutable revisions, prerequisite cycles and prior completion. Invalidate a two-point question twice. A 14/20 missing those points becomes 16/20 once. An already correct answer earns no extra points.
 
 Defer XP and bonuses, personalization, similarity detection, public achievements, editable profiles, full resource and administrative dashboards, and advanced anti-cheating. Retained answer history and difficulty support future XP rules independently of grades.
