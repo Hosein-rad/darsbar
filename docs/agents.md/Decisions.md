@@ -66,9 +66,11 @@ Teachers share the question bank. Basic dropdowns supersede deferral in 006. Sha
 
 ## 009 · Pilot identity and sessions (#6, supplements 008)
 
-Hosein approved self-hosted Better Auth with Drizzle and PostgreSQL. Identity is a stable UUID. Sign-in uses usernames only. Student logins use a lowercase Latin initial, dot and surname with numeric collision suffixes. The owner privately issues random six-digit PINs to student-only accounts. Preserve leading zeroes and accept Persian digits. Revisit this pilot policy before storing sensitive personal details. Staff always need strong passwords of at least 15 characters. No public registration, email login, recovery, JWTs, external providers or telemetry.
+Hosein approved self-hosted Better Auth with Drizzle and PostgreSQL. Identity is a stable UUID. Current student logins use a lowercase Latin initial, dot and surname with numeric collision suffixes. The owner privately issues random six-digit PINs to student-only accounts. Preserve leading zeroes and accept Persian digits. Revisit this pilot policy before storing sensitive personal details. Staff always need strong passwords of at least 15 characters. No public registration, email login, recovery, JWTs, external providers or telemetry.
 
 Database sessions have idle and absolute limits of 30/90 days for students, 7/30 days for teachers and 12 hours/7 days for admins. The most privileged assignment wins. Owner resets and deactivation revoke all sessions. Logout revokes the current session. A role assignment cannot convert a PIN into a staff password. Role editing, educational records and dashboards are outside this handoff.
+
+On 2026-12-30 Hosein approved [#5](https://github.com/Hosein-rad/darsbar/issues/5). A unique normalized Persian username, English username or student code can identify the same student UUID and existing six-digit PIN. Aliases avoid duplicate accounts and confer no staff privileges. Implementation and verification remain with #19.
 
 ## 010 · Project-state checkpoint and documented issue closure
 
@@ -86,6 +88,11 @@ Rollback is manual, environment-specific and owner-authorized. Prefer a reviewed
 
 Hosein approved the [pilot architecture](../../ARCHITECTURE.md#classroom-responsibilities-and-access) under #16. This decision supersedes conflicting classroom rules in 003–006 and the previous logical model. It extends 008–009. Implementation is separately scoped.
 
+Hosein accepted #33 in #5 on 2026-12-30. These amendments supersede earlier conflicting enrollment and visibility assumptions.
+
+- Allow classes without an organization. Keep the catalog and an optional primary course per published exercise version. Grants and recipients suffice for initial assignments, so defer explicit student-course enrollment and its history until needed.
+- Include official placement and diagnostic exams in overall progress even without a primary course. Use only the primary course for course averages.
+- A student grant cannot establish access to unrelated memberships. Hide affiliations unless independently authorized. Defer selective, revocable sharing of other lessons or skills and the choice of student or administrator as grantor.
 - Keep minimal classes and current memberships so students can attend simultaneous institute classes. Separate teacher grants from membership and snapshot recipients so roster changes cannot rewrite results. Preserve teachers' own historical review rights after revocation. Keep other teachers' results private.
 - Freeze published exercise versions and award official credit once per student and version across teachers. Allow multiple assignments per week. After the last scheduled start window closes, release the version permanently for all students to practice. Prior exposure rules out future official use of that version.
 - Separate a default 24-hour online start window from an additional 72 hours for receipt. This accommodates outages. Preserve one attempt through retries and student session replacement. Require confirmation before replacing the sole active student session. Grade on the server.

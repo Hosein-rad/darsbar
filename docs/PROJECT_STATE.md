@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-29 (architecture only, Asia/Tehran). Documentation baseline: develop at [0e367015](https://github.com/Hosein-rad/darsbar/commit/0e3670152e814eed60d79a10389dd1afd4930a0e).
+Last reviewed: 2026-12-30 (#18 preparation, Asia/Tehran). Documentation baseline: develop at [c7a49d3a](https://github.com/Hosein-rad/darsbar/commit/c7a49d3a9910796f81b907cb5011a788e631b8ed).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -8,7 +8,7 @@ Last reviewed: 2026-12-29 (architecture only, Asia/Tehran). Documentation baseli
 
 - v0.2.0: build a self-hosted classroom pilot for Hosein's English students. Initial target around 100 students; plan for up to 300–400 students and 3–4 teachers, without overengineering.
 - First usable workflow: invited student signs in, completes weekly essential work or optional practice, receives confirmed score; teacher sees featured lesson completion, score and mistakes with expandable history. Admin provisions accounts outside a dashboard for now.
-- No signup, profile editing, public parent/admin screens, messaging, payments, XP, badges, attempt timers or tab restrictions. See [decision 012](agents.md/Decisions.md) for approved targets and [database handoff](../ARCHITECTURE.md#database-review-handoff-5-18-19) for #5. Classroom implementation remains pending.
+- No signup, profile editing, public parent/admin screens, messaging, payments, XP, badges, attempt timers or tab restrictions. See [decision 012](agents.md/Decisions.md) for approved targets and [database handoff](../ARCHITECTURE.md#database-review-handoff-5-18-19) for #5. Hosein accepted #33 in [#5](https://github.com/Hosein-rad/darsbar/issues/5). Classes can be independent. Keep the catalog, defer enrollment history and explicit enrollment, and count official diagnostics and placement exams overall even without a primary course. Hide unverified affiliations and other teachers’ results. Selective profile sharing remains deferred.
 - One official opportunity per student and exercise version. Default 24 hours to start, then 72 additional hours to upload. Permanent cross-grade practice opens after the last scheduled start window. Missing and expired work count as zero unless excused. Keep all answers. Only official work affects progress.
 - Pilot targets include explicit teacher grants, versioned prerequisites, single student session with replacement warning, local recovery and server-confirmed grading. These require implementation and verification.
 - Prioritize decisions expensive to reverse. Defer cheap-to-reverse improvements until needed. Avoid external browser/server runtime requests; locally bundle fonts, icons, UI and translations. No paid services without owner approval.
@@ -16,7 +16,7 @@ Last reviewed: 2026-12-29 (architecture only, Asia/Tehran). Documentation baseli
 ## Technical baseline
 
 - Next.js App Router, React, strict TypeScript, Tailwind, npm, Node.js 24. Persian-first RTL and English LTR with next-intl, local Vazirmatn/Inter and system light/dark styling. ESLint, Prettier, Vitest, Playwright. Shared accessible UI foundation remains #10.
-- PostgreSQL with Drizzle/pg; Better Auth self-hosted database sessions, no JWT yet. Unique internal UUID and dotted Latin username; random six-digit student PIN, stronger staff password, hashes in database. Single login form, owner-only provisioning/reset/deactivation, logout and session revocation. Multiple roles supported; educational record-level authorization still needs implementation. See decisions 008–009.
+- PostgreSQL with Drizzle/pg; Better Auth self-hosted database sessions, no JWT yet. Unique internal UUID and dotted Latin username; random six-digit student PIN, stronger staff password, hashes in database. Single login form, owner-only provisioning/reset/deactivation, logout and session revocation. Multiple roles supported; educational record-level authorization still needs implementation. Decision 009 adds planned unique normalized Persian and English usernames and student codes for the same student UUID and PIN (#19).
 - Two durable environments: production main at darsbar.ir (legacy static demo until approved replacement); development develop at dev.darsbar.ir, protected preview. VPS Ubuntu 24.04, Nginx, HTTPS, PostgreSQL 16; development DB uses separate cluster/port (owner reported). Owner manages VPS; Codex cloud sandbox uses disposable synthetic data, not live VPS credentials. No additional agent privileges.
 - Restricted runtime database role differs from migration owner. Cloud build or SELECT 1 cannot prove VPS login permissions. #24/PR #25 added a regression check for restricted-role locking permissions. See [operations](operations.md). Owner reports development login works; cloud checks are not independent live verification.
 
@@ -28,9 +28,9 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | --- | --- | --- |
 | A · Infrastructure | Development backups operational, owner-reported restore and restart tests. Production readiness still pending. | #14, #26, #28 |
 | B · Development workflow | Branches, issues, PR review; release/rollback documentation and CI decision remain. | #15 |
-| C · Architecture | Classroom rules and review cases documented in #31. Schema review and access tests remain. | #4 (closed), #16, #5 |
+| C · Architecture | Classroom rules and review cases documented in #31. Schema design accepted in #5. Access tests remain. | #4 (closed), #16, #5 |
 | D · App foundation | Next.js, tooling, bilingual navigation implemented; UI foundation pending. | #7, #8, #9 (closed), #10, #17 |
-| E · Database | Auth schema and Drizzle connectivity implemented; classroom tables/constraints not implemented. | #11 (closed), #5, #18 |
+| E · Database | Auth schema and Drizzle connectivity implemented; classroom schema source accepted, Drizzle Kit still auth-only. | #11 (closed), #5, #18 |
 | F · Authentication | Unified login, database sessions and account management implemented; final live smoke tests and future record isolation outstanding. | #6, #24 (closed), #19 |
 | G · Student dashboard | Not implemented for the rebuild. | #20 |
 | H · Teacher dashboard | Not implemented for the rebuild. | #21, #27 |
@@ -49,7 +49,7 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 1. Complete #26 and remaining foundation verification/documentation (#15, #16, #10, #19) at the agreed minimal scope.
 2. Owner accepts foundation checkpoint; update this file with evidence and linked deferred tasks.
-3. Review classroom schema #5 and implement only approved #18 work; then student/teacher/engine vertical slice.
+3. Review the [local PostgreSQL 16 plan](postgres-local.md). Only documentation and planning are released for #18. Require documentation approval and separate authorization before enabling classroom migrations. Verify synthetic flows and #19 access controls, then recovery and isolation under #14/#28 before a separately approved small private beta. Iterate before exam-critical use.
 4. Production only after #28 and the pilot release checks have been satisfied and explicitly approved.
 
 This list indicates priority only; no task is authorized by this document.
