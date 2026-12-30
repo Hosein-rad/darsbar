@@ -8,6 +8,13 @@
       "when": 1798013300401,
       "tag": "0000_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798625427109,
+      "tag": "0001_classroom",
+      "breakpoints": true
     }
   ]
 }

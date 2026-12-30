@@ -1,8 +1,32 @@
 # Local PostgreSQL 16 verification plan
 
-[Issue #18](https://github.com/Hosein-rad/darsbar/issues/18) authorizes planning only. Keep Drizzle Kit on auth.ts until Hosein approves the synchronized documentation and releases implementation separately. The [accepted design](../ARCHITECTURE.md#database-review-handoff-5-18-19) supplies test expectations. No classroom SQL has been verified here.
+Following approval of #34, Hosein released [#18](https://github.com/Hosein-rad/darsbar/issues/18) for local migration and verification only. The [accepted design](../ARCHITECTURE.md#database-review-handoff-5-18-19) supplies test expectations.
+
+## Local test permission review
+
+The migration carries no runtime grants. The disposable harness grants only these additional classroom privileges after checking the initial denial.
+
+| Operation | Local runtime access | Boundary |
+| --- | --- | --- |
+| Catalog and assigned work | SELECT on subjects, courses, lessons, assignment_recipients and exercise_items | No membership administration, publishing, aliases or grading keys |
+| Start and record answers | SELECT on exercise_attempts and attempt_answers, INSERT on answers and only student_id, exercise_version_id, assignment_id and mode on attempts | Server timestamps and generated attempt IDs. No deletes or edits to answers |
+| Confirm result | UPDATE only received_at and score on attempts | Test uses a conditional update. This privilege also permits rewriting grades. Require service authorization and transaction checks before real use |
+| Administration and other tables | No further classroom privileges | Fixture setup, historical comparisons and grading-key reads use the migration owner |
+
+These are synthetic SQL probes. Shared role reads span rows. The matrix cannot enforce per-user access or implement publication, recipient locking, grading or correction services. Review those operations separately before expanding access.
 
 ## Recreate an isolated cluster
+
+On Windows with Docker Desktop, Node 24 and locked npm dependencies installed, run from the repository root with no local environment files. The harness checks the desktop-linux named pipe, supplies its bootstrap password via stdin into a restricted tmpfs file and captures the container ID for teardown.
+
+```powershell
+docker --context desktop-linux pull postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+node scripts/verify-classroom.mjs
+```
+
+For browser coverage, build with `npm run build` first and append `--browser` to the Node command. Use installed Playwright Chromium or point CHROMIUM_PATH at a local Chrome executable. The integration suites use an administrative fixture connection for provisioning. Independent runtime probes use separate logins with the same restricted role on two connections.
+
+The upgrade harness copies only 0000 and its journal entry to a temporary directory, applies it using the Drizzle migrator, then seeds auth rows and grants. Both paths apply the full journal twice and compare stored hashes. Keep the original identity SQL unchanged.
 
 1. In a clean Docker Desktop / WSL 2 shell, exclude inherited database settings and project environment files. Use a local Docker context only. Resolve the official postgres:16 image once at implementation time, record its immutable digest and platform, then reuse that digest. Record the Git SHA, Docker version and PostgreSQL patch version.
 2. Create a fresh disposable container named darsbar-18-test with automatic removal, temporary storage at /var/lib/postgresql/data and only 127.0.0.1:55432 mapped to 5432. Abort on name or port conflicts. Never reuse an existing cluster, tunnel, dump or host data directory. Wait for pg_isready and check the server major version, database and current user on each connection.
@@ -22,6 +46,16 @@ Use the [operations regression model](operations.md#repeatable-cloud-check). The
 Keep classroom access denied by default. Review a per-operation grant matrix before adding privileges. Exercise allowed writes and rejected operations as runtime. Database grants alone cannot prove student or teacher isolation.
 
 ## Evidence and cleanup
+
+### Local checkpoint · 2026-12-30
+
+Windows, Docker Desktop engine 29.10.2, linux/amd64, PostgreSQL 16.16. Both fresh and auth-only upgrade paths passed with the pinned image and `node scripts/verify-classroom.mjs --browser`. Both containers were removed. All 31 application tables belonged to the migrator. Two migration passes per path preserved journal hashes. Existing synthetic users, role links, credential value and session token/expiry survived upgrade.
+
+Both paths verified denied privileges (42501), invalid relationships (23503), invalid values (23514) and duplicate rejection (23505). Racing two official inserts produced one attempt. Repeating a conditional confirmation changed zero rows. The original 14/20 remained reproducible after new question versions and grant removal. Practice inserts test database shape only. The harness does not implement scheduling, retry APIs, grading or student isolation.
+
+The initial Vitest regression failed at SET LOCAL ROLE (42501). PostgreSQL 16 requires the fixture creator to be able to assume its new role. Enabling createrole_self_grant = 'set' only for fixture creation resolved it. The harness resets the setting and removes CREATEROLE before auth integration and browser tests. Final results were 4 Vitest, 4 auth integration and 14 Playwright tests passed. No VPS comparison performed.
+
+### Subsequent runs
 
 - Run the existing `npm test` role regression with a separate disposable fixture owner able to create and assume its temporary role and access fixture objects. Record skips as unverified. Keep these capabilities away from runtime. This transaction-scoped test supplements the independent connections above.
 - Seed deterministic fictional students, two teachers, overlapping and unrelated classes, English courses, 21 editable Prospect lessons and sample versions. Test duplicate recipients and concurrent starts, historical scores and repeat submissions. Distinguish database constraints from later service tests for #19 login, membership filtering, ownership, deadlines, diagnostic scoring, practice exclusion and retry recovery. Run `npm run test:auth` and browser checks separately with isolated fixtures as applicable.
