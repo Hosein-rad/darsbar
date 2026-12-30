@@ -1,7 +1,8 @@
 import "server-only";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { eq } from "drizzle-orm";
+import { identifiers } from "../../db/schema/classroom";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../../db";
 import {
   user,
@@ -13,6 +14,7 @@ import {
 } from "../../db/schema/auth";
 import {
   policy,
+  identifier,
   studentPattern,
   usernamePattern,
   validCredential,
@@ -34,6 +36,7 @@ export async function provision(
   roles: Role[],
   secret = generateCredential(policy(roles).staff),
 ) {
+  username = identifier(username)?.key ?? "";
   const { staff } = policy(roles);
   if (
     !usernamePattern.test(username) ||
@@ -70,6 +73,9 @@ export async function provision(
       }
       throw new Error("Choose another username");
     }
+    await tx
+      .insert(identifiers)
+      .values({ key: username, userId: id, kind: "username" });
     await tx.insert(account).values({
       id: randomUUID(),
       userId: id,
@@ -89,6 +95,7 @@ export async function manage(
   action: "reset" | "disable",
   replacement?: string,
 ) {
+  username = identifier(username)?.key ?? "";
   return db().transaction(async (tx) => {
     const [person] = await tx
       .select()
@@ -121,5 +128,74 @@ export async function manage(
     }
     await tx.delete(session).where(eq(session.userId, person.id));
     return secret;
+  });
+}
+
+export async function assignAliases(
+  name: string,
+  persian: string,
+  code: string,
+) {
+  const a = identifier(persian),
+    b = identifier(code);
+  if (a?.kind !== "persian" || b?.kind !== "student_number")
+    throw new Error("Invalid aliases");
+  await db().transaction(async (tx) => {
+    const [person] = await tx
+      .select()
+      .from(user)
+      .where(eq(user.username, identifier(name)?.key ?? ""))
+      .for("update");
+    if (!person?.active || person.staffCredential)
+      throw new Error("Student required");
+    const roles = await tx
+      .select()
+      .from(userRoles)
+      .where(eq(userRoles.userId, person.id));
+    if (roles.length !== 1 || roles[0].role !== "student")
+      throw new Error("Student required");
+    await tx
+      .insert(identifiers)
+      .values([a, b].map((alias) => ({ ...alias, userId: person.id })));
+  });
+}
+
+// Run with legacy writers stopped. Serialize with provisioning and login.
+export async function upgradeIdentity() {
+  await db().transaction(async (tx) => {
+    await tx.execute(
+      sql`LOCK TABLE users, user_roles, login_identifiers, sessions IN SHARE ROW EXCLUSIVE MODE`,
+    );
+    const people = await tx
+      .select({ id: user.id, username: user.username })
+      .from(user);
+    for (const person of people) {
+      const canonical = identifier(person.username);
+      if (canonical?.kind !== "username" || canonical.key !== person.username)
+        throw new Error("Canonical username needs owner review");
+      await tx
+        .insert(identifiers)
+        .values({ ...canonical, userId: person.id })
+        .onConflictDoNothing();
+      const [saved] = await tx
+        .select()
+        .from(identifiers)
+        .where(eq(identifiers.key, canonical.key));
+      if (saved?.userId !== person.id || saved.kind !== canonical.kind)
+        throw new Error("Identifier collision");
+    }
+    for (const row of await tx.select().from(identifiers)) {
+      const parsed = identifier(row.key);
+      if (parsed?.key !== row.key || parsed.kind !== row.kind)
+        throw new Error("Identifier needs owner review");
+    }
+    await tx.execute(sql`WITH cutoff AS (SELECT statement_timestamp() AS at_time),
+ multiple AS (SELECT s.user_id FROM sessions s JOIN users u ON u.id=s.user_id CROSS JOIN cutoff
+ WHERE u.active AND NOT u.staff_credential
+ AND (SELECT array_agg(role) FROM user_roles WHERE user_id=u.id)=ARRAY['student']::text[]
+ AND s.expires_at>at_time AND s.updated_at>at_time-interval '720 hours'
+ AND s.created_at>at_time-interval '2160 hours'
+ GROUP BY s.user_id HAVING count(*)>1)
+ DELETE FROM sessions WHERE user_id IN (SELECT user_id FROM multiple)`);
   });
 }

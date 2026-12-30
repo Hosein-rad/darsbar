@@ -2,6 +2,10 @@
 
 Following approval of #34, Hosein released [#18](https://github.com/Hosein-rad/darsbar/issues/18) for local migration and verification only. The [accepted design](../ARCHITECTURE.md#database-review-handoff-5-18-19) supplies test expectations.
 
+## Authentication verification (#40)
+
+Build first and run `node scripts/verify-classroom.mjs --browser`. The harness applies the owner upgrade twice on both paths and runs the DB check as runtime_test. The classroom fixture's temporary grants are removed before authentication verification, including column writes. Browser seeding runs under fixture in a separate process. TEST_RUNTIME_URL overrides DATABASE_URL for the Next server only. The app uses runtime_test with [identity grants](operations.md), including read-only identifiers. Negative probes cover alias deletes, account and activation changes, classroom reads and writes and migration role assumption.
+
 ## Local test permission review
 
 The migration carries no runtime grants. The disposable harness grants only these additional classroom privileges after checking the initial denial.

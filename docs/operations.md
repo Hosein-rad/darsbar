@@ -20,6 +20,12 @@ The test uses the local migration owner for fixture setup and reset. The fixture
 - First expect 42501 for login and the shared lock. Then allow UPDATE on users.updated_at alone. This permits actual timestamp edits too. Verify login, session checks, logout and owner reset revocation. Account activation, password writes and role removal must remain denied to runtime.
 - This is a local example. Keep manual administration, migrations and runtime separate. Never copy owner access to the app.
 
+## Identity upgrade and runtime permissions (#40)
+
+For local checks use the captured PostgreSQL 16 container in [the harness](postgres-local.md). Schema 0001 already includes login_identifiers. Run the owner upgrade with legacy writers stopped before enabling the new runtime. A conflict rolls back the whole transaction. Inspect normalized keys and their account assignments privately, resolve with the owner and retry without merging accounts or overriding an existing reservation. An upgrade revokes all sessions of a student with multiple live sessions. A rollback cannot restore those tokens.
+
+In addition to the identity grants above, runtime needs SELECT on login_identifiers and SELECT, INSERT and DELETE on verifications for the replacement challenge. No identifier writes, credential updates, role administration or educational grants. Keep all owner access outside the app. Never log challenge cookies or form fields.
+
 ## Before each release
 
 Record cloud results, VPS development verification and production verification separately. Infrastructure checks each VPS environment only when authorized. No live access is required for cloud checks.

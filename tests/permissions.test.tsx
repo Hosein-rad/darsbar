@@ -31,7 +31,7 @@ test.skipIf(!process.env.DATABASE_URL)(
           );
           await tx.execute(sql`GRANT USAGE ON SCHEMA public TO ${role}`);
           await tx.execute(
-            sql`GRANT SELECT ON public.users,public.accounts,public.user_roles,public.roles TO ${role}`,
+            sql`GRANT SELECT ON public.login_identifiers,public.users,public.accounts,public.user_roles,public.roles TO ${role}`,
           );
           await tx.execute(
             sql`GRANT SELECT,INSERT,UPDATE,DELETE ON public.sessions,public.login_limits TO ${role}`,

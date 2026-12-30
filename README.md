@@ -97,14 +97,18 @@ $env:BETTER_AUTH_SECRET = node -p "require('crypto').randomBytes(32).toString('h
 Restrict the local shell and provisioning database credentials to the owner. The CLI requires an interactive, private terminal supporting the alternate screen. Disable terminal recording. Never supply passwords as command arguments. Use fictional names only.
 
 ```text
+npm run owner -- upgrade
 npm run owner -- create m.azizi student
+npm run owner -- aliases m.azizi م.عزیزی 00127
 npm run owner -- create pilotstaff teacher,admin
 npm run owner -- reset m.azizi
 npm run owner -- disable m.azizi
 ```
 
+On a disposable schema through 0001, run the upgrade before switching to the new login code, with older writers stopped. It reserves all existing usernames and revokes sessions only for students with multiple live sessions. Resolve any conflicts privately and repeat. The aliases command assigns both student aliases once, after account creation. Codes are text, including leading zeros. Never recycle them. See [the permission and verification notes](docs/operations.md).
+
 Use the Latin first initial and surname (Mahdi Azizi becomes m.azizi). A collision suggests the next available suffix. The terminal displays a new random credential once. Press Enter to clear after private handoff. Verify identity before reset. For the future pilot the owner delivers secrets privately via شاد. Staff credentials are generated with 24 random bytes. There is no self-service change, registration or role editor.
 
 ### Trust boundary
 
-HTTP cookies are permitted only on loopback. Off loopback, use an exact HTTPS origin, protect the signing secret and block direct Node access. A trusted reverse proxy must overwrite X-Real-IP with the canonical client address, limit request sizes and avoid logging cookies and bodies. Missing client addresses fail closed. Local testing shares a single IP bucket. After five failures per username or 50 per IP within a 15-minute window, wait for expiry. Revocation is checked on the server even when a browser retains a cookie. Reassess PIN strength before introducing sensitive records. No VPS setup is part of this change.
+HTTP cookies are permitted only on loopback. Off loopback, use an exact HTTPS origin, protect the signing secret and block direct Node access. A trusted reverse proxy must overwrite X-Real-IP with the canonical client address, limit request sizes and avoid logging cookies and bodies. Missing client addresses fail closed. Local testing shares a single IP bucket. After five failures per account across aliases (or per unknown normalized identifier) or 50 per IP within a 15-minute window, wait for expiry. Revocation is checked on the server even when a browser retains a cookie. Reassess PIN strength before introducing sensitive records. No VPS setup is part of this change.

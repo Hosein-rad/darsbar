@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 
 // Transfer the disposable credential through private IPC, never a file or argv.
 function seed(staff: boolean) {
-  return new Promise<{ username: string; secret: string }>(
+  return new Promise<{ username: string; secret: string; code: string }>(
     (resolve, reject) => {
       const child = fork("tests/seed.ts", [staff ? "staff" : "student"], {
         execArgv: ["--conditions=react-server", "--import", "tsx"],
@@ -21,6 +21,7 @@ for (const locale of ["fa", "en"]) {
     test(`${staff ? "teacher/admin" : "student"} login and logout in ${locale}`, async ({
       page,
       context,
+      browser,
       baseURL,
     }) => {
       test.skip(!process.env.DATABASE_URL, "Run with disposable PostgreSQL");
@@ -76,7 +77,58 @@ for (const locale of ["fa", "en"]) {
       await expect(page).toHaveURL("/" + locale + "/session");
       await page.reload();
       await expect(page.getByText(fixture.username)).toBeVisible();
-      await page.getByRole("button").click();
+      if (!staff) {
+        const other = await browser.newContext({
+          baseURL,
+          viewport: page.viewportSize(),
+          colorScheme: locale === "fa" ? "dark" : "light",
+        });
+        try {
+          const next = await other.newPage();
+          const signIn = async () => {
+            await next.goto("/" + locale + "/login");
+            await next
+              .locator('[name="username"]')
+              .fill(
+                locale === "fa"
+                  ? "\u0643\u064a\u0627" + fixture.code
+                  : fixture.code,
+              );
+            await next.locator('[name="password"]').fill(fixture.secret);
+            await next.locator('[name="password"]').press("Enter");
+            await expect(next.locator('[value="replace"]')).toBeVisible();
+            await expect(next.locator("html")).toHaveAttribute(
+              "dir",
+              locale === "fa" ? "rtl" : "ltr",
+            );
+            expect(
+              await next.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            ).toBe(true);
+          };
+          await signIn();
+          await next.locator('[value="cancel"]').press("Enter");
+          await expect(next).toHaveURL("/" + locale + "/login");
+          await next.goto("/" + locale + "/session");
+          await expect(next).toHaveURL("/" + locale + "/login");
+          await page.reload();
+          await expect(page.getByText(fixture.username)).toBeVisible();
+          await signIn();
+          const pin = next.locator('[name="password"]');
+          await pin.fill(fixture.secret);
+          await pin.press("Tab");
+          await expect(next.locator('[value="replace"]')).toBeFocused();
+          await next.keyboard.press("Enter");
+          await expect(next).toHaveURL("/" + locale + "/session");
+          await page.reload();
+          await expect(page).toHaveURL("/" + locale + "/login");
+          await next.getByRole("button").click();
+          await expect(next).toHaveURL("/" + locale + "/login");
+        } finally {
+          await other.close();
+        }
+      } else await page.getByRole("button").click();
       await expect(page).toHaveURL("/" + locale + "/login");
       await page.goto("/" + locale + "/session");
       await expect(page).toHaveURL("/" + locale + "/login");
@@ -112,5 +164,12 @@ test("no public auth endpoints or cross-origin form submission", async ({
       headers: { origin: "https://example.invalid" },
     });
     expect(response.status()).toBe(403);
+    const forged = await request.post("/api/en/login", {
+      headers: { origin: baseURL! },
+      form: { challenge: "fake", decision: "replace" },
+      maxRedirects: 0,
+    });
+    expect(forged.headers().location).toBe("/en/login?error=1");
+    expect(forged.headers()["set-cookie"]).toBeUndefined();
   }
 });
