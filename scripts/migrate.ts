@@ -4,7 +4,7 @@ import { requireDisposable } from "./local";
 async function run() {
   requireDisposable();
   await migrate(db(), { migrationsFolder: "drizzle" });
-  console.log("Local identity migration complete");
+  console.log("Local database migrations complete");
 }
 run().catch(() => {
   console.error("Local migration failed. Check disposable database settings.");

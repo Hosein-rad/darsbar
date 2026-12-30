@@ -1,8 +1,6 @@
 /**
- * Darsbar · #5 · standalone design review, 2026-12-29. No migration.
- * Proposed home: src/db/schema/classroom.ts beside auth.ts.
- * After approval, include BOTH files explicitly in drizzle.config.ts.
- * Proposed amendments to 009/012: login aliases, optional class organization,
+ * Darsbar · #5 design, #18 classroom migration.
+ * Approved amendments to 009/012: login aliases, optional class organization,
  * no pilot course enrollments, optional primary course per published version.
  * Authorization and transaction notes below are requirements, not executable guards.
  * All history references default to NO ACTION. Archive identities and content.

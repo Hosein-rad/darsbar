@@ -1,0 +1,295 @@
+import assert from "node:assert/strict";
+import { randomBytes, createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import {
+  readFileSync,
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  copyFileSync,
+  rmSync,
+  readdirSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { stripVTControlCharacters } from "node:util";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import pg from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { checkClassroom } from "../tests/classroom.mjs";
+
+const image =
+  "postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084";
+for (const key of Object.keys(process.env))
+  if (/^(PG|DATABASE_|BETTER_AUTH_)/i.test(key)) delete process.env[key];
+const secret = () => randomBytes(32).toString("hex");
+const read = (file) => readFileSync(file, "utf8");
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(
+    ([k]) => !/^(PG|DATABASE_|DOCKER_|BETTER_AUTH_|NODE_OPTIONS)/i.test(k),
+  ),
+);
+const docker = (args, input) =>
+  execFileSync("docker", ["--context", "desktop-linux", ...args], {
+    env,
+    input,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+    timeout: 60000,
+  }).trim();
+const journal = JSON.parse(read("drizzle/meta/_journal.json"));
+async function verify(upgrade) {
+  const passwords = {
+    postgres: secret(),
+    migrator: secret(),
+    runtime_test: secret(),
+    fixture: secret(),
+  };
+  const clients = [];
+  const url = (user) =>
+    "postgresql://" +
+    user +
+    ":" +
+    passwords[user] +
+    "@127.0.0.1:55432/darsbar_test";
+  async function connect(user) {
+    const c = new pg.Client({
+      connectionString: url(user),
+      connectionTimeoutMillis: 5000,
+      statement_timeout: 10000,
+    });
+    await c.connect();
+    clients.push(c);
+    const {
+      rows: [row],
+    } = await c.query(
+      "select current_database() db,current_user as who,current_setting('server_version') v",
+    );
+    assert(
+      row.db === "darsbar_test" && row.who === user && row.v.startsWith("16."),
+    );
+    if (user === "postgres") console.log(row.v);
+    return c;
+  }
+  function npm(command, user) {
+    console.log(command);
+    const output = execFileSync(
+      process.platform === "win32" ? "cmd.exe" : "npm",
+      process.platform === "win32"
+        ? ["/d", "/c", "npm " + command]
+        : command.split(" "),
+      {
+        env: {
+          ...env,
+          DATABASE_URL: url(user),
+          BETTER_AUTH_URL: "http://127.0.0.1:3108",
+          BETTER_AUTH_SECRET: signing,
+          NEXT_TELEMETRY_DISABLED: "1",
+        },
+        encoding: "utf8",
+        stdio: "pipe",
+        timeout: 240000,
+      },
+    );
+    console.log(
+      output
+        .split("\n")
+        .filter((l) => /passed|skipped|# pass|migration.*complete/i.test(l))
+        .join("\n"),
+    );
+  }
+  const signing = secret();
+  console.log(upgrade ? "upgrade" : "fresh");
+  const id = docker([
+    "run",
+    "--pull=never",
+    "--rm",
+    "-d",
+    "--name",
+    "darsbar-18-test",
+    "-p",
+    "127.0.0.1:55432:5432",
+    "--tmpfs",
+    "/var/lib/postgresql/data",
+    "--tmpfs",
+    "/run/private",
+    "-e",
+    "POSTGRES_DB=darsbar_test",
+    "-e",
+    "POSTGRES_PASSWORD_FILE=/run/private/key",
+    "--entrypoint",
+    "sh",
+    image,
+    "-c",
+    "until test -s /run/private/key; do sleep .1; done; exec docker-entrypoint.sh postgres -c log_min_error_statement=panic",
+  ]);
+  assert.match(id, /^[a-f0-9]{64}$/);
+  try {
+    docker(
+      [
+        "exec",
+        "-i",
+        id,
+        "sh",
+        "-c",
+        "umask 077; cat >/run/private/tmp && mv /run/private/tmp /run/private/key",
+      ],
+      passwords.postgres,
+    );
+    for (let i = 0; ; i++) {
+      try {
+        docker([
+          "exec",
+          id,
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "postgres",
+          "-d",
+          "darsbar_test",
+        ]);
+        break;
+      } catch {
+        assert(i < 60);
+        await wait(500);
+      }
+    }
+    const root = await connect("postgres");
+    for (const u of ["migrator", "runtime_test", "fixture"])
+      await root.query(
+        "create role " +
+          u +
+          " login " +
+          (u === "fixture" ? "createrole" : "nocreaterole") +
+          " password '" +
+          passwords[u] +
+          "'",
+      );
+    await root.query(
+      "alter database darsbar_test owner to migrator; revoke all on database darsbar_test from public; grant connect on database darsbar_test to fixture,runtime_test; revoke create on schema public from public",
+    );
+    const owner = await connect("migrator");
+    async function seed() {
+      await owner.query(`insert into users(id,name,username,email,staff_credential) select n,n,n,n||'@example.invalid',n like 't%' from unnest(array['s1','s2','t1','t2']) n;
+ insert into user_roles select id,case when staff_credential then 'teacher' else 'student' end from users;
+ insert into accounts(id,user_id,account_id,provider_id,password) values ('a','s1','s1','credential',gen_random_uuid()::text);
+ insert into sessions(id,user_id,token,expires_at) values ('b','s1',gen_random_uuid()::text,now()+interval '1 hour');
+ grant usage on schema public to runtime_test;
+ grant select on users,accounts,roles,user_roles to runtime_test;
+ grant select,insert,update,delete on sessions,login_limits to runtime_test`);
+    }
+    const snapshot = async () =>
+      (
+        await owner.query(
+          "select u.*,a.password,s.token,s.expires_at,r.role from users u join user_roles r on r.user_id=u.id left join accounts a on a.user_id=u.id left join sessions s on s.user_id=u.id order by u.id",
+        )
+      ).rows;
+    let before;
+    if (upgrade) {
+      const dir = mkdtempSync(join(tmpdir(), "darsbar18-"));
+      try {
+        mkdirSync(join(dir, "meta"));
+        writeFileSync(
+          join(dir, "meta/_journal.json"),
+          JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) }),
+        );
+        copyFileSync(
+          "drizzle/0000_identity.sql",
+          join(dir, "0000_identity.sql"),
+        );
+        await migrate(drizzle(owner), { migrationsFolder: dir });
+      } finally {
+        rmSync(dir, { recursive: true });
+      }
+      assert.equal(
+        (
+          await owner.query(
+            "select count(*) from pg_tables where schemaname='public'",
+          )
+        ).rows[0].count,
+        "7",
+      );
+      await seed();
+      before = await snapshot();
+    }
+    for (let i = 0; i < 2; i++) {
+      npm("run db:migrate", "migrator");
+      const history = (
+        await owner.query(
+          "select hash from drizzle.__drizzle_migrations order by id",
+        )
+      ).rows;
+      assert.deepEqual(
+        history,
+        journal.entries.map((e) => ({
+          hash: createHash("sha256")
+            .update(read("drizzle/" + e.tag + ".sql"))
+            .digest("hex"),
+        })),
+      );
+    }
+    if (upgrade) assert.deepEqual(await snapshot(), before);
+    else await seed();
+    await checkClassroom(
+      owner,
+      await connect("runtime_test"),
+      await connect("runtime_test"),
+    );
+    if (upgrade) {
+      await root.query("grant migrator to fixture with set true, inherit true");
+      // PostgreSQL 16 needs explicit SET membership for the transaction's new role.
+      await root.query("alter role fixture set createrole_self_grant = 'set'");
+      await connect("fixture");
+      npm("test", "fixture");
+      await root.query(
+        "alter role fixture reset createrole_self_grant; alter role fixture nocreaterole",
+      );
+      npm("run test:auth", "fixture");
+      if (process.argv.includes("--browser"))
+        npm("run test:e2e -- --workers=1", "fixture");
+    }
+    console.log("Verified");
+  } finally {
+    await Promise.allSettled(clients.map((c) => c.end()));
+    docker(["stop", id]);
+    assert(!docker(["ps", "-aq", "--filter", "id=" + id]));
+    console.log("Removed disposable container");
+  }
+}
+try {
+  assert.equal(
+    docker([
+      "context",
+      "inspect",
+      "desktop-linux",
+      "--format",
+      "{{.Endpoints.docker.Host}}",
+    ]),
+    "npipe:////./pipe/dockerDesktopLinuxEngine",
+  );
+  assert(
+    !readdirSync(".").some(
+      (f) => /^\.env($|\.)/.test(f) && f !== ".env.example",
+    ),
+  );
+  await verify(false);
+  await verify(true);
+} catch (e) {
+  const diagnostics = stripVTControlCharacters([e.stdout, e.stderr].join("\n"));
+  for (const match of diagnostics.matchAll(
+    /(?:tests\/[\w./-]+\.(?:tsx?|mjs)(?::\d+)*|[0-9]+ (?:failed|passed|skipped)|[A-Za-z]+Error:|permission denied for [a-z]+ \w+|timed out in \d+ms|code: '[0-9A-Z]{5}')/g,
+  ))
+    console.error(match[0]);
+  console.error(
+    "Verification failed",
+    e.code,
+    e.status,
+    e.stack
+      ?.split("\n")
+      .filter((l) => l.trim().startsWith("at file:"))
+      .join("\n"),
+  );
+  process.exitCode = 1;
+}
