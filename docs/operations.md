@@ -6,6 +6,10 @@ The owner reports that VPS development login is fixed. The supplied report for `
 
 Login uses `FOR UPDATE` and session validation uses `FOR SHARE` to coordinate with credential resets and deactivation. Keep both locks. PostgreSQL requires UPDATE on at least one column even for these locking reads. A database failure can appear as a generic login error and consume throttle reservations. Keep errors generic and allow the limit window to expire before retrying.
 
+## Development classroom migration checkpoint · 2026-12-30
+
+The owner reports completing the development PostgreSQL 16 classroom migration with separate encrypted pre-migration database and global-role backups, migration history/checksum inspection, post-migration checks and a successful login with one existing account. See the [verification record](postgres-local.md). Production was excluded. This is owner-reported evidence, not independent VPS verification. Confirm effective development runtime grants and broader authentication under #19; verify backup recovery, isolation and production migration/rollback under #14/#28 before release.
+
 ## Repeatable cloud check
 
 Use only the [disposable setup](../README.md#local-authentication-pilot), with no VPS connection or forwarded ports. After `npm run db:migrate`, run `npm test` and confirm the restricted runtime test passed. It skips without DATABASE_URL. Run `npm run test:auth` and the browser suite separately.
