@@ -301,6 +301,7 @@ export const requirements = table(
 );
 // Publish atomically: verify active actor, lock grants in stable order, dedupe
 // selected students, report conflicts privately, reject empty assignment.
+// Release assigned versions at the latest completion cutoff (decision 013).
 // Default close = opening +24h, receipt = close +72h. Freeze recipients.
 const assignment = () => uuid("assignment_id").notNull();
 export const recipients = table(
@@ -358,9 +359,10 @@ export const work = table(
     ),
   ],
 );
-// Lock attempt, authenticate same student, return confirmed result BEFORE
-// deadline check. Otherwise enforce official receipt < deadline. Insert exactly
-// one answer per frozen item including skips, grade and confirm in one transaction.
+// Verify current session and student. Lock attempt. Handle identical retries
+// before cutoff checks. Reject conflicts and out-of-order positions. Accept
+// each choice or skip once before receipt cutoff. Return next frozen item or
+// grade and confirm atomically on the last answer. See #22 and #38.
 // Serialize with invalidation via shared question locks before grading, exclusive
 // for corrections, ordered by ID. Recompute from original answers and weights.
 // Never increment scores blindly. Preserve score changes in the correction log.
