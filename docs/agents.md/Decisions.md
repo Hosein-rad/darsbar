@@ -102,8 +102,10 @@ Hosein accepted #33 in #5 on 2026-12-30. These amendments supersede earlier conf
 
 ## 013 · Server-controlled assignments (#37)
 
-Supersedes delivery, recovery and release timing in 012 and earlier offline provisions. For the pilot, reliable cross-device resume and one authoritative answer history justify requiring connectivity for each step.
+Supersedes delivery, recovery and release timing in 012 and earlier offline provisions. For the pilot, reliable cross-device resume and one authoritative answer history justify requiring connectivity for each official assignment step.
 
-- Serve one frozen item at a time. Lock accepted choices and skips. Save and advance in one request. Finalize on the last answer. Retry without duplicate writes. See [attempt lifecycle](../../ARCHITECTURE.md#attempts-sessions-and-delivery).
+- Official assignments: serve one frozen item at a time. Lock accepted choices and skips individually. Save and advance in one request. Finalize on the last answer. Retry without duplicate writes. See [attempt lifecycle](../../ARCHITECTURE.md#attempts-sessions-and-delivery).
 - Default to 24 hours to start plus 72 hours to complete after start close. Apply a hard server cutoff. Release practice at the latest completion cutoff across groups, regardless of active sessions.
 - Resume confirmed progress after session replacement. Defer local persistence, offline sync, per-question timers and personalized sequencing. Revisit offline support based on pilot connectivity. #19 covers sessions, #22 delivery and #38 answer timestamps.
+
+Owner clarification (2026-12-30): practice may load all questions together and submit answers in a batch. Both modes retain server-side grading, frozen versions and individual answer history; only official assignments require sequential server-controlled question delivery and individually locked answers. Core student single-session confirmation/cancellation and login aliases are released in #40 under #19. Examination-specific warnings and cross-device attempt recovery remain with #22; classroom authorization follows educational services. #38 remains on hold until separately released for exercise engine development.
