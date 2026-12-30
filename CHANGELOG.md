@@ -4,6 +4,7 @@ Summarize changes that teachers and students can see. Group changes by version a
 
 ## Unreleased · 0.2.0
 
+- Restored readable Persian labels and warnings on the login and session replacement screens (#40).
 - Students can use their English username, Persian username or student code with the same PIN. Signing in elsewhere asks for confirmation before ending the previous session (#40).
 - Use one username and password form without choosing an account type (#24).
 - Sign in with a student username and PIN or a staff username and password in Persian or English. Sign out from the protected confirmation page (#6).

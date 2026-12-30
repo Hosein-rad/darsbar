@@ -49,6 +49,9 @@ for (const locale of ["fa", "en"]) {
         page.locator("form select, form [role=checkbox]"),
       ).toHaveCount(0);
       await expect(name).toHaveAttribute("autocomplete", "username");
+      if (locale === "fa") {
+        await expect(name).toHaveAccessibleName("نام کاربری یا کد دانش‌آموزی");
+      }
       await expect(password).toHaveAccessibleName(
         locale === "fa" ? "رمز عبور" : "Password",
       );
@@ -97,6 +100,23 @@ for (const locale of ["fa", "en"]) {
             await next.locator('[name="password"]').fill(fixture.secret);
             await next.locator('[name="password"]').press("Enter");
             await expect(next.locator('[value="replace"]')).toBeVisible();
+            if (locale === "fa") {
+              await expect(next.getByRole("heading")).toHaveText(
+                "قبلاً وارد شده‌اید",
+              );
+              await expect(next.locator("form p")).toHaveText(
+                "با ادامه، از نشست قبلی خارج می‌شوید. برای باز نگه داشتن آن، انصراف را انتخاب کنید.",
+              );
+              await expect(
+                next.locator('[name="password"]'),
+              ).toHaveAccessibleName("رمز شش‌رقمی را دوباره وارد کنید");
+              await expect(next.locator('[value="replace"]')).toHaveText(
+                "خروج از نشست قبلی و ادامه",
+              );
+              await expect(next.locator('[value="cancel"]')).toHaveText(
+                "انصراف",
+              );
+            }
             await expect(next.locator("html")).toHaveAttribute(
               "dir",
               locale === "fa" ? "rtl" : "ltr",

@@ -4,6 +4,12 @@ import Home from "../src/app/[locale]/page";
 import fa from "../messages/fa.json";
 import en from "../messages/en.json";
 
+test("Persian translations contain no encoding replacement markers", () => {
+  for (const [key, value] of Object.entries(fa)) {
+    expect(value, key).not.toMatch(/\?{2,}|\uFFFD/u);
+  }
+});
+
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
   return {
