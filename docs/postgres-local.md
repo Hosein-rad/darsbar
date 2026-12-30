@@ -15,7 +15,7 @@ Use the [operations regression model](operations.md#repeatable-cloud-check). The
 
 | Connection | Expected evidence |
 | --- | --- |
-| Migration owner | After approval, inspect the combined Drizzle SQL and migration history, apply with `npm run db:migrate` to an empty database and repeat to check for no pending changes. Check object ownership, foreign keys, unique constraints and indexes. |
+| Migration owner | After approval, inspect the combined Drizzle SQL and migration history, apply with `npm run db:migrate` to an empty database and repeat to check for no pending changes. Check object ownership, foreign keys, unique constraints and indexes. In a separate disposable run, apply the accepted auth-only migrations, seed synthetic auth records, and then apply the new classroom migrations. Verify existing identities and credential/session records remain intact, recheck runtime permissions and confirm the migration journal. Never use a live database or real records for this upgrade test. |
 | Runtime | Grant CONNECT, schema USAGE, SELECT on users, accounts, roles and user_roles, and SELECT/INSERT/UPDATE/DELETE on sessions and login_limits. With a synthetic user, expect SQLSTATE 42501 for both FOR UPDATE and FOR SHARE before granting UPDATE on users.updated_at alone. Retry both successfully. This also permits timestamp edits. |
 | Runtime denials | In separate rolled-back probes verify failure for schema creation, application table creation or alteration, account activation, credential changes, role removal and assuming the owner. Check effective privileges including PUBLIC and inherited grants. |
 
