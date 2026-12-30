@@ -49,7 +49,7 @@ See [classroom decisions](docs/agents.md/Decisions.md) for product scope. The ar
 
 Plan for Next.js App Router, strict TypeScript and Tailwind on a self-managed VPS with PostgreSQL and Drizzle. Serve assets and uploads through Darsbar. Neither the browser nor the application server should require third-party runtime services. Development downloads are allowed. Target the self-managed Ubuntu VPS. See decision 008 for the pilot. The classroom schema remains pending. See decision 009 for authentication.
 
-Decision 012 governs the classroom design below. These are approved pilot targets. Classroom schema review and implementation require separate releases.
+Decision 012 governs the classroom design below. These are approved pilot targets. Hosein accepted the [initial design](src/db/schema/classroom.ts) in [#5](https://github.com/Hosein-rad/darsbar/issues/5) on 2026-12-30. Drizzle Kit still targets auth.ts alone. Classroom migrations require documentation approval and a separate implementation release.
 
 ### Approved layout
 
@@ -66,15 +66,17 @@ Use a feature-based modular monolith. Create directories only when used. Map @/*
 
 Authentication supplies the stable user ID, roles and current session. Each feature enforces resource access on the server. Hosein holds teacher and administrator roles. Only the administrator provisions accounts, manages schools, institutes and teacher access, excuses absences and corrects grades. Students have no profile editor in the pilot.
 
-Classroom management keeps a standardized directory with stable organization IDs, classes and current memberships. A school class has a grade and section. Institute classes have names and codes. Allow no membership or simultaneous memberships, including multiple classes at one institute. Keep course enrollment separate. Historical rosters are unnecessary for the pilot.
+Under decision 009, a unique normalized Persian username, English username or student code will resolve to the same student UUID and existing six-digit PIN. Staff still require strong passwords. Alias handling and verification belong to #19. The current login uses the dotted Latin username.
 
-An explicit teacher–student grant controls discovery and new assignments. Filter authorized students by organization, grade, section, class name or code. Allow individual additions and exclusions within that scope. Recheck grants when publishing and save one recipient per assignment and student, even across overlapping classes. Later roster changes leave this list intact.
+Classroom management keeps a standardized directory with stable organization IDs, classes and current memberships. A class may exist without an organization. A school class has a grade and section. Institute classes have names and codes. Allow no membership or simultaneous memberships, including multiple classes at one institute. Defer explicit student-course enrollment and its history. Grants and assignment recipients suffice for the pilot. Historical rosters are unnecessary for the pilot.
+
+An explicit teacher–student grant controls discovery and new assignments. A grant alone cannot expose unrelated memberships. Omit any affiliation without independently established authorization, including from filters. Defer selective, revocable profile sharing across lessons and skills and the choice of student or administrator as grantor. Filter authorized students by organization, grade, section, class name or code. Allow individual additions and exclusions within that scope. Recheck grants when publishing and save one recipient per assignment and student, even across overlapping classes. Later roster changes leave this list intact.
 
 Students see their own records. Teachers see recipients, completion, scores, mistakes and answer history for their own assignments. Revocation removes discovery and new assignment rights while preserving review of the teacher's own historical results. Shared students, classes and questions grant no access to another teacher's results or private practice history.
 
 ### Content and prerequisites
 
-Subjects contain courses based on textbooks and ordered, editable lessons. Start with English and Prospect 1–3 for grades 7–9 (8, 7 and 6 lessons). Allow supplementary lessons and multiple courses per student. Filter the shared question bank by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Keep skill independent of format. Pilot questions have four options and exactly one correct answer.
+Subjects contain courses based on textbooks and ordered, editable lessons. Start with English and Prospect 1–3 for grades 7–9 (8, 7 and 6 lessons). Allow supplementary lessons and retain the course catalog. A published exercise version may have one primary course or none. Filter the shared question bank by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Keep skill independent of format. Pilot questions have four options and exactly one correct answer.
 
 Keep stable question and exercise (quiz) identities, original creators and immutable published versions. Each revision records its editor and optional change reason. A published exercise version freezes ordered question versions and teacher-selected point weights. Adding, removing or revising a question creates a new exercise version when published. Preserve originals. Difficulty belongs to the question version and is independent of academic weight.
 
@@ -101,13 +103,13 @@ Finalize once per attempt ID. Validate ownership, timing and answers on the serv
 
 ### Results and corrections
 
-Grade out of 20 using published weights. Allow skipped answers for zero credit. Official averages and progress include one official result per student and exercise version. Missing and expired work count as zero. An administrator may excuse either, excluding it from calculations while preserving the record. An earned zero remains a score. Pending work and practice do not affect official averages.
+Grade out of 20 using published weights. Allow skipped answers for zero credit. Official averages and progress include one official result per student and exercise version. Include official placement and diagnostic exams in overall progress even without a primary course. Only the primary course receives course credit. Missing and expired work count as zero. An administrator may excuse either, excluding it from calculations while preserving the record. An earned zero remains a score. Pending work and practice do not affect official averages.
 
 An administrator can invalidate a faulty question version globally through a pilot maintenance command. Remove it from active selection, preserve historical references and award full weight on every affected submitted attempt, including skipped answers. Apply the same rule to pending submissions when graded. Recompute from the published weights so repeated corrections never double-credit. Leave missing, expired and excused records alone. Preserve unaffected versions.
 
 ### Database review handoff (#5, #18, #19)
 
-Reconcile the existing identity schema with these relationships. Review keys, constraints, indexes and transaction boundaries in #5 before migrations. Include these cases in the ER review and subsequent tests.
+The design review is complete. Use the [local PostgreSQL plan](docs/postgres-local.md) for subsequent verification. Test these cases as services become available.
 
 - Two teachers share one student and a question. Each sees only their own assignment results, including after grant changes. Overlapping class selections yield one recipient.
 - Concurrent publication and starts cannot create duplicate obligations or attempts. Serialize scheduling against permanent practice release.
