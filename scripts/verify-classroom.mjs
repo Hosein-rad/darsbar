@@ -17,6 +17,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { verifyDevelopment } from "../tests/development.mjs";
 import { checkClassroom } from "../tests/classroom.mjs";
 
 const image =
@@ -27,7 +28,10 @@ const secret = () => randomBytes(32).toString("hex");
 const read = (file) => readFileSync(file, "utf8");
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
-    ([k]) => !/^(PG|DATABASE_|DOCKER_|BETTER_AUTH_|NODE_OPTIONS)/i.test(k),
+    ([k]) =>
+      !/^(PG|DEVELOPMENT_MIGRATION_URL|DARSBAR_|TEST_RUNTIME_URL|DATABASE_|DOCKER_|BETTER_AUTH_|NODE_OPTIONS)/i.test(
+        k,
+      ),
   ),
 );
 const linux = process.platform === "linux";
@@ -41,11 +45,14 @@ const docker = (args, input) =>
     timeout: args[0] === "pull" ? 180000 : 60000,
   }).trim();
 const journal = JSON.parse(read("drizzle/meta/_journal.json"));
-async function verify(upgrade) {
+async function verify(upgrade, simulation = false) {
+  const marker =
+    (simulation ? "review_" : "darsbar_disposable_") + secret().slice(0, 40);
   const passwords = {
     postgres: secret(),
     migrator: secret(),
     runtime_test: secret(),
+    pilot_owner: secret(),
     fixture: secret(),
   };
   const clients = [];
@@ -66,10 +73,14 @@ async function verify(upgrade) {
     const {
       rows: [row],
     } = await c.query(
-      "select current_database() db,current_user as who,current_setting('server_version') v",
+      "select current_database() db,current_user as who,session_user as login,pg_catalog.current_setting('cluster_name') marker,pg_catalog.current_setting('server_version') v",
     );
     assert(
-      row.db === "darsbar_test" && row.who === user && row.v.startsWith("16."),
+      row.marker === marker &&
+        row.login === user &&
+        row.db === "darsbar_test" &&
+        row.who === user &&
+        row.v.startsWith("16."),
     );
     if (user === "postgres") console.log(row.v);
     return c;
@@ -84,6 +95,7 @@ async function verify(upgrade) {
       {
         env: {
           ...env,
+          DARSBAR_DISPOSABLE: marker,
           DATABASE_URL: url(user),
           ...(command === "test" || command.includes("test:e2e")
             ? { TEST_RUNTIME_URL: url("runtime_test") }
@@ -107,7 +119,9 @@ async function verify(upgrade) {
     );
   }
   const signing = secret();
-  console.log(upgrade ? "upgrade" : "fresh");
+  console.log(
+    simulation ? "development simulation" : upgrade ? "upgrade" : "fresh",
+  );
   const id = docker([
     "run",
     "--pull=never",
@@ -129,7 +143,8 @@ async function verify(upgrade) {
     "sh",
     image,
     "-c",
-    "until test -s /run/private/key; do sleep .1; done; exec docker-entrypoint.sh postgres -c log_min_error_statement=panic",
+    "until test -s /run/private/key; do sleep .1; done; exec docker-entrypoint.sh postgres -c log_min_error_statement=panic -c cluster_name=" +
+      marker,
   ]);
   assert.match(id, /^[a-f0-9]{64}$/);
   try {
@@ -164,7 +179,9 @@ async function verify(upgrade) {
       }
     }
     const root = await connect("postgres");
-    for (const u of ["migrator", "runtime_test", "fixture"])
+    for (const u of simulation
+      ? ["pilot_owner", "runtime_test", "migrator", "fixture"]
+      : ["migrator", "runtime_test", "fixture"])
       await root.query(
         "create role " +
           u +
@@ -174,6 +191,13 @@ async function verify(upgrade) {
           passwords[u] +
           "'",
       );
+    if (simulation) {
+      await root.query(
+        "alter database darsbar_test owner to pilot_owner; revoke create on schema public from public",
+      );
+      await verifyDevelopment(root, connect, url);
+      return;
+    }
     await root.query(
       "alter database darsbar_test owner to migrator; revoke all on database darsbar_test from public; grant connect on database darsbar_test to fixture,runtime_test; revoke create on schema public from public",
     );
@@ -344,6 +368,7 @@ try {
     ),
   );
   if (process.argv.includes("--pull")) docker(["pull", image]);
+  await verify(false, true);
   await verify(false);
   await verify(true);
 } catch (e) {

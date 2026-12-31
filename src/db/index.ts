@@ -1,4 +1,5 @@
 import "server-only";
+import { disposableGuard } from "./disposable.mjs";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 
@@ -22,9 +23,15 @@ export function connectionString(value = process.env.DATABASE_URL) {
   throw new Error("Missing or invalid DATABASE_URL");
 }
 
-function connect() {
+function connect(role?: string) {
+  const url = connectionString();
+  const proof = process.env.DARSBAR_DISPOSABLE;
+  const expected =
+    role ??
+    (process.env.DARSBAR_BROWSER_TEST || proof ? "runtime_test" : undefined);
   const pool = new Pool({
-    connectionString: connectionString(),
+    connectionString: url,
+    onConnect: expected ? disposableGuard(url, proof, expected) : undefined,
     max: 5,
     connectionTimeoutMillis: 5000,
     allowExitOnIdle: true,
@@ -33,6 +40,10 @@ function connect() {
   return drizzle(pool);
 }
 let instance: ReturnType<typeof connect> | undefined;
+export function configureDisposableDatabase(role: "fixture" | "migrator") {
+  if (instance) throw new Error("Database already initialized");
+  instance = connect(role);
+}
 export function db() {
   return (instance ??= connect());
 }

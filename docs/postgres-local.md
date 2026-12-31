@@ -2,6 +2,12 @@
 
 Following approval of #34, Hosein released [#18](https://github.com/Hosein-rad/darsbar/issues/18) for local migration and verification only. The [accepted design](../ARCHITECTURE.md#database-review-handoff-5-18-19) supplies test expectations.
 
+## Target isolation (#64)
+
+The harness starts a separate synthetic development simulation before fresh and upgrade verification. It sets a random cluster_name at container startup, checks every direct connection against the captured marker, database, version and role before writes, and destroys each container. The simulation tests the migration core with an independent fixture connection and simulated approval. It never uses the operator's pin file or URL.
+
+For disposable runs DARSBAR_DISPOSABLE carries a new marker to child processes. requireDisposable installs a pg pool connection hook before migration, owner operations, service tests, authentication fixtures and browser seeding. Both the alternate directory pool and the Playwright server verify runtime_test on each new connection. A host, port and database name match is insufficient. Never supply or copy the marker yourself. Close any conflicting local service safely before running the harness. No forwarding to a persistent database.
+
 ## Authentication verification (#40)
 
 Build first and run `node scripts/verify-classroom.mjs --browser`. The harness applies the owner upgrade twice on both paths and runs the DB check as runtime_test. The classroom fixture's temporary grants are removed before authentication verification, including column writes. Browser seeding runs under fixture in a separate process. TEST_RUNTIME_URL overrides DATABASE_URL for the Next server only. The app uses runtime_test with [identity grants](operations.md), including read-only identifiers. Negative probes cover alias deletes, account and activation changes, classroom reads and writes and migration role assumption.
@@ -65,7 +71,7 @@ The initial Vitest regression failed at SET LOCAL ROLE (42501). PostgreSQL 16 re
 - Confirmed classroom migration files on the deployed development application, executed migration 0001 and reported successful post-migration database verification.
 - Confirmed successful login with one existing account. Production was excluded from the migration procedure.
 
-Headquarters accepted the owner's report alongside the reviewed local evidence for the #18 database integration milestone. Headquarters did not access the VPS or independently verify live schema counts, journal hashes, effective post-migration privileges or restoration of these specific backups. One login is a smoke test, not authorization coverage. Confirm effective runtime grants and broader synthetic authentication and record-level access in #19; verify server grading, deadline and submission/recovery behavior under #22. Test recovery and environment isolation under #14/#28 before real student use; production migration and rollback remain separate release requirements. Never point the disposable test harness at the durable VPS development or production databases, even if its URL guard accepts the connection string.
+Headquarters accepted the owner's report alongside the reviewed local evidence for the #18 database integration milestone. Headquarters did not access the VPS or independently verify live schema counts, journal hashes, effective post-migration privileges or restoration of these specific backups. One login is a smoke test, not authorization coverage. Confirm effective runtime grants and broader synthetic authentication and record-level access in #19; verify server grading, deadline and submission/recovery behavior under #22. Test recovery and environment isolation under #14/#28 before real student use; production migration and rollback remain separate release requirements. Never point the disposable test harness at the durable VPS development or production databases, even when connection coordinates match.
 
 ### Subsequent runs
 

@@ -84,29 +84,13 @@ The check runs only SELECT 1. Without DATABASE_URL it exits unsuccessfully with 
 
 ## Local authentication pilot
 
-After the disposable database setup above, keep the same terminal open. Never use a real database, real student records or a real account. Set a random signing secret once per environment. This example uses the Playwright server address.
+Stop the smoke-test container above first. From a clean shell without project environment files, run `npm run build` and `node scripts/verify-classroom.mjs --pull --browser`. The [PostgreSQL harness](docs/postgres-local.md) starts isolated containers and provides credentials, signing secret and per-run cluster proof. Omit --pull with the pinned image cached. Omit --browser for database-only verification.
 
-Bash
-
-```bash
-export BETTER_AUTH_URL=http://127.0.0.1:3108
-export BETTER_AUTH_SECRET=$(node -p "require('crypto').randomBytes(32).toString('hex')")
-```
-
-PowerShell
-
-```powershell
-$env:BETTER_AUTH_URL = "http://127.0.0.1:3108"
-$env:BETTER_AUTH_SECRET = node -p "require('crypto').randomBytes(32).toString('hex')"
-```
-
-1. Review `drizzle/0000_identity.sql`. Run `npm run db:migrate` against the fresh local database. Drizzle tracks applied migrations. Only loopback port 55432 and database darsbar_test are accepted by the pilot scripts.
-2. Run `npm test`, `npm run test:auth`, `npm run build` and `npm run test:e2e` with the same environment. Use the browser setup above. Auth browser cases skip without DATABASE_URL. Tests add synthetic accounts. Discard the database after use.
-3. For manual checks use `npm start -- --hostname 127.0.0.1 --port 3108` after Playwright exits. Visit http://127.0.0.1:3108/fa/login or /en/login. If using the dev server instead, set BETTER_AUTH_URL to its exact origin.
+The smoke-test URL alone cannot authorize fixtures or migrations. Persistent development requires the [separate manual procedure](docs/operations.md#manual-development-migration-0002-64).
 
 ### Owner commands
 
-Restrict the local shell and provisioning database credentials to the owner. The CLI requires an interactive, private terminal supporting the alternate screen. Disable terminal recording. Never supply passwords as command arguments. Use fictional names only.
+These examples only work inside a harness-provisioned disposable environment. Never set proof manually. Restrict the local shell and provisioning database credentials to the owner. The CLI requires an interactive, private terminal supporting the alternate screen. Disable terminal recording. Never supply passwords as command arguments. Use fictional names only.
 
 ```text
 npm run owner -- upgrade

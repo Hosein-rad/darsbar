@@ -8,7 +8,7 @@ import type { Role } from "../src/db/schema/auth";
 import { requireDisposable } from "./local";
 
 async function run() {
-  requireDisposable();
+  requireDisposable("migrator");
   const [action, name, roles, ...extra] = process.argv.slice(2);
   if (action === "upgrade" && !name) {
     await upgradeIdentity();

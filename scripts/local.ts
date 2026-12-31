@@ -1,10 +1,7 @@
-import { connectionString } from "../src/db";
-export function requireDisposable() {
-  const url = new URL(connectionString());
-  if (
-    url.hostname !== "127.0.0.1" ||
-    url.pathname !== "/darsbar_test" ||
-    url.port !== "55432"
-  )
-    throw new Error("Expected disposable local database");
+import { configureDisposableDatabase } from "../src/db";
+
+// Install the guard before constructing the singleton. Every physical
+// connection must pass it before the pool can return it to a caller.
+export function requireDisposable(role: "fixture" | "migrator" = "fixture") {
+  configureDisposableDatabase(role);
 }

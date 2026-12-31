@@ -1,15 +1,17 @@
 import { defineConfig } from "@playwright/test";
 
-if (process.env.TEST_RUNTIME_URL) {
-  const target = new URL(process.env.TEST_RUNTIME_URL);
-  if (
-    target.hostname !== "127.0.0.1" ||
-    target.port !== "55432" ||
-    target.pathname !== "/darsbar_test" ||
-    target.username !== "runtime_test" ||
-    target.search
-  )
-    throw new Error("Expected isolated test runtime");
+import { disposableGuard } from "./src/db/disposable.mjs";
+if (process.env.TEST_RUNTIME_URL || process.env.DATABASE_URL) {
+  disposableGuard(
+    process.env.TEST_RUNTIME_URL,
+    process.env.DARSBAR_DISPOSABLE,
+    "runtime_test",
+  );
+  disposableGuard(
+    process.env.DATABASE_URL,
+    process.env.DARSBAR_DISPOSABLE,
+    "fixture",
+  );
 }
 const baseURL = "http://127.0.0.1:3108";
 
@@ -18,8 +20,11 @@ export default defineConfig({
   testDir: "./tests/e2e",
   webServer: {
     env: process.env.TEST_RUNTIME_URL
-      ? { DATABASE_URL: process.env.TEST_RUNTIME_URL }
-      : undefined,
+      ? {
+          DATABASE_URL: process.env.TEST_RUNTIME_URL,
+          DARSBAR_BROWSER_TEST: "1",
+        }
+      : { DARSBAR_BROWSER_TEST: "1" },
     command: "npm start -- --hostname 127.0.0.1 --port 3108",
     url: baseURL,
   },
