@@ -98,16 +98,16 @@ Restrict the local shell and provisioning database credentials to the owner. The
 
 ```text
 npm run owner -- upgrade
-npm run owner -- create m.azizi student
-npm run owner -- aliases m.azizi م.عزیزی 00127
-npm run owner -- create pilotstaff teacher,admin
-npm run owner -- reset m.azizi
-npm run owner -- disable m.azizi
+npm run owner -- create mohammad.azizi student
+npm run owner -- aliases mohammad.azizi محمد.عزیزی 00127
+npm run owner -- create h.rad teacher,admin
+npm run owner -- reset mohammad.azizi
+npm run owner -- disable mohammad.azizi
 ```
 
 On a disposable schema through 0001, run the upgrade before switching to the new login code, with older writers stopped. It reserves all existing usernames and revokes sessions only for students with multiple live sessions. Resolve any conflicts privately and repeat. The aliases command assigns both student aliases once, after account creation. Codes are text, including leading zeros. Never recycle them. See [the permission and verification notes](docs/operations.md).
 
-Use the Latin first initial and surname (Mahdi Azizi becomes m.azizi). A collision suggests the next available suffix. The terminal displays a new random credential once. Press Enter to clear after private handoff. Verify identity before reset. For the future pilot the owner delivers secrets privately via شاد. Staff credentials are generated with 24 random bytes. There is no self-service change, registration or role editor.
+For students, use a Latin given name or initial, a dot and a surname (up to 30 characters total). Existing names such as m.azizi still work. Persian aliases also accept full dotted names. Internal spaces are unsupported. Adding aliases keeps the original English username, UUID and PIN. Keep the existing staff convention (h.rad). A collision suggests the next available suffix. The terminal displays a new random credential once. Press Enter to clear after private handoff. Verify identity before reset. For the future pilot the owner delivers secrets privately via شاد. Staff credentials are generated with 24 random bytes. There is no self-service change, registration or role editor.
 
 ### Trust boundary
 

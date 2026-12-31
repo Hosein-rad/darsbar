@@ -23,7 +23,7 @@ export function validCredential(value: string, staff: boolean) {
     : /^[0-9]{6}$/.test(value);
 }
 export const usernamePattern = /^[a-z][a-z0-9._]{2,29}$/;
-export const studentPattern = /^[a-z]\.[a-z]+(?:[2-9]|[1-9][0-9]+)?$/;
+export const studentPattern = /^[a-z]+\.[a-z]+(?:[2-9]|[1-9][0-9]+)?$/;
 
 export function identifier(raw: string) {
   const key = normalizePin(raw.trim().normalize("NFC"))

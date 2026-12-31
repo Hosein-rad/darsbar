@@ -66,7 +66,7 @@ Teachers share the question bank. Basic dropdowns supersede deferral in 006. Sha
 
 ## 009 · Pilot identity and sessions (#6, supplements 008)
 
-Hosein approved self-hosted Better Auth with Drizzle and PostgreSQL. Identity is a stable UUID. Current student logins use a lowercase Latin initial, dot and surname with numeric collision suffixes. The owner privately issues random six-digit PINs to student-only accounts. Preserve leading zeroes and accept Persian digits. Revisit this pilot policy before storing sensitive personal details. Staff always need strong passwords of at least 15 characters. No public registration, email login, recovery, JWTs, external providers or telemetry.
+Hosein approved self-hosted Better Auth with Drizzle and PostgreSQL. Identity is a stable UUID. Under #40 the owner may use a full Latin given name or initial, dot and surname with numeric collision suffixes. Full dotted Persian aliases and student codes share the same account. Student-controlled naming and editing remain deferred. The owner privately issues random six-digit PINs to student-only accounts. Preserve leading zeroes and accept Persian digits. Revisit this pilot policy before storing sensitive personal details. Staff always need strong passwords of at least 15 characters. No public registration, email login, recovery, JWTs, external providers or telemetry.
 
 Database sessions have idle and absolute limits of 30/90 days for students, 7/30 days for teachers and 12 hours/7 days for admins. The most privileged assignment wins. Owner resets and deactivation revoke all sessions. Logout revokes the current session. A role assignment cannot convert a PIN into a staff password. Role editing, educational records and dashboards are outside this handoff.
 
