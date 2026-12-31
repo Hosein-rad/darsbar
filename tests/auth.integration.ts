@@ -43,6 +43,22 @@ function cookie(values: string[] | null) {
   return new Headers({ cookie: values.map((v) => v.split(";")[0]).join("; ") });
 }
 
+test("owner provisions full dotted names sharing one PIN and UUID", async () => {
+  const name = "mohammad.azizi" + suffix;
+  for (const invalid of ["mohammad azizi", "mohammad..azizi", name + "1"])
+    await rejects(provision(invalid, ["student"]), /Invalid account/);
+  const { id, secret } = await provision(name.toUpperCase(), ["student"]);
+  ok(id && secret);
+  ok((await provision(name, ["student"])).suggestion === name + "2");
+  await rejects(assignAliases(name, "محمد عزیزی", "00127"), /Invalid aliases/);
+  await assignAliases(name, "محمد.عزیزی", "00127");
+  for (const key of [name, "محمد.عزیزی", "00127"]) {
+    const headers = cookie(await login(key, secret, "192.0.2.80"));
+    ok((await currentIdentity(headers))?.id === id);
+    await logout(headers);
+  }
+});
+
 test("dotted PIN login, uniqueness, privilege changes and revocation", async () => {
   let pin = generateCredential(false);
   while (!pin.startsWith("0")) pin = generateCredential(false);
@@ -274,13 +290,13 @@ test("parallel aliases, expired, cancelled and competing replacements", async ()
 });
 
 test("shared concurrent alias limit and unknown identifier protection", async () => {
-  const name = "z.rate" + suffix;
+  const name = "zara.rate" + suffix;
   const { secret } = await provision(name, ["student"]);
   ok(secret);
-  await assignAliases(name, "\u0631\u0632", "0008");
+  await assignAliases(name, "زهرا.رضایی", "0008");
   const variants = [
     name.toUpperCase(),
-    "\u0631\u0632",
+    "زهرا.رضایی",
     "0008",
     "\u06f0\u06f0\u06f0\u0668",
     " " + name,
