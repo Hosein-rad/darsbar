@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-30 (#37 architecture acceptance and #40 authentication release, Asia/Tehran). Baseline: develop at [d34736e6](https://github.com/Hosein-rad/darsbar/commit/d34736e64ee181de829bcdd6fa23855d3b61cd4a).
+Last reviewed: 2026-12-31 (Asia/Tehran; owner-approved backend-first priority adjustment). Code baseline: develop at [67b3590](https://github.com/Hosein-rad/darsbar/commit/67b35906ec587c656ed574667429220ff757287b) (merged #46).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -11,12 +11,12 @@ Last reviewed: 2026-12-30 (#37 architecture acceptance and #40 authentication re
 - No signup, profile editing, public parent/admin screens, messaging, payments, XP, badges, attempt timers or tab restrictions. See [decisions 012 and 013](agents.md/Decisions.md) for approved targets and [database handoff](../ARCHITECTURE.md#database-review-handoff-5-18-19) for #5. Hosein accepted #33 in [#5](https://github.com/Hosein-rad/darsbar/issues/5). Classes can be independent. Keep the catalog, defer enrollment history and explicit enrollment, and count official diagnostics and placement exams overall even without a primary course. Hide unverified affiliations and other teachers’ results. Selective profile sharing remains deferred.
 - One official opportunity per student and exercise version. Default 24 hours to start, then 72 additional hours to complete. Permanent cross-grade practice opens at the latest scheduled completion deadline. Missing and expired work count as zero unless excused. Keep all answers. Only official work affects progress.
 - Pilot targets include explicit teacher grants, versioned prerequisites and single student session with replacement warning (#40). Official assignments use sequential online delivery and locked individual answers; practice may load all items and batch-submit. Both retain server grading and individual answer history. Exam-specific warnings and cross-device attempt recovery belong to #22; #38 stays on hold until exercise engine development. Offline synchronization and adaptive selection are deferred. These require implementation and verification.
-- Prioritize decisions expensive to reverse. Defer cheap-to-reverse improvements until needed. Avoid external browser/server runtime requests; locally bundle fonts, icons, UI and translations. No paid services without owner approval.
+- Prioritize AI-dependent backend, authorization, exercise services, API/service contracts, testing and operations before visual refinement (decision 014). Keep interfaces functional, accessible, minimally styled and connected to real services. Separate server-side business rules, validation and structured errors from presentation. Defer cheap-to-reverse visual improvements. Avoid external browser/server runtime requests; locally bundle fonts, icons, UI and translations. No paid services without owner approval.
 
 ## Technical baseline
 
-- Next.js App Router, React, strict TypeScript, Tailwind, npm, Node.js 24. Persian-first RTL and English LTR with next-intl, local Vazirmatn/Inter and system light/dark styling. ESLint, Prettier, Vitest, Playwright. Shared accessible UI foundation remains #10.
-- PostgreSQL with Drizzle/pg; Better Auth self-hosted database sessions, no JWT yet. Unique internal UUID and dotted Latin username; random six-digit student PIN, stronger staff password, hashes in database. Single login form, owner-only provisioning/reset/deactivation, logout and session revocation. Multiple roles supported; educational record-level authorization still needs implementation. The #40 branch adds Persian usernames and student codes for the same student UUID and PIN, plus confirmed single-session replacement. Owner review and live verification remain pending.
+- Next.js App Router, React, strict TypeScript, Tailwind, npm, Node.js 24. Persian-first RTL and English LTR with next-intl, local Vazirmatn/Inter and system light/dark styling. ESLint, Prettier, Vitest, Playwright. Essential accessible controls are added as needed; standalone visual refinement in #10 is on hold.
+- PostgreSQL with Drizzle/pg; Better Auth self-hosted database sessions, no JWT yet. Unique internal UUID and dotted Latin username; random six-digit student PIN, stronger staff password, hashes in database. Single login form, owner-only provisioning/reset/deactivation, logout and session revocation. Multiple roles supported; educational record-level authorization still needs implementation. #40 implementation is merged (#42, #43, #45, #46): normalized Persian/English usernames and student codes, confirmed single-student-session replacement and account-wide throttling/feedback. Codex reports 33 passing automated tests for #46; Headquarters reviewed but did not independently rerun. Owner reported successful development identity upgrade; exact deployed SHA and full live synthetic verification remain pending. #40 and #19 stay open.
 - Two durable environments: production main at darsbar.ir (legacy static demo until approved replacement); development develop at dev.darsbar.ir, protected preview. VPS Ubuntu 24.04, Nginx, HTTPS, PostgreSQL 16; development DB uses separate cluster/port (owner reported). Owner manages VPS; Codex cloud sandbox uses disposable synthetic data, not live VPS credentials. No additional agent privileges.
 - Restricted runtime database role differs from migration owner. Cloud build or SELECT 1 cannot prove VPS login permissions. #24/PR #25 added a regression check for restricted-role locking permissions. See [operations](operations.md). Owner reports development login works; cloud checks are not independent live verification.
 
@@ -29,9 +29,9 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | A · Infrastructure | Development backups operational, owner-reported restore and restart tests. Production readiness still pending. | #14, #26, #28 |
 | B · Development workflow | Agreed workflow scope complete; local checks mandatory, GitHub Actions deferred, release tagging and manual rollback documented. Production rollback testing remains #28. | #15 (closed), #28 |
 | C · Architecture | Classroom rules and schema accepted; decision 013 and sequential official delivery accepted in #37/#39. Practice delivery clarified. Access and service tests remain. | #4, #16, #5, #37 (closed); #22 |
-| D · App foundation | Next.js, tooling, bilingual navigation implemented; UI foundation pending. | #7, #8, #9 (closed), #10, #17 |
+| D · App foundation | Next.js, tooling, bilingual navigation and basic themes implemented; minimum accessible controls and responsive checks alongside functional features; polish deferred. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Fresh and auth-only upgrades verified locally (#35). Development classroom migration and existing-account login successful (owner-reported); service authorization, operational recovery and production migration remain separate. | #11, #5, #18 (closed); #19, #28 |
-| F · Authentication | Existing login, sessions and account management implemented; #40 implements aliases, single-session replacement and local auth regression tests pending review. Broader live verification and record-level isolation remain outstanding. | #6, #24 (closed); #19, #40 |
+| F · Authentication | Login, sessions, account management, aliases and single-session replacement merged; #40 local regression evidence recorded; broader live verification and record-level isolation remain outstanding. | #6, #24 (closed); #19, #40 |
 | G · Student dashboard | Not implemented for the rebuild. | #20 |
 | H · Teacher dashboard | Not implemented for the rebuild. | #21, #27 |
 | I · Exercise engine | Not implemented for the rebuild. | #22 |
@@ -40,19 +40,23 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 
 Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-day daily and 12-week weekly retention configured. Private decryption key off-server. Manual SCP download command with SHA-256 integrity verification; SSH overdue warning at three days. Tested encryption/decryption, temporary database restore and record counts, off-server download and VPS restart recovery. Production untouched. Not yet observed: first unattended overnight backup, retention expiry, fresh-cluster disaster recovery, production backup and complete production readiness. Manual transfer intentionally retained; recovery is limited by the last successful off-server copy.
 
-- #26: permanent operational documentation (next documentation task; held until released).
+- #26: permanent operational documentation (held until separately released; prioritize alongside development-side operations).
 - #27: owner-only dashboard overdue-backup reminder (deferred; no app access to backup files or keys).
 - #28: production backups, fresh-cluster recovery, isolation, security, health and rollback (production blocker).
 - Before real student data: verify recovery, production deployment and record-level authorization. Keep #14 open for remaining production work.
 
-### Next priorities
+### Next priorities — backend first (decision 014)
 
-1. Implement only released #40 under #19 against latest develop, using local Docker PostgreSQL and synthetic accounts. Review migrations (if any), automated test evidence and PR before integration. #19 remains open for later applicable live verification and resource authorization. #18 local and development database integration is accepted; see [verification record](postgres-local.md).
-2. Complete remaining application foundation work (#10, #17) and #26 when separately released. Development workflow #15, architecture #16 and schema design #5 are closed. Owner accepts the foundation checkpoint after scope and evidence are reconciled.
-3. Verify synthetic flows and #19 access controls, then recovery and isolation under #14/#28 before a separately approved small private beta. Iterate before exam-critical use.
-4. Production only after #28 and the pilot release checks have been satisfied and explicitly approved.
+1. Finish #40 live synthetic authentication verification and acceptance; keep #19 open. Confirm deployed revision, effective runtime grants and session/throttle behavior. #18 remains accepted.
+2. Release a narrowly scoped classroom-service/authorization task under #19: authorized directory, teacher-student grants, assignment ownership and negative access tests. Implement those checks alongside each corresponding service; no new enrollment or administrative UI scope.
+3. Exercise engine #22: separately release #38 additive answer timestamp migration at this stage, then implement assignment lifecycle, authoritative attempts, grading, retry/recovery, practice and deadline safeguards. Local PostgreSQL 16 synthetic tests, typed contracts, validation and stable error codes; no client-side grading or offline exam sync.
+4. Connect minimal functional student (#20) and teacher (#21) dashboards to these services. Retain seeded pilot assignments; do not expand authoring scope. Implement essential accessible controls as needed and verify both languages, mobile, keyboard, contrast and same-origin assets (#17). Complete applicable #19 record-level tests with these features.
+5. In parallel as separately released, complete development-side operational checks/documentation (#14/#26/#28) and mandatory local regression checks as features land. Before any real student data or production switch, satisfy #14/#28 recovery/security/deployment gates and applicable feature/authorization acceptance; separate owner approval required.
+6. Engineering maintenance #44 remains non-blocking; address material security findings promptly and retain optional GitHub CI. Standalone visual polish (#10) and backup dashboard reminder (#27) remain deferred. No new milestone or scope expansion.
 
-This list indicates priority only; no task is authorized by this document.
+Lightweight offline readiness: the owner's existing local checkout and VS Code cover editing and local commits, not necessarily running/testing after a fresh dependency install. Before connectivity loss, retain installed dependencies and a bootable local test database/browser, verify build and relevant checks disconnected, and keep a local copy of relevant approved issue instructions/documentation. Commit locally during an outage and reconcile with develop through a reviewed PR once GitHub is reachable; no push is possible while GitHub is unreachable. No new issue or large offline-tooling project required for now; readiness is not yet verified. Offline development does not change online official assignment delivery.
+
+This sequence indicates priority only; no implementation, merge or deployment is authorized by the roadmap itself.
 
 ## Where to look and why
 
