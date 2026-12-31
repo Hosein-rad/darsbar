@@ -10,6 +10,8 @@ For the current milestone, approved scope, outstanding work and documentation ma
 
 Run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/[locale]/page.tsx` to change the page. The npm scripts use `cross-env` to disable Next.js telemetry on both platforms. Keep it installed in production because `npm start` uses it.
 
+For offline development, keep a current local checkout and installed dependencies, PostgreSQL 16 Docker image and Chromium available. Verify the app/build/tests while disconnected; a Git pull alone does not prove dependencies can be installed from cache. If needed, test `npm ci --offline` in a separate clean checkout rather than deleting a working installation. Keep local commits and reconcile through a reviewed PR when GitHub is reachable again. See [the verified PostgreSQL harness](docs/postgres-local.md) for the recorded pinned-image, restricted-role verification procedure. Use synthetic data only.
+
 ## Language and fonts
 
 Open `/` for the saved language (Persian on first visit). Use the globe link or visit `/fa` or `/en` directly. Keep matching keys in `messages/fa.json` and `messages/en.json`. Both files are bundled locally. The Arabic subset of Vazirmatn and Latin subset of Inter are variable WOFF2 files from Fontsource. Their SIL Open Font Licenses are in `public/fonts`.
@@ -63,7 +65,7 @@ $env:DATABASE_URL = "postgresql://pilot:$($env:POSTGRES_PASSWORD)@127.0.0.1:5543
 Then run these commands in either shell. Wait for pg_isready to report accepting connections.
 
 ```text
-docker run --rm -d --name darsbar-test -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pilot -e POSTGRES_PASSWORD -e POSTGRES_DB=darsbar_test postgres:17
+docker run --rm -d --name darsbar-test -p 127.0.0.1:55432:5432 -e POSTGRES_USER=pilot -e POSTGRES_PASSWORD -e POSTGRES_DB=darsbar_test postgres:16
 docker exec darsbar-test pg_isready -U pilot -d darsbar_test
 npm run db:check
 ```
