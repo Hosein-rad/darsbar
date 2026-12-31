@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { user, userRoles } from "../../db/schema/auth";
 import { classes, memberships, organizations } from "../../db/schema/classroom";
 import { withVerifiedIdentity, type Transaction } from "../auth/service";
@@ -186,13 +186,11 @@ export function createClass(headers: Headers, input: ClassInput) {
           eq(classes.active, true),
           sql`${classes.organizationId} is not distinct from ${organizationId}`,
           sql`${classes.period} is not distinct from ${period}`,
-          or(
-            eq(classes.name, name),
-            code ? eq(classes.code, code) : undefined,
-            grade && section
+          code !== null
+            ? eq(classes.code, code)
+            : grade !== null && section !== null
               ? and(eq(classes.grade, grade), eq(classes.section, section))
-              : undefined,
-          ),
+              : eq(classes.name, name),
         ),
       )
       .limit(1);
