@@ -94,7 +94,7 @@ Creation trims and NFC-normalizes labels. Active organization names are distinct
 
 The [#54 grant service](src/features/classroom/grants.ts) requires a verified admin to grant or revoke one teacher–student pair. Both participants must be active with the corresponding roles and matching credential policy for creation. Admins can remove stale pairs. Discovery always uses the verified teacher's own grants, including when that teacher is also an admin. It returns only distinct eligible student IDs. An omitted selection discovers all eligible IDs. An explicit empty selection returns none. Inclusions and exclusions must all be eligible or the request fails without identifying the rejected ID.
 
-Class names, shared students and memberships cannot establish teacher–class access. The current schema supplies no independent authorization for affiliation filters, so #54 omits affiliation metadata and rejects organization, grade, section, class name and code filters. Enabling these filters requires a separate owner decision about the source of authorization. Selective profile sharing remains deferred.
+Class names, shared students and memberships cannot establish teacher–class access. The current schema supplies no independent authorization for affiliation filters, so #54 omits affiliation metadata and rejects organization, grade, section, class name and code filters. The owner has approved explicit class grants as the future source of authorization; implementation remains separately held (see Future class access). Selective profile sharing remains deferred.
 
 Eligibility is a current snapshot. Recheck grants in the future publication transaction (#22) and save one recipient per assignment and student, even across overlapping classes. Later roster changes leave this list intact.
 
@@ -104,9 +104,9 @@ The [#55 student service](src/features/classroom/student.ts) requires a verified
 
 ### Future class access
 
-Owner direction approved 2026-12-31 under #52. Administrators must be able to grant and revoke a teacher's access to their own class and additional classes explicitly. A class grant permits visibility of that class and its roster only. Unrelated affiliations and other teachers' private assignment results stay hidden. Individual teacher–student grants remain supported.
+Owner direction approved 2026-12-31 under #52. Administrators must be able to grant and revoke a teacher's access to their own class and additional classes explicitly. A class grant permits visibility of that class and its roster and authorizes assignments to its current eligible student members. Unrelated affiliations and other teachers' private assignment results stay hidden. Individual teacher–student grants remain supported.
 
-Before implementation, confirm with the owner whether all current members of a granted class become eligible for assignment or individual grants are still required. A small additive teacher–class relation, least-privilege services and tests require a separate release before class-filtered rosters in #21. Coordinate with #22 publication. #55 makes no change to class visibility or assignment eligibility.
+Combine eligible direct student grants and current memberships of authorized active classes, deduplicate overlapping access paths, and permit individual selection and exclusion within the resulting scope. Removal of one grant or membership removes only that access path, preserving other valid paths and frozen historical recipients/results. Revalidate eligibility atomically at publication (#22). A small additive teacher–class relation, least-privilege services and tests need a separate release after #55/#56 and before #57 integration verification, class-based publishing (#22) and class-filtered rosters (#21). #55 makes no change to class visibility or assignment eligibility.
 
 ### Content and prerequisites
 
