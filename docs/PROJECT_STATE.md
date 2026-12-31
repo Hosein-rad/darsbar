@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-31 (Asia/Tehran; owner-approved backend-first priority adjustment). Code baseline: develop at [67b3590](https://github.com/Hosein-rad/darsbar/commit/67b35906ec587c656ed574667429220ff757287b) (merged #46).
+Last reviewed: 2026-12-31 (Asia/Tehran, #40 acceptance and #52 release). Code baseline: develop at [70f350d](https://github.com/Hosein-rad/darsbar/commit/70f350d) (merged #51).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -16,7 +16,7 @@ Last reviewed: 2026-12-31 (Asia/Tehran; owner-approved backend-first priority ad
 ## Technical baseline
 
 - Next.js App Router, React, strict TypeScript, Tailwind, npm, Node.js 24. Persian-first RTL and English LTR with next-intl, local Vazirmatn/Inter and system light/dark styling. ESLint, Prettier, Vitest, Playwright. Essential accessible controls are added as needed; standalone visual refinement in #10 is on hold.
-- PostgreSQL with Drizzle/pg; Better Auth self-hosted database sessions, no JWT yet. Unique internal UUID and dotted Latin username; random six-digit student PIN, stronger staff password, hashes in database. Single login form, owner-only provisioning/reset/deactivation, logout and session revocation. Multiple roles supported; educational record-level authorization still needs implementation. #40 implementation is merged (#42, #43, #45, #46): normalized Persian/English usernames and student codes, confirmed single-student-session replacement and account-wide throttling/feedback. Codex reports 33 passing automated tests for #46; Headquarters reviewed but did not independently rerun. Owner reported successful development identity upgrade; exact deployed SHA and full live synthetic verification remain pending. #40 and #19 stay open.
+- PostgreSQL with Drizzle/pg and Better Auth database sessions. Stable UUIDs, six-digit student PINs, stronger staff passwords and multiple roles. Owner-only provisioning, reset and deactivation. [#40](https://github.com/Hosein-rad/darsbar/issues/40) is closed. Hosein accepted live development authentication at [a3c6b4c](https://github.com/Hosein-rad/darsbar/commit/a3c6b4c47ff1fd811124483c33286aab59901f74), including aliases, confirmed student session replacement and account-wide throttling. This is owner-reported VPS evidence. The #53 service tests use disposable local PostgreSQL and synthetic identities. #19 remains open for record-level authorization.
 - Two durable environments: production main at darsbar.ir (legacy static demo until approved replacement); development develop at dev.darsbar.ir, protected preview. VPS Ubuntu 24.04, Nginx, HTTPS, PostgreSQL 16; development DB uses separate cluster/port (owner reported). Owner manages VPS; Codex cloud sandbox uses disposable synthetic data, not live VPS credentials. No additional agent privileges.
 - Restricted runtime database role differs from migration owner. Cloud build or SELECT 1 cannot prove VPS login permissions. #24/PR #25 added a regression check for restricted-role locking permissions. See [operations](operations.md). Owner reports development login works; cloud checks are not independent live verification.
 
@@ -31,7 +31,7 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | C · Architecture | Classroom rules and schema accepted; decision 013 and sequential official delivery accepted in #37/#39. Practice delivery clarified. Access and service tests remain. | #4, #16, #5, #37 (closed); #22 |
 | D · App foundation | Next.js, tooling, bilingual navigation and basic themes implemented; minimum accessible controls and responsive checks alongside functional features; polish deferred. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Fresh and auth-only upgrades verified locally (#35). Development classroom migration and existing-account login successful (owner-reported); service authorization, operational recovery and production migration remain separate. | #11, #5, #18 (closed); #19, #28 |
-| F · Authentication | Login, sessions, account management, aliases and single-session replacement merged; #40 local regression evidence recorded; broader live verification and record-level isolation remain outstanding. | #6, #24 (closed); #19, #40 |
+| F · Authentication and access | Owner accepted #40. Classroom authorization is in progress under #52, starting with the admin directory and current memberships. | #6, #24, #40 (closed), #19, #52, #53 |
 | G · Student dashboard | Not implemented for the rebuild. | #20 |
 | H · Teacher dashboard | Not implemented for the rebuild. | #21, #27 |
 | I · Exercise engine | Not implemented for the rebuild. | #22 |
@@ -47,8 +47,8 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 ### Next priorities — backend first (decision 014)
 
-1. Finish #40 live synthetic authentication verification and acceptance; keep #19 open. Confirm deployed revision, effective runtime grants and session/throttle behavior. #18 remains accepted.
-2. Release a narrowly scoped classroom-service/authorization task under #19: authorized directory, teacher-student grants, assignment ownership and negative access tests. Implement those checks alongside each corresponding service; no new enrollment or administrative UI scope.
+1. Current work is [#52](https://github.com/Hosein-rad/darsbar/issues/52) under #19. Only #53 is released for admin directory and current membership services. Owner review and acceptance are pending.
+2. Keep #54 (grants and discovery), #55 (student isolation), #56 (assignment ownership and history) and #57 (integration readiness) on hold until separately released in order. #22 and #38 also remain on hold.
 3. Exercise engine #22: separately release #38 additive answer timestamp migration at this stage, then implement assignment lifecycle, authoritative attempts, grading, retry/recovery, practice and deadline safeguards. Local PostgreSQL 16 synthetic tests, typed contracts, validation and stable error codes; no client-side grading or offline exam sync.
 4. Connect minimal functional student (#20) and teacher (#21) dashboards to these services. Retain seeded pilot assignments; do not expand authoring scope. Implement essential accessible controls as needed and verify both languages, mobile, keyboard, contrast and same-origin assets (#17). Complete applicable #19 record-level tests with these features.
 5. In parallel as separately released, complete development-side operational checks/documentation (#14/#26/#28) and mandatory local regression checks as features land. Before any real student data or production switch, satisfy #14/#28 recovery/security/deployment gates and applicable feature/authorization acceptance; separate owner approval required.
