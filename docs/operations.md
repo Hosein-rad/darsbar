@@ -39,6 +39,12 @@ The application checks the current admin role on every directory operation. Post
 
 No organization/class deletion, membership updates, assignment history, teacher grants or identity administration are needed. The disposable harness grants these privileges to runtime_test during Vitest and revokes them before authentication and browser tests. Run `node scripts/verify-classroom.mjs` against the pinned local image. A standalone Vitest run without TEST_RUNTIME_URL skips the directory integration case. Live database privileges are unchanged and unverified.
 
+## Teacher grant permissions (#54)
+
+In addition to existing identity access, teacher discovery needs SELECT on teacher_student_grants. Admin creation needs INSERT and SELECT for the returned pair key. Revocation needs DELETE and SELECT. No UPDATE, membership, organization, class, assignment or result access is needed. The service checks the actor and limits the affected pair because database privileges alone do not enforce row ownership.
+
+Run `node scripts/verify-classroom.mjs` on the pinned disposable image. The grant test uses a temporary NOLOGIN role via SET LOCAL ROLE, with separate fixture access for setup and historical score assertions. Role, grants and fixtures roll back together. The test requires the harness environment and seeded history. It leaves the directory test's grant-table denial and browser runtime permissions intact. Live grants remain unchanged and unverified.
+
 ## Before each release
 
 Record cloud results, VPS development verification and production verification separately. Infrastructure checks each VPS environment only when authorized. No live access is required for cloud checks.
