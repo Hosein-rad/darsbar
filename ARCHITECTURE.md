@@ -112,6 +112,19 @@ Combine eligible direct student grants and current memberships of authorized act
 
 For #22, lock participating user, class, organization, grant and membership rows in a consistent key order and recheck role and activation state before freezing recipients. Serialize roster changes through parent locks or use serializable transactions with retries to cover concurrent additions. Discovery never reserves eligibility.
 
+### Classroom service handoff (#57)
+
+Call these server-only modules under `src/features/classroom` with the original request Headers first. The verified session supplies the actor. A teacherId in an admin command identifies the target only. Keep responses scoped to that request.
+
+| Consumer | Calls and contract |
+| --- | --- |
+| Admin | directory.ts creates and deactivates organizations and classes. addMembership/removeMembership use classId and studentId. grants.ts grantStudent/revokeStudent and grantClass/revokeClass take a teacher and one target ID. Mutations on pairs return void. |
+| Teacher dashboard #21 | teacherClasses(headers) lists visible classes. eligibleStudentIds(headers, selection) returns distinct IDs. Use classIds for roster filters. Use getTeacherAssignment, getTeacherRecipient and getTeacherResult in teacher.ts for frozen history even after access changes. |
+| Student dashboard #20 | student.ts getStudentSelf, getOwnAssignment and getOwnAttempt return self and resource identifiers. Narrow OwnAttempt by mode before using assignmentId. Practice has a null assignmentId. |
+| Publishing #22 | Use discovery for selection only. Implement the transaction checks above at write time. A successful read cannot authorize submission, grading or publication. |
+
+Handle DirectoryError.code at the service boundary. UNAUTHENTICATED requires a fresh session. FORBIDDEN denies a role or selection. NOT_FOUND hides foreign records alongside absent ones. INVALID_INPUT rejects malformed identifiers and unsupported filters. Admin commands can also report CONFLICT, INACTIVE, NOT_TEACHER or NOT_STUDENT. Fail closed on UNAVAILABLE and keep diagnostics sanitized. Under #19 test every actual route for role, resource ownership and stale access before release.
+
 ### Content and prerequisites
 
 Subjects contain courses based on textbooks and ordered, editable lessons. Start with English and Prospect 1–3 for grades 7–9 (8, 7 and 6 lessons). Allow supplementary lessons and retain the course catalog. A published exercise version may have one primary course or none. Filter the shared question bank by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Keep skill independent of format. Pilot questions have four options and exactly one correct answer.

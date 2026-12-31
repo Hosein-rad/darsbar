@@ -49,6 +49,14 @@ Run `node scripts/verify-classroom.mjs` on the pinned disposable image. The gran
 
 Apply 0002_teacher_class_grants through the migration owner after 0001. It creates an empty relation without inferring grants or altering privileges. Before enabling discovery, verify the existing #53 directory reads and UPDATE(active) for class and organization row locks, plus #54 pair permissions. Add SELECT on teacher_class_grants for discovery and INSERT and DELETE for administration. No UPDATE on either grant table. Verify with synthetic data under the restricted role. Check duplicate rejection, stale cleanup and denied updates. Never log credentials or session data. No live permission changes verified.
 
+## Combined classroom verification (#57)
+
+Run `node scripts/verify-classroom.mjs` with the disposable image. In tests/teacher-access.test.tsx the fixture handles synthetic credentials, history and temporary grants. SET LOCAL ROLE switches to a non-owner without inherited privileges. After login and review-only probes, the fixture removes account, identifier, roles catalog and login limit access, removes session creation and restricts session updates to expiry and update timestamps. Session reads and deletion, user reads and locking, and user_roles reads remain necessary for identity verification.
+
+The combined phase adds directory reads and active-column locks, membership pair inserts and deletes, class grant reads/inserts/deletes and individual grant reads/deletes alongside #56 review columns. The separate #54 test covers individual inserts. Negative SQL probes require 42501. Rollback discards these permissions. The shared application login still needs its documented authentication rights. Database grants alone cannot separate users or protect rows from a compromised runtime.
+
+Owner follow-up under #19 after acceptance covers VPS migration 0002 and verification of the applicable permissions. This local test changes no live grants.
+
 ## Student read permissions (#55)
 
 Self-access uses the existing verified identity permissions. The only additional rights for these reads are SELECT on assignment_recipients (student_id, assignment_id, exercise_version_id) and exercise_attempts (id, student_id, assignment_id, exercise_version_id). The service scopes each query to the verified student. No classroom writes, scores, answers, keys, teacher grants or membership reads are required.
