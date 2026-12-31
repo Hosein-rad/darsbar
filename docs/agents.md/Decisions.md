@@ -78,7 +78,7 @@ Hosein approved a compact project-state document as the first point of reference
 
 ## 011 · Minimal quality gates, release tagging and manual rollback (#15)
 
-Owner approved 2026-12-26 (Asia/Tehran). Keep existing local quality checks mandatory and record the results in each PR; defer GitHub Actions for the pilot. Review and merge remain manual, with owner approval. Revisit automated checks when repeated manual checks become burdensome or more contributors join; no automated issue execution, merge or deployment is introduced by this decision.
+Owner approved 2026-12-26 (Asia/Tehran), amended 2026-12-31 under #44. Run targeted local checks during development and full local regression for sensitive or architectural changes. [GitHub Actions](../../README.md#pull-request-ci) runs the broader suite on develop PRs in one job to reuse installation and database setup. Record results and resolve failures before merge. Browser automation stays local. Review, merge and deployment remain manual and owner-authorized.
 
 Use semantic versioning (MAJOR.MINOR.PATCH): major for breaking public changes, minor for backward-compatible features, patch for backward-compatible fixes. Before 1.0, the interface is still evolving. Preserve the existing v0.1.0 demo and target v0.2.0; do not create a release tag for every PR. Use annotated, immutable `vX.Y.Z` tags at owner-approved release milestones, referencing the exact accepted commit. A tag is not permission to promote or deploy production.
 

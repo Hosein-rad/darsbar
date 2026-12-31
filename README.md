@@ -40,6 +40,14 @@ Before the first browser run, install Chromium with `npx playwright install chro
 
 Keep port 3108 free. Each test uses an isolated browser context with synthetic accounts only for login checks. The smoke tests cover Persian RTL and English LTR layouts at mobile and desktop widths in both color schemes and reject external browser requests. They also check both local fonts, keyboard switching, refresh, browser Back and the saved preference.
 
+## Pull request CI
+
+[Darsbar CI](.github/workflows/ci.yml) runs on opening or reopening a PR against `develop` and on each new push to that PR. A newer run cancels the previous run for the same PR. One Ubuntu 24.04 job uses Node 24, caches npm downloads and runs `npm ci`, typecheck, ESLint, Prettier, database-backed tests and the Next.js build.
+
+`node scripts/verify-classroom.mjs --pull` pulls the pinned PostgreSQL 16 image and runs the [disposable harness](docs/postgres-local.md) for fresh and upgrade paths. It runs Vitest and authentication integration tests with synthetic fixtures and checks classroom constraints and runtime permissions. The workflow needs only read access to repository contents. It uses no deployment secrets or persistent database. Run Playwright locally when applicable.
+
+For the future `develop` ruleset, require **Darsbar verification** from GitHub Actions. This is the single job check under **Darsbar CI**. The individual steps have no separate check names. Investigate failures and confirm a successful run on the latest PR commit before owner merge.
+
 ## ESLint compatibility
 
 Keep ESLint 9.39.5 until the Next.js preset supports ESLint 10 throughout its dependency tree. With `eslint-config-next@16.5.3`, three installed plugins exclude ESLint 10 from their peer ranges. The highest supported major is 9 for `eslint-plugin-import@2.32.0` and `eslint-plugin-jsx-a11y@6.10.2`, and the React plugin `eslint-plugin-react@7.37.5` accepts ESLint 9 starting at 9.7. Recheck with `npm install --dry-run --strict-peer-deps eslint@10` before upgrading. npm currently rejects 10.17.0 with ERESOLVE.

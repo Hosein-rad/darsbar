@@ -21,14 +21,13 @@ These are synthetic SQL probes. Shared role reads span rows. The matrix cannot e
 
 ## Recreate an isolated cluster
 
-On Windows with Docker Desktop, Node 24 and locked npm dependencies installed, run from the repository root with no local environment files. The harness checks the desktop-linux named pipe, supplies its bootstrap password via stdin into a restricted tmpfs file and captures the container ID for teardown.
+With Node 24 and locked npm dependencies installed, run from the repository root with no local environment files. The harness checks the local Docker endpoint, supplies its bootstrap password via stdin into a restricted tmpfs file and captures the container ID for teardown. On Ubuntu, including GitHub CI, use Docker's default context at `unix:///var/run/docker.sock`. Windows uses the Docker Desktop `desktop-linux` named pipe.
 
 ```powershell
-docker --context desktop-linux pull postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
-node scripts/verify-classroom.mjs
+node scripts/verify-classroom.mjs --pull
 ```
 
-For browser coverage, build with `npm run build` first and append `--browser` to the Node command. Use installed Playwright Chromium or point CHROMIUM_PATH at a local Chrome executable. The integration suites use an administrative fixture connection for provisioning. Independent runtime probes use separate logins with the same restricted role on two connections.
+Omit `--pull` to reuse the pinned local image. For local browser coverage, build with `npm run build` first and append `--browser` to the Node command. Use installed Playwright Chromium or point CHROMIUM_PATH at a local Chrome executable. The integration suites use an administrative fixture connection for provisioning. Independent runtime probes use separate logins with the same restricted role on two connections.
 
 The upgrade harness copies only 0000 and its journal entry to a temporary directory, applies it using the Drizzle migrator, then seeds auth rows and grants. Both paths apply the full journal twice and compare stored hashes. Keep the original identity SQL unchanged.
 

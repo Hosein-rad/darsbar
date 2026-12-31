@@ -30,13 +30,15 @@ const env = Object.fromEntries(
     ([k]) => !/^(PG|DATABASE_|DOCKER_|BETTER_AUTH_|NODE_OPTIONS)/i.test(k),
   ),
 );
+const linux = process.platform === "linux";
+const context = linux ? "default" : "desktop-linux";
 const docker = (args, input) =>
-  execFileSync("docker", ["--context", "desktop-linux", ...args], {
+  execFileSync("docker", ["--context", context, ...args], {
     env,
     input,
     encoding: "utf8",
     stdio: ["pipe", "pipe", "pipe"],
-    timeout: 60000,
+    timeout: args[0] === "pull" ? 180000 : 60000,
   }).trim();
 const journal = JSON.parse(read("drizzle/meta/_journal.json"));
 async function verify(upgrade) {
@@ -298,17 +300,20 @@ try {
     docker([
       "context",
       "inspect",
-      "desktop-linux",
+      context,
       "--format",
       "{{.Endpoints.docker.Host}}",
     ]),
-    "npipe:////./pipe/dockerDesktopLinuxEngine",
+    linux
+      ? "unix:///var/run/docker.sock"
+      : "npipe:////./pipe/dockerDesktopLinuxEngine",
   );
   assert(
     !readdirSync(".").some(
       (f) => /^\.env($|\.)/.test(f) && f !== ".env.example",
     ),
   );
+  if (process.argv.includes("--pull")) docker(["pull", image]);
   await verify(false);
   await verify(true);
 } catch (e) {
