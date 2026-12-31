@@ -64,6 +64,10 @@ Use a feature-based modular monolith. Create directories only when used. Map @/*
 - Use src/i18n and messages/fa.json and messages/en.json for translations. Keep public assets in public/fonts, public/images and public/icons. Keep private uploads out of public.
 - Use src/db/schema and src/db/index.ts for server-only PostgreSQL access. Root drizzle, scripts, tests and docs contain migrations, maintenance tools, tests and documentation respectively.
 
+### Service and presentation boundaries (decision 014)
+
+Build backend-first within the approved modular monolith. Feature services own validated inputs, authorization, business rules and database transactions; expose typed results and stable error codes through the appropriate server action, route or server component boundary. Keep grading keys and privileged modules server-only. UI renders results, handles interaction and translates errors; changing styles or components must not require changing business logic. Keep functional, minimally styled bilingual screens connected to real services, including essential accessibility and mobile behavior. Tests exercise server-side invariants and negative access cases independently of aesthetic choices. Do not introduce a separate service, unnecessary endpoint layer or broad refactor solely for this priority change.
+
 ### Classroom responsibilities and access
 
 Authentication supplies the stable user ID, roles and current session. Each feature enforces resource access on the server. Hosein holds teacher and administrator roles. Only the administrator provisions accounts, manages schools, institutes and teacher access, excuses absences and corrects grades. Students have no profile editor in the pilot.
