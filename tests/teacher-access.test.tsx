@@ -11,6 +11,23 @@ import {
   getTeacherResult,
 } from "../src/features/classroom/teacher";
 
+import {
+  addMembership,
+  removeMembership,
+  type DirectoryError,
+} from "../src/features/classroom/directory";
+import {
+  grantClass,
+  revokeClass,
+  revokeStudent,
+  eligibleStudentIds,
+  teacherClasses,
+} from "../src/features/classroom/grants";
+import {
+  getOwnAssignment,
+  getOwnAttempt,
+} from "../src/features/classroom/student";
+
 vi.mock("server-only", () => ({}));
 
 test.skipIf(!process.env.TEST_RUNTIME_URL)(
@@ -19,8 +36,10 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
     requireDisposable();
     const owner = database.db();
     const role = sql.identifier("review_" + randomBytes(8).toString("hex"));
-    const denied = (request: Promise<unknown>, code = "NOT_FOUND") =>
-      expect(request).rejects.toMatchObject({ code });
+    const denied = (
+      request: Promise<unknown>,
+      code: DirectoryError["code"] = "NOT_FOUND",
+    ) => expect(request).rejects.toMatchObject({ code });
     try {
       await owner.transaction(async (tx) => {
         vi.spyOn(database, "db").mockReturnValue(
@@ -54,7 +73,9 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         await tx.execute(sql`insert into user_roles values ('t2','admin')`);
         const first = await manage("t.fixture1", "reset");
         const second = await manage("t.fixture2", "reset");
+        const recipientSecret = await manage("s.fixture1", "reset");
         const student = await provision("s.review", ["student"]);
+        if (!student.id) throw new Error("Missing peer");
         const admin = await provision("a.review", ["admin"]);
         const {
           rows: [official],
@@ -127,7 +148,10 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         const teacher = await signIn("t.fixture1", first);
         const mixed = await signIn("t.fixture2", second);
         const assignment = official.assignment_id;
-        const rejectReview = async (headers: Headers, code: string) => {
+        const rejectReview = async (
+          headers: Headers,
+          code: DirectoryError["code"],
+        ) => {
           await denied(getTeacherAssignment(headers, assignment), code);
           await denied(getTeacherRecipient(headers, assignment, "s1"), code);
           await denied(getTeacherResult(headers, official.id), code);
@@ -136,10 +160,9 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
           new Headers({ "x-teacher-id": "t1" }),
           "UNAUTHENTICATED",
         );
-        await rejectReview(
-          await signIn("s.review", student.secret),
-          "FORBIDDEN",
-        );
+        const peer = await signIn("s.review", student.secret);
+        const recipientSession = await signIn("s.fixture1", recipientSecret);
+        await rejectReview(peer, "FORBIDDEN");
         await rejectReview(await signIn("a.review", admin.secret), "FORBIDDEN");
         mixed.set("x-teacher-id", "t1");
         await rejectReview(mixed, "NOT_FOUND");
@@ -189,15 +212,102 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         };
         await review();
         await tx.execute(sql`reset role`);
+        // Switch from login + historical review to the combined classroom services.
+        // Keep credential reads and provisioning out of this phase.
         await tx.execute(
-          sql`delete from teacher_student_grants where teacher_id='t1' and student_id='s1'`,
+          sql`revoke select on accounts,login_identifiers,roles from ${role}`,
         );
         await tx.execute(
-          sql`delete from class_memberships where class_id=${group}`,
+          sql`revoke select,insert,update,delete on login_limits from ${role}`,
+        );
+        await tx.execute(sql`revoke insert,update on sessions from ${role}`);
+        await tx.execute(
+          sql`grant update(updated_at,expires_at) on sessions to ${role}`,
         );
         await tx.execute(
-          sql`insert into class_memberships(class_id,student_id) values (${group},'s2')`,
+          sql`grant select,update(active) on classes to ${role}`,
         );
+        await tx.execute(
+          sql`grant select(id,kind,name,active),update(active) on organizations to ${role}`,
+        );
+        await tx.execute(
+          sql`grant select(class_id,student_id),insert(class_id,student_id),delete on class_memberships to ${role}`,
+        );
+        await tx.execute(
+          sql`grant select,insert,delete on teacher_class_grants to ${role}`,
+        );
+        await tx.execute(
+          sql`grant select,delete on teacher_student_grants to ${role}`,
+        );
+        await restricted();
+        for (const query of [
+          sql`select password from accounts where false`,
+          sql`select * from login_identifiers where false`,
+          sql`update sessions set token=token where false`,
+          sql`update users set active=false where false`,
+          sql`delete from user_roles where false`,
+          sql`select correct_choice from question_versions where false`,
+          sql`update exercise_attempts set score=0 where false`,
+          sql`delete from assignment_recipients where false`,
+          sql`update teacher_class_grants set teacher_id='t2' where false`,
+          sql`delete from classes where false`,
+        ])
+          await expect(
+            tx.transaction((t) => t.execute(query)),
+          ).rejects.toMatchObject({ cause: { code: "42501" } });
+        const access = { teacherId: "t1", classId: group };
+        const member = { classId: group, studentId: "s1" };
+        const roster = () => eligibleStudentIds(teacher, { classIds: [group] });
+        const verifyHistory = async () => {
+          await review();
+          await rejectReview(mixed, "NOT_FOUND");
+          await denied(getTeacherResult(teacher, practice.id));
+          expect(
+            await getOwnAssignment(recipientSession, assignment),
+          ).toStrictEqual({
+            assignmentId: assignment,
+            exerciseVersionId: official.exercise_version_id,
+          });
+          expect(
+            await getOwnAttempt(recipientSession, official.id),
+          ).toStrictEqual({
+            attemptId: official.id,
+            assignmentId: assignment,
+            exerciseVersionId: official.exercise_version_id,
+            mode: "official",
+          });
+          await denied(getOwnAssignment(peer, assignment));
+          await denied(getOwnAttempt(peer, official.id));
+        };
+        peer.set("x-student-id", "s1");
+        expect(await eligibleStudentIds(teacher)).toEqual(["s1"]);
+        await denied(roster(), "FORBIDDEN");
+        await denied(grantClass(teacher, access), "FORBIDDEN");
+        await grantClass(mixed, access);
+        expect(await roster()).toEqual(["s1"]);
+        expect(await eligibleStudentIds(teacher)).toEqual(["s1"]);
+        expect(await teacherClasses(mixed)).toEqual([]);
+        await denied(
+          eligibleStudentIds(mixed, { classIds: [group] }),
+          "FORBIDDEN",
+        );
+        await revokeStudent(mixed, { teacherId: "t1", studentId: "s1" });
+        expect(await eligibleStudentIds(teacher)).toEqual(["s1"]);
+        await verifyHistory();
+        await removeMembership(mixed, member);
+        expect(await roster()).toEqual([]);
+        await addMembership(mixed, { ...member, studentId: student.id });
+        expect(await roster()).toEqual([student.id]);
+        await denied(
+          eligibleStudentIds(teacher, { studentIds: ["s1"] }),
+          "FORBIDDEN",
+        );
+        await verifyHistory();
+        await revokeClass(mixed, access);
+        await denied(roster(), "FORBIDDEN");
+        expect(await eligibleStudentIds(teacher)).toEqual([]);
+        await verifyHistory();
+        await tx.execute(sql`reset role`);
         await tx.execute(
           sql`insert into assignment_recipients values (${overlap.id},${official.exercise_version_id},'s2')`,
         );
