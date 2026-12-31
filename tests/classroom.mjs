@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 
 export async function checkClassroom(owner, runtime, peer) {
   const sql = (q) => owner.query(q);
@@ -15,9 +14,9 @@ export async function checkClassroom(owner, runtime, peer) {
   const tables = (
     await sql("select tableowner from pg_tables where schemaname='public'")
   ).rows;
-  assert.equal(tables.length, 31);
+  assert.equal(tables.length, 32);
   assert(tables.every((t) => t.tableowner === "migrator"));
-  await sql(readFileSync("tests/classroom.sql", "utf8"));
+  await reject(runtime, "select * from teacher_class_grants");
   assert.equal((await sql("select count(*) from lessons")).rows[0].count, "21");
   const locks = [
     "select id from users where id='s1' for update",

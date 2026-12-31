@@ -93,7 +93,20 @@ export const memberships = table(
   ],
 );
 // Current grants only. Revocation removes this pair. No cascading historical changes.
-// Never expose unrelated affiliations. Direct teacher-class links deferred.
+export const classGrants = table(
+  "teacher_class_grants",
+  {
+    teacher: person("teacher_id"),
+    classId: uuid("class_id")
+      .notNull()
+      .references(() => classes.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.teacher, t.classId] }),
+    index("class_teachers").on(t.classId),
+  ],
+);
+
 export const grants = table(
   "teacher_student_grants",
   { teacher: person("teacher_id"), student: person("student_id") },

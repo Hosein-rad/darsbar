@@ -15,6 +15,13 @@
       "when": 1798625427109,
       "tag": "0001_classroom",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798742111082,
+      "tag": "0002_teacher_class_grants",
+      "breakpoints": true
     }
   ]
 }
