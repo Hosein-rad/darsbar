@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { disposableGuard } from "../src/db/disposable.mjs";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { expect, test, vi } from "vitest";
@@ -26,18 +27,16 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
   "admin directory on isolated runtime_test",
   async () => {
     requireDisposable();
-    const url = new URL(
-      database.connectionString(process.env.TEST_RUNTIME_URL),
-    );
-    if (
-      url.hostname !== "127.0.0.1" ||
-      url.port !== "55432" ||
-      url.pathname !== "/darsbar_test" ||
-      url.username !== "runtime_test"
-    )
-      throw new Error("Expected disposable runtime");
+    const url = database.connectionString(process.env.TEST_RUNTIME_URL);
     const fixture = database.db().$client;
-    const pool = new Pool({ connectionString: url.href });
+    const pool = new Pool({
+      connectionString: url,
+      onConnect: disposableGuard(
+        url,
+        process.env.DARSBAR_DISPOSABLE,
+        "runtime_test",
+      ),
+    });
     const seed = async (name: string, roles: Role[]) => {
       const { id, secret } = await provision(name, roles);
       if (!id || !secret) throw new Error("Fixture creation failed");
@@ -46,6 +45,7 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
     const denied = (request: Promise<unknown>, code: string) =>
       expect(request).rejects.toMatchObject({ code });
     try {
+      await pool.query("select 1");
       const owner = await seed("o.directory", ["admin"]);
       const both = await seed("b.directory", ["teacher", "admin"]);
       const teacher = await seed("t.directory", ["teacher"]);
