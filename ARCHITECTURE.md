@@ -68,6 +68,14 @@ Use a feature-based modular monolith. Create directories only when used. Map @/*
 
 Build backend-first within the approved modular monolith. Feature services own validated inputs, authorization, business rules and database transactions; expose typed results and stable error codes through the appropriate server action, route or server component boundary. Keep grading keys and privileged modules server-only. UI renders results, handles interaction and translates errors; changing styles or components must not require changing business logic. Keep functional, minimally styled bilingual screens connected to real services, including essential accessibility and mobile behavior. Tests exercise server-side invariants and negative access cases independently of aesthetic choices. Do not introduce a separate service, unnecessary endpoint layer or broad refactor solely for this priority change.
 
+### Mobile-first design and future client compatibility (#50)
+
+- Mobile-first is a permanent design principle for student-facing experiences: begin with small touch-screen layouts, readable content, accessible controls and reliable mobile interaction, then progressively enhance for larger screens. Teacher/admin interfaces remain responsive and may optimize desktop-heavy workflows.
+- This principle guides functional UI decisions now; detailed visual design, animations and standalone UI polish remain deferred until the backend-first priorities in decision 014 are satisfied. Do not start a redesign or divert backend work to implement this principle.
+- Treat the web interface as one client of the server-side feature services. Keep business rules, authorization, validation, grading, persistence and transactions independent of React, browser navigation and web-specific UI state. Preserve typed, client-independent service contracts and structured errors; adapt them at the transport/presentation boundary.
+- Prefer the responsive web application first, with a potential PWA next and a native or cross-platform mobile client (e.g. React Native) later. All clients should reuse the same authoritative backend and database; never duplicate privileged logic or move it into clients. Keep the existing Next.js modular monolith.
+- When a separate client is approved, design suitable authenticated API contracts and client-specific session handling around the existing services rather than exposing internal functions or rewriting the backend. No mandatory REST layer, native/PWA implementation, offline exam synchronization, or speculative refactor is authorized now.
+
 ### Classroom responsibilities and access
 
 Authentication supplies the stable user ID, roles and current session. Each feature enforces resource access on the server. Hosein holds teacher and administrator roles. Only the administrator provisions accounts, manages schools, institutes and teacher access, excuses absences and corrects grades. Students have no profile editor in the pilot.
