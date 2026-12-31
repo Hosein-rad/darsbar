@@ -8,6 +8,9 @@ import { provision, manage } from "../src/features/auth/owner";
 import { login, logout } from "../src/features/auth/service";
 import {
   eligibleStudentIds,
+  grantClass,
+  revokeClass,
+  teacherClasses,
   grantStudent,
   revokeStudent,
   type StudentSelection,
@@ -17,7 +20,7 @@ vi.mock("server-only", () => ({}));
 
 // The disposable classroom harness seeds the historical assignment and score.
 test.skipIf(!process.env.TEST_RUNTIME_URL)(
-  "explicit teacher grants without affiliation or result access",
+  "explicit teacher grants with scoped affiliation or result access",
   async () => {
     requireDisposable();
     const owner = database.db();
@@ -58,7 +61,7 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         await tx.execute(sql`insert into class_memberships(class_id,student_id) values
         (${left},${shared.id}),(${right},${shared.id}),(${right},${other.id})`);
 
-        // Match the existing auth permissions, adding only the current grant pair.
+        // Restrict the service to identity, grant pairs and directory reads/locks.
         await tx.execute(
           sql`create role ${role} nologin nosuperuser noinherit nocreatedb nocreaterole nobypassrls`,
         );
@@ -73,10 +76,22 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         await tx.execute(
           sql`grant select,insert,delete on teacher_student_grants to ${role}`,
         );
+        await tx.execute(
+          sql`grant select,insert,delete on teacher_class_grants to ${role}`,
+        );
+        await tx.execute(
+          sql`grant select,update(active) on classes to ${role}`,
+        );
+        await tx.execute(
+          sql`grant select(id,name,kind,active),update(active) on organizations to ${role}`,
+        );
+        await tx.execute(
+          sql`grant select(class_id,student_id) on class_memberships to ${role}`,
+        );
         const restricted = () => tx.execute(sql`set local role ${role}`);
         await restricted();
         for (const query of [
-          sql`select * from classes`,
+          sql`update teacher_class_grants set class_id=class_id where false`,
           sql`select * from organizations`,
           sql`select * from class_memberships`,
           sql`select * from assignment_recipients`,
@@ -104,9 +119,12 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         const student = await signIn(shared);
         const pair = { teacherId: first.id, studentId: shared.id };
         const alternate = { teacherId: second.id, studentId: other.id };
+        const target = { teacherId: first.id, classId: left };
         const anonymous = new Headers({ "x-actor-id": admin.id });
         for (const actor of [anonymous, student, teacher]) {
           const code = actor === anonymous ? "UNAUTHENTICATED" : "FORBIDDEN";
+          await denied(grantClass(actor, target), code);
+          await denied(revokeClass(actor, target), code);
           await denied(grantStudent(actor, pair), code);
           await denied(revokeStudent(actor, pair), code);
         }
@@ -178,6 +196,78 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
             "INVALID_INPUT",
           );
 
+        expect(await teacherClasses(teacher)).toEqual([]);
+        const roster = (...classIds: string[]) =>
+          eligibleStudentIds(teacher, { classIds });
+        await denied(roster(left), "FORBIDDEN");
+        await denied(
+          grantClass(ownerSession, { ...target, teacherId: admin.id }),
+          "NOT_TEACHER",
+        );
+        await denied(
+          grantClass(ownerSession, { ...target, classId: randomUUID() }),
+          "NOT_FOUND",
+        );
+        await grantClass(mixed, target);
+        await denied(grantClass(ownerSession, target), "CONFLICT");
+        expect(await teacherClasses(teacher)).toEqual([
+          { id: left, name: "Same", period: null },
+        ]);
+        expect(await teacherClasses(mixed)).toEqual([]);
+        await denied(roster(left, right), "FORBIDDEN");
+        expect(await roster(left)).toEqual([shared.id]);
+        const additional = { ...target, classId: right };
+        await grantClass(ownerSession, additional);
+        expect(await roster(left, right)).toEqual([shared.id, other.id].sort());
+        await denied(
+          eligibleStudentIds(teacher, {
+            classIds: [left],
+            studentIds: [other.id],
+          }),
+          "FORBIDDEN",
+        );
+        expect(
+          await eligibleStudentIds(teacher, {
+            classIds: [right],
+            excludeStudentIds: [shared.id],
+          }),
+        ).toEqual([other.id]);
+        await revokeClass(ownerSession, additional);
+        expect(await eligibleStudentIds(teacher)).toEqual([shared.id]);
+        await tx.execute(sql`reset role`);
+        await tx.execute(
+          sql`delete from class_memberships where class_id=${left}`,
+        );
+        await restricted();
+        expect(await roster(left)).toEqual([]);
+        expect(await eligibleStudentIds(teacher)).toEqual([shared.id]);
+        await tx.execute(sql`reset role`);
+        await tx.execute(
+          sql`insert into organizations(id,name,kind) values (${right},'Org','school')`,
+        );
+        await tx.execute(
+          sql`update classes set organization_id=${right} where id=${left}`,
+        );
+        await tx.execute(
+          sql`insert into class_memberships(class_id,student_id) values (${left},${other.id}),(${left},${inactive.id})`,
+        );
+        await restricted();
+        expect(await roster(left)).toEqual([other.id]);
+        await tx.execute(
+          sql`update organizations set active=false where id=${right}`,
+        );
+        await denied(roster(left), "FORBIDDEN");
+        await revokeClass(ownerSession, target);
+        await denied(grantClass(ownerSession, target), "INACTIVE");
+        await tx.execute(
+          sql`update organizations set active=true where id=${right}`,
+        );
+        await grantClass(ownerSession, target);
+        await tx.execute(sql`update classes set active=false where id=${left}`);
+        expect(await teacherClasses(teacher)).toEqual([]);
+        await revokeClass(ownerSession, target);
+        await denied(revokeClass(ownerSession, target), "NOT_FOUND");
+        await denied(grantClass(ownerSession, target), "INACTIVE");
         await revokeStudent(ownerSession, pair);
         await denied(revokeStudent(ownerSession, pair), "NOT_FOUND");
         expect(await eligibleStudentIds(teacher)).toEqual([]);
@@ -186,6 +276,9 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
           "FORBIDDEN",
         );
         expect(await eligibleStudentIds(mixed)).toContain(shared.id);
+        const historicalClass = { teacherId: "t1", classId: right };
+        await grantClass(ownerSession, historicalClass);
+        await revokeClass(ownerSession, historicalClass);
         const historic = { teacherId: "t1", studentId: "s1" };
         await grantStudent(ownerSession, historic);
         await revokeStudent(ownerSession, historic);
@@ -205,6 +298,7 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         await restricted();
         await denied(eligibleStudentIds(mixed), "FORBIDDEN");
         await logout(ownerSession);
+        await denied(grantClass(ownerSession, target), "UNAUTHENTICATED");
         await denied(grantStudent(ownerSession, pair), "UNAUTHENTICATED");
         tx.rollback();
       });

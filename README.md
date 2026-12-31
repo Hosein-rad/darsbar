@@ -46,7 +46,7 @@ Keep port 3108 free. Each test uses an isolated browser context with synthetic a
 
 After one production build, CI installs Chromium's headless shell and system dependencies. `node scripts/verify-classroom.mjs --pull --browser` runs the [disposable PostgreSQL 16 harness](docs/postgres-local.md) for fresh and upgrade paths, Vitest, classroom checks, authentication integration and Playwright. Browser tests reuse the upgrade database and build. Synthetic fixture provisioning stays separate from the restricted application role. CI needs only read access to repository contents and uses no deployment secrets.
 
-**Darsbar verification** remains the required job check for `develop`. Run targeted local tests and investigate CI failures before owner review and merge. See [testing responsibilities](AGENTS.md) for sensitive changes.
+**Darsbar verification** remains the required job check for `develop`. Run targeted local tests and hand off the PR without waiting for cloud checks. Headquarters verifies final-head CI/CodeQL and coordinates any necessary corrections before owner merge. See [testing responsibilities](AGENTS.md) for sensitive changes.
 
 [CodeQL](.github/workflows/codeql.yml) scans JavaScript and TypeScript together on PRs targeting `develop` or `main` and pushes to either branch. It runs separately without a build. Review findings in GitHub's code scanning alerts. CodeQL is advisory and does not apply fixes.
 

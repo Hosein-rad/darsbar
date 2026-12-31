@@ -193,6 +193,14 @@ async function verify(upgrade) {
           "select u.*,a.password,s.token,s.expires_at,r.role from users u join user_roles r on r.user_id=u.id left join accounts a on a.user_id=u.id left join sessions s on s.user_id=u.id order by u.id",
         )
       ).rows;
+    const classroomSnapshot = async () =>
+      (
+        await owner.query(`select
+(select jsonb_agg(g order by teacher_id) from teacher_student_grants g) grants,
+(select jsonb_agg(m order by class_id) from class_memberships m) memberships,
+(select jsonb_agg(r order by assignment_id) from assignment_recipients r) recipients`)
+      ).rows;
+    let previous;
     let before;
     if (upgrade) {
       const dir = mkdtempSync(join(tmpdir(), "darsbar18-"));
@@ -207,19 +215,30 @@ async function verify(upgrade) {
           join(dir, "0000_identity.sql"),
         );
         await migrate(drizzle(owner), { migrationsFolder: dir });
+        assert.equal(
+          (
+            await owner.query(
+              "select count(*) from pg_tables where schemaname='public'",
+            )
+          ).rows[0].count,
+          "7",
+        );
+        await seed();
+        before = await snapshot();
+        copyFileSync(
+          "drizzle/0001_classroom.sql",
+          join(dir, "0001_classroom.sql"),
+        );
+        writeFileSync(
+          join(dir, "meta/_journal.json"),
+          JSON.stringify({ ...journal, entries: journal.entries.slice(0, 2) }),
+        );
+        await migrate(drizzle(owner), { migrationsFolder: dir });
+        await owner.query(read("tests/classroom.sql"));
+        previous = await classroomSnapshot();
       } finally {
         rmSync(dir, { recursive: true });
       }
-      assert.equal(
-        (
-          await owner.query(
-            "select count(*) from pg_tables where schemaname='public'",
-          )
-        ).rows[0].count,
-        "7",
-      );
-      await seed();
-      before = await snapshot();
     }
     for (let i = 0; i < 2; i++) {
       npm("run db:migrate", "migrator");
@@ -238,7 +257,11 @@ async function verify(upgrade) {
       );
     }
     if (upgrade) assert.deepEqual(await snapshot(), before);
-    else await seed();
+    if (upgrade) assert.deepEqual(await classroomSnapshot(), previous);
+    else {
+      await seed();
+      await owner.query(read("tests/classroom.sql"));
+    }
     await checkClassroom(
       owner,
       await connect("runtime_test"),

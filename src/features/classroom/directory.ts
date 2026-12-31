@@ -277,13 +277,17 @@ export async function requireParticipant(
       role === "student" ? "NOT_STUDENT" : "NOT_TEACHER",
     );
 }
+export async function requireActiveClass(tx: Transaction, id: string) {
+  const group = active(await classroom(tx, id));
+  if (group.organizationId)
+    active(await organization(tx, group.organizationId));
+  return group;
+}
 export function addMembership(headers: Headers, input: Membership) {
   return admin(headers, async (tx) => {
     fields(input, ["classId", "studentId"]);
     const student = userKey(input.studentId);
-    const group = active(await classroom(tx, input.classId));
-    if (group.organizationId)
-      active(await organization(tx, group.organizationId));
+    const group = await requireActiveClass(tx, input.classId);
     await requireParticipant(tx, student, "student");
     const result = await tx.execute(sql`
       insert into ${memberships} (class_id,student_id) values (${group.id},${student})
