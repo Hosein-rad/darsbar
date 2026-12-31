@@ -7,6 +7,7 @@ Hosein has final authority over scope, architecture and releases. Start with [PR
 - Keep secrets, credentials and real student records out of Git, logs and fixtures. Use isolated test data. No third-party runtime calls from app or browser. Ask before adding paid services or deciding unresolved architecture, authentication or schema questions.
 - Run relevant checks and report commands, results, untested paths and commit links. For static demo changes use `node --test tests/core.test.cjs` and `node --check` on changed scripts. For UI verify Persian and English, mobile and desktop, both themes and keyboard access.
 - For authentication or migration work, follow [runtime permission checks and sanitized diagnostics](docs/operations.md).
+- Follow the backend-first priority in decision 014: put authorization, business rules, validation and errors in server-side feature services with typed contracts; keep functional, accessible presentation separate. Do not start standalone aesthetic work before release. Priority changes do not authorize implementation.
 - Keep architecture and decision records current. Add user-visible changes to CHANGELOG.md.
 
 ## Issue lifecycle and definition of done
