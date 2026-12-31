@@ -101,6 +101,12 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         section: "A",
       };
       const first = await createClass(admin, schoolClass);
+      const sameNameSchool = await createClass(mixed, {
+        ...schoolClass,
+        section: "B",
+      });
+      expect(sameNameSchool.id).not.toBe(first.id);
+      expect(sameNameSchool.name).toBe(first.name);
       const course = {
         name: "Shared",
         organizationId: institute.id,
@@ -110,9 +116,10 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
       expect(second.id).not.toBe(first.id);
       const third = await createClass(admin, {
         ...course,
-        name: "Evening",
         code: "02",
       });
+      expect(third.id).not.toBe(second.id);
+      expect(third.name).toBe(second.name);
       const independent = { name: "Independent", organizationId: null };
       const race = await Promise.allSettled([
         createClass(admin, independent),
@@ -196,6 +203,7 @@ test.skipIf(!process.env.TEST_RUNTIME_URL)(
         active: false,
       });
       await denied(addMembership(admin, pair), "INACTIVE");
+      await deactivateClass(admin, sameNameSchool.id);
       await deactivateOrganization(admin, school.id);
       expect(await getOrganization(admin, school.id)).toMatchObject({
         id: school.id,
