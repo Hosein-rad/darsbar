@@ -2,6 +2,8 @@ import type { Role } from "../../db/schema/auth";
 
 const hour = 3600000,
   day = 24 * hour;
+export const failureLimit = 5;
+export const countdownStart = 3;
 export function policy(roles: Role[]) {
   if (roles.includes("admin"))
     return { staff: true, idle: 12 * hour, absolute: 7 * day };

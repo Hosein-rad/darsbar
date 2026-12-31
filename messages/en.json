@@ -12,6 +12,9 @@
   "replace": "Sign out there and continue",
   "cancel": "Cancel",
   "password": "Password",
+  "attempts": "Sign-in failed. Failed attempts: {count, number}. Attempts left: {remaining, number}.",
+  "resets": "Time until the count resets",
+  "locked": "Sign-in temporarily locked. Try again in",
   "error": "Sign-in failed. Check your details or try again later.",
   "signedIn": "Signed in",
   "logout": "Sign out"

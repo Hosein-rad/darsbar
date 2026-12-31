@@ -4,6 +4,7 @@ Summarize changes that teachers and students can see. Group changes by version a
 
 ## Unreleased · 0.2.0
 
+- Failed sign-ins show attempts used and remaining. A 30-minute countdown starts on the third failure. The fifth blocks sign-in until the timer ends (#40).
 - Students can sign in with full dotted English and Persian names. Existing usernames and codes still work (#40).
 - Restored readable Persian labels and warnings on the login and session replacement screens (#40).
 - Students can use their English username, Persian username or student code with the same PIN. Signing in elsewhere asks for confirmation before ending the previous session (#40).

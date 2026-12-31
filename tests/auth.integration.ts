@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
 import { ok, rejects } from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { requireDisposable } from "../scripts/local";
 import { db } from "../src/db";
@@ -22,6 +22,9 @@ import {
   confirm,
   cancel,
   fingerprint,
+  feedback,
+  receipt,
+  settings,
   currentIdentity,
   login,
   logout,
@@ -302,11 +305,51 @@ test("shared concurrent alias limit and unknown identifier protection", async ()
     " " + name,
   ];
   await Promise.all(
-    variants.map((v, i) => login(v, "x", "192.0.2." + (40 + i))),
+    [...variants, ...variants].map((v, i) =>
+      login(v, "x", "192.0.2." + (40 + i)),
+    ),
   );
+  for (const variant of variants)
+    ok((await feedback(receipt(variant)))?.count === 5);
   ok(!(await login(name, secret, ip)));
   ok(!(await login("0008", secret, ip)));
   ok(!(await login("unknown" + suffix, secret, ip)));
+});
+
+test("third failure starts a fixed window for known and unknown names", async () => {
+  const name = "window.test" + suffix;
+  const { id, secret } = await provision(name, ["student"]);
+  ok(id && secret);
+  const wrong = secret === "123456" ? "654321" : "123456";
+  for (const raw of [name, "missing." + suffix + "test"]) {
+    const token = receipt(raw);
+    const key = createHmac("sha256", settings().secret)
+      .update(raw === name ? "account:" + id : "unknown:" + raw)
+      .digest("hex");
+    const shorten = () =>
+      db().execute(
+        sql`update login_limits set until=now()+interval '5 minutes' where key=${key}`,
+      );
+    for (let count = 1; count <= 5; count++) {
+      ok((await beginLogin(raw, wrong, "192.0.2.110"))?.failed);
+      const state = await feedback(token);
+      ok(state?.count === count);
+      if (count === 3) ok(state.ms > 1790000 && state.ms <= 1800000);
+      if (count === 2 || count === 3) await shorten();
+      if (count >= 4) ok(state.ms <= 300000);
+    }
+    ok(!(await feedback(token + "a")));
+    ok(!(await login(raw, secret, "192.0.2.111")));
+    await db().execute(
+      sql`update login_limits set until=now()-interval '1 second' where key=${key}`,
+    );
+    ok(!(await feedback(token)));
+    if (raw === name) ok(await login(raw, secret, "192.0.2.111"));
+    else {
+      await login(raw, wrong, "192.0.2.111");
+      ok((await feedback(token))?.count === 1);
+    }
+  }
 });
 
 test("student and teacher idle and absolute expiry", async () => {

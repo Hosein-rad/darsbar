@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
-import { fingerprint } from "@/features/auth/service";
+import { feedback, fingerprint } from "@/features/auth/service";
+import { LoginFields } from "./fields";
+import { failureLimit } from "@/features/auth/policy";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/i18n/switch";
 
@@ -11,11 +13,18 @@ export default async function Login({
   const t = await getTranslations({ locale });
   const query = await searchParams;
   const pending = query.replace && (await cookies()).get("replacement")?.value;
+  const token = query.error && (await cookies()).get("feedback")?.value;
+  const state = token
+    ? await feedback(token).catch(() => undefined)
+    : undefined;
+  const locked = state?.count === failureLimit;
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-20">
       <LanguageSwitch
         target={locale === "fa" ? "en" : "fa"}
-        path={pending ? "/login?replace=1" : "/login"}
+        path={
+          pending ? "/login?replace=1" : state ? "/login?error=1" : "/login"
+        }
         label={t("switchLanguage")}
       />
       <form
@@ -61,38 +70,50 @@ export default async function Login({
         ) : (
           <>
             <h1 className="text-3xl font-bold">{t("login")}</h1>
-            <label className="block">
-              {t("username")}
-              <input
-                className="field"
-                name="username"
-                dir="auto"
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={64}
-                required
-              />
-            </label>
-            <label className="block">
-              {t("password")}
-              <input
-                className="field"
-                name="password"
-                dir="ltr"
-                type="password"
-                autoComplete="current-password"
-                inputMode="text"
-                maxLength={128}
-                required
-              />
-            </label>
-            {query.error && (
-              <p role="alert" className="text-red-800 dark:text-red-200">
-                {t("error")}
-              </p>
-            )}
-            <button type="submit">{t("login")}</button>
+            <LoginFields
+              state={state}
+              locale={locale}
+              submit={t("login")}
+              message={
+                state
+                  ? t("attempts", {
+                      count: state.count,
+                      remaining: failureLimit - state.count,
+                    })
+                  : query.error
+                    ? t("error")
+                    : ""
+              }
+              timerLabel={t(locked ? "locked" : "resets")}
+            >
+              <label className="block">
+                {t("username")}
+                <input
+                  className="field"
+                  name="username"
+                  defaultValue={state?.name}
+                  dir="auto"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={64}
+                  required
+                />
+              </label>
+              <label className="block">
+                {t("password")}
+                <input
+                  className="field"
+                  name="password"
+                  dir="ltr"
+                  type="password"
+                  autoComplete="current-password"
+                  inputMode="text"
+                  maxLength={128}
+                  required
+                />
+              </label>
+            </LoginFields>
           </>
         )}
       </form>

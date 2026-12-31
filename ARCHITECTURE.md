@@ -14,6 +14,8 @@ The only public credential operations are same-origin form POSTs to `/api/{local
 
 The owner CLI creates users and credential accounts transactionally with Better Auth hashes. IDs are independent of sign-in names. Internal UUID-based .invalid addresses accommodate the adapter without delivery. No role-editing or password-change endpoint exists. Exclusive user locks serialize sign-in with resets and disablement. A staff credential flag prevents a student session or PIN from acquiring staff access. Login limits are PostgreSQL counters keyed by a secret-derived digest of the account UUID, unknown normalized key or client IP.
 
+Under #40, IP reservations remain capped at 50 per 15 minutes. PostgreSQL serializes credential checks per account or unknown name under a counter row lock. The first two failures expire 30 minutes after the first. Failure three starts a new fixed 30-minute window. Failure five blocks further checks until that deadline. Successful checks leave earlier failures intact. A signed, short-lived HttpOnly cookie binds feedback to the submitted identifier. Refresh reads the current count and time remaining from PostgreSQL. The browser timer only controls presentation. All aliases share the same enforcement and feedback, so correlated changes in counts may be observable across aliases.
+
 ## Archived demo
 
 The v0.1.0 baseline is a static Persian-first English homework demo. The browser handles navigation, grading and persistence.
