@@ -51,6 +51,18 @@ Self-access uses the existing verified identity permissions. The only additional
 
 Run `node scripts/verify-classroom.mjs` with the pinned disposable image. The test uses the seeded historical result and practice attempts, switches to a restricted NOLOGIN role with SET LOCAL ROLE, and rolls back the fixtures and temporary permissions. It skips outside the harness without TEST_RUNTIME_URL. No live grants changed.
 
+## Teacher review permissions (#56)
+
+In addition to identity permissions, the historical review service needs only these SELECT columns. Each query checks the verified teacher against the assignment owner.
+
+| Table | Columns |
+| --- | --- |
+| assignments | id, teacher_id, exercise_version_id |
+| assignment_recipients | assignment_id, exercise_version_id, student_id |
+| exercise_attempts | id, assignment_id, exercise_version_id, student_id, mode, received_at, score |
+
+Run `node scripts/verify-classroom.mjs` with the pinned disposable image. The fixture connection seeds synthetic history and changes current access. The test uses SET LOCAL ROLE with a temporary NOLOGIN role for service calls and verifies denied classroom writes and denied reads of teacher grants, affiliations, answers and keys. Test grants and data roll back. The test skips without the harness TEST_RUNTIME_URL. No live grants changed.
+
 ## Before each release
 
 Record cloud results, VPS development verification and production verification separately. Infrastructure checks each VPS environment only when authorized. No live access is required for cloud checks.
