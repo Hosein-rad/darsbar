@@ -85,7 +85,7 @@ async function verify(upgrade) {
         env: {
           ...env,
           DATABASE_URL: url(user),
-          ...(command.includes("test:e2e")
+          ...(command === "test" || command.includes("test:e2e")
             ? { TEST_RUNTIME_URL: url("runtime_test") }
             : {}),
           BETTER_AUTH_URL: "http://127.0.0.1:3108",
@@ -273,7 +273,14 @@ async function verify(upgrade) {
       // PostgreSQL 16 needs explicit SET membership for the transaction's new role.
       await root.query("alter role fixture set createrole_self_grant = 'set'");
       await connect("fixture");
+      // Only the directory integration test needs these additional privileges.
+      await owner.query(`grant select(id,kind,name,active),insert(kind,name),update(active) on organizations to runtime_test;
+        grant select,insert(organization_id,name,grade,section,code,period),update(active) on classes to runtime_test;
+        grant select(class_id,student_id),insert(class_id,student_id),delete on class_memberships to runtime_test`);
       npm("test", "fixture");
+      await owner.query(`revoke select(id,kind,name,active),insert(kind,name),update(active) on organizations from runtime_test;
+        revoke select,insert(organization_id,name,grade,section,code,period),update(active) on classes from runtime_test;
+        revoke select(class_id,student_id),insert(class_id,student_id),delete on class_memberships from runtime_test`);
       await root.query(
         "alter role fixture reset createrole_self_grant; alter role fixture nocreaterole",
       );

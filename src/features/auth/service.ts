@@ -30,7 +30,7 @@ import {
   countdownStart,
 } from "./policy";
 
-type Transaction = Parameters<
+export type Transaction = Parameters<
   Parameters<ReturnType<typeof db>["transaction"]>[0]
 >[0];
 
@@ -351,7 +351,22 @@ function isLive(
     row.createdAt.getTime() + limits.absolute > now
   );
 }
-export async function currentIdentity(headers: Headers) {
+export function currentIdentity(headers: Headers) {
+  return withVerifiedIdentity(headers, async (_tx, actor) => actor);
+}
+
+// Keep session and user locks until the protected operation commits.
+export async function withVerifiedIdentity<T>(
+  headers: Headers,
+  operation: (
+    tx: Transaction,
+    actor: {
+      id: string;
+      username: string;
+      roles: (typeof userRoles.$inferSelect.role)[];
+    },
+  ) => Promise<T>,
+) {
   const active = await auth(db()).api.getSession({
     headers,
     query: { disableCookieCache: true, disableRefresh: true },
@@ -369,7 +384,7 @@ export async function currentIdentity(headers: Headers) {
       .from(session)
       .where(eq(session.id, active.session.id))
       .for("update");
-    if (!row) return null;
+    if (!row || row.userId !== active.user.id) return null;
     const now = Date.now();
     if (!limits || !isLive(row, limits, now)) {
       await tx.delete(session).where(eq(session.id, row.id));
@@ -382,7 +397,11 @@ export async function currentIdentity(headers: Headers) {
       .update(session)
       .set({ updatedAt: new Date(now), expiresAt })
       .where(eq(session.id, row.id));
-    return { id: person.id, username: person.username, roles: limits.roles };
+    return operation(tx, {
+      id: person.id,
+      username: person.username,
+      roles: limits.roles,
+    });
   });
 }
 

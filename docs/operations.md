@@ -26,6 +26,19 @@ For local checks use the captured PostgreSQL 16 container in [the harness](postg
 
 In addition to the identity grants above, runtime needs SELECT on login_identifiers and SELECT, INSERT and DELETE on verifications for the replacement challenge. No identifier writes, credential updates, role administration or educational grants. Keep all owner access outside the app. Never log challenge cookies or form fields.
 
+## Directory permissions (#53)
+
+The application checks the current admin role on every directory operation. PostgreSQL privileges bound what the service connection can do across rows. The migration owner retains schema and grant administration. Only the disposable fixture provisions synthetic users and inspects historical recipients in the directory test. Never give those powers to the application.
+
+| Operation | Additional restricted database access |
+| --- | --- |
+| Read and validate parents | SELECT on organizations (id, kind, name, active) and classes (all existing class fields). User and role reads and the users lock privilege already exist for authentication. |
+| Create | INSERT on organizations (kind, name) and classes (organization_id, name, grade, section, code, period). Use the default PostgreSQL transaction advisory lock function. |
+| Deactivate and lock | UPDATE on active only for organizations and classes. This also permits locking reads. Check active children and current memberships before deactivation. |
+| Read, add or remove membership | SELECT and INSERT on class_memberships (class_id, student_id), DELETE on class_memberships. The service targets one exact pair. |
+
+No organization/class deletion, membership updates, assignment history, teacher grants or identity administration are needed. The disposable harness grants these privileges to runtime_test during Vitest and revokes them before authentication and browser tests. Run `node scripts/verify-classroom.mjs` against the pinned local image. A standalone Vitest run without TEST_RUNTIME_URL skips the directory integration case. Live database privileges are unchanged and unverified.
+
 ## Before each release
 
 Record cloud results, VPS development verification and production verification separately. Infrastructure checks each VPS environment only when authorized. No live access is required for cloud checks.
