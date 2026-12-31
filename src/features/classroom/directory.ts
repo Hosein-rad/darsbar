@@ -22,6 +22,7 @@ export class DirectoryError extends Error {
       | "NOT_FOUND"
       | "INACTIVE"
       | "NOT_STUDENT"
+      | "NOT_TEACHER"
       | "CONFLICT"
       | "UNAVAILABLE",
   ) {
@@ -29,14 +30,15 @@ export class DirectoryError extends Error {
   }
 }
 
-async function admin<T>(
+export async function withClassroomRole<T>(
   headers: Headers,
-  operation: (tx: Transaction) => Promise<T>,
+  role: "admin" | "teacher",
+  operation: (tx: Transaction, actorId: string) => Promise<T>,
 ) {
   try {
     const result = await withVerifiedIdentity(headers, (tx, actor) => {
-      if (!actor.roles.includes("admin")) throw new DirectoryError("FORBIDDEN");
-      return operation(tx);
+      if (!actor.roles.includes(role)) throw new DirectoryError("FORBIDDEN");
+      return operation(tx, actor.id);
     });
     if (result === null) throw new DirectoryError("UNAUTHENTICATED");
     return result;
@@ -46,7 +48,14 @@ async function admin<T>(
   }
 }
 
-function fields(input: object, allowed: string[]) {
+function admin<T>(
+  headers: Headers,
+  operation: (tx: Transaction) => Promise<T>,
+) {
+  return withClassroomRole(headers, "admin", operation);
+}
+
+export function fields(input: object, allowed: string[]) {
   if (
     !input ||
     typeof input !== "object" ||
@@ -232,7 +241,7 @@ export function deactivateClass(headers: Headers, id: string) {
 }
 
 // User IDs are opaque text, including pre-upgrade identities.
-function studentKey(id: string) {
+export function userKey(id: string) {
   if (text(id) !== id) throw new DirectoryError("INVALID_INPUT");
   return id;
 }
@@ -241,32 +250,41 @@ export function studentClassIds(headers: Headers, studentId: string) {
     const rows = await tx
       .select({ id: memberships.classId })
       .from(memberships)
-      .where(eq(memberships.student, studentKey(studentId)))
+      .where(eq(memberships.student, userKey(studentId)))
       .orderBy(memberships.classId);
     return rows.map((row) => row.id);
   });
 }
+export async function requireParticipant(
+  tx: Transaction,
+  id: string,
+  role: "teacher" | "student",
+) {
+  const [person] = await tx
+    .select({ active: user.active, staff: user.staffCredential })
+    .from(user)
+    .where(eq(user.id, id))
+    .for("share");
+  active(person);
+  const roles = (
+    await tx
+      .select({ role: userRoles.role })
+      .from(userRoles)
+      .where(eq(userRoles.userId, id))
+  ).map((row) => row.role);
+  if (!roles.includes(role) || policy(roles).staff !== person.staff)
+    throw new DirectoryError(
+      role === "student" ? "NOT_STUDENT" : "NOT_TEACHER",
+    );
+}
 export function addMembership(headers: Headers, input: Membership) {
   return admin(headers, async (tx) => {
     fields(input, ["classId", "studentId"]);
-    const student = studentKey(input.studentId);
+    const student = userKey(input.studentId);
     const group = active(await classroom(tx, input.classId));
     if (group.organizationId)
       active(await organization(tx, group.organizationId));
-    const [person] = await tx
-      .select({ active: user.active, staff: user.staffCredential })
-      .from(user)
-      .where(eq(user.id, student))
-      .for("share");
-    active(person);
-    const roles = (
-      await tx
-        .select({ role: userRoles.role })
-        .from(userRoles)
-        .where(eq(userRoles.userId, student))
-    ).map((row) => row.role);
-    if (!roles.includes("student") || policy(roles).staff !== person.staff)
-      throw new DirectoryError("NOT_STUDENT");
+    await requireParticipant(tx, student, "student");
     const result = await tx.execute(sql`
       insert into ${memberships} (class_id,student_id) values (${group.id},${student})
       on conflict do nothing`);
@@ -281,7 +299,7 @@ export function removeMembership(headers: Headers, input: Membership) {
       .where(
         and(
           eq(memberships.classId, uuid(input.classId)),
-          eq(memberships.student, studentKey(input.studentId)),
+          eq(memberships.student, userKey(input.studentId)),
         ),
       )
       .returning({ id: memberships.classId });

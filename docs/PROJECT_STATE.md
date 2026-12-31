@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2026-12-31 (Asia/Tehran, #40 acceptance and #52 release). Code baseline: develop at [70f350d](https://github.com/Hosein-rad/darsbar/commit/70f350d) (merged #51).
+Last reviewed: 2026-12-31 (Asia/Tehran, #53 acceptance and #54 release). Code baseline: develop at [a7fe0c0](https://github.com/Hosein-rad/darsbar/commit/a7fe0c08d037c1fed83c9d2ac6d5681c694c4a30) (merged #58).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -31,7 +31,7 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | C · Architecture | Classroom rules and schema accepted; decision 013 and sequential official delivery accepted in #37/#39. Practice delivery clarified. Access and service tests remain. | #4, #16, #5, #37 (closed); #22 |
 | D · App foundation | Next.js, tooling, bilingual navigation and basic themes implemented; minimum accessible controls and responsive checks alongside functional features; polish deferred. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Fresh and auth-only upgrades verified locally (#35). Development classroom migration and existing-account login successful (owner-reported); service authorization, operational recovery and production migration remain separate. | #11, #5, #18 (closed); #19, #28 |
-| F · Authentication and access | Owner accepted #40. Classroom authorization is in progress under #52, starting with the admin directory and current memberships. | #6, #24, #40 (closed), #19, #52, #53 |
+| F · Authentication and access | Authentication and the admin directory are accepted. Current work covers explicit teacher–student grants and authorized discovery. | #6, #24, #40, #53 (closed), #19, #52, #54 |
 | G · Student dashboard | Not implemented for the rebuild. | #20 |
 | H · Teacher dashboard | Not implemented for the rebuild. | #21, #27 |
 | I · Exercise engine | Not implemented for the rebuild. | #22 |
@@ -47,8 +47,8 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 ### Next priorities — backend first (decision 014)
 
-1. Current work is [#52](https://github.com/Hosein-rad/darsbar/issues/52) under #19. Only #53 is released for admin directory and current membership services. Owner review and acceptance are pending.
-2. Keep #54 (grants and discovery), #55 (student isolation), #56 (assignment ownership and history) and #57 (integration readiness) on hold until separately released in order. #22 and #38 also remain on hold.
+1. Under [#52](https://github.com/Hosein-rad/darsbar/issues/52) and #19, #53 was accepted and closed after PR #58. Only #54 is released. Teacher discovery omits affiliations because the current schema provides no independent teacher–class authorization.
+2. Keep #55 (student isolation), #56 (assignment ownership and history) and #57 (integration readiness) on hold until separately released in order. #22 and #38 also remain on hold.
 3. Exercise engine #22: separately release #38 additive answer timestamp migration at this stage, then implement assignment lifecycle, authoritative attempts, grading, retry/recovery, practice and deadline safeguards. Local PostgreSQL 16 synthetic tests, typed contracts, validation and stable error codes; no client-side grading or offline exam sync.
 4. Connect minimal functional student (#20) and teacher (#21) dashboards to these services. Retain seeded pilot assignments; do not expand authoring scope. Implement essential accessible controls as needed and verify both languages, mobile, keyboard, contrast and same-origin assets (#17). Complete applicable #19 record-level tests with these features.
 5. In parallel as separately released, complete development-side operational checks/documentation (#14/#26/#28) and mandatory local regression checks as features land. Before any real student data or production switch, satisfy #14/#28 recovery/security/deployment gates and applicable feature/authorization acceptance; separate owner approval required.
