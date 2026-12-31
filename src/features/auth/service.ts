@@ -1,6 +1,11 @@
 import "server-only";
 import { identifiers } from "../../db/schema/classroom";
-import { createHmac, randomBytes, createHash } from "node:crypto";
+import {
+  createHmac,
+  randomBytes,
+  createHash,
+  timingSafeEqual,
+} from "node:crypto";
 import { isIP } from "node:net";
 import { betterAuth } from "better-auth/minimal";
 import { username } from "better-auth/plugins";
@@ -16,7 +21,14 @@ import {
   account,
   verification,
 } from "../../db/schema/auth";
-import { normalizePin, policy, identifier, validCredential } from "./policy";
+import {
+  normalizePin,
+  policy,
+  identifier,
+  validCredential,
+  failureLimit,
+  countdownStart,
+} from "./policy";
 
 type Transaction = Parameters<
   Parameters<ReturnType<typeof db>["transaction"]>[0]
@@ -99,12 +111,12 @@ async function privileges(tx: Transaction, person: typeof user.$inferSelect) {
   return limits.staff === person.staffCredential ? { roles, ...limits } : null;
 }
 
-// Reserve before password verification, including direct server calls. Concurrent
-// attempts share atomic counters. Successful attempts release their reservations.
+function digest(scope: string) {
+  return createHmac("sha256", settings().secret).update(scope).digest("hex");
+}
+// Reserve the IP attempt before verification and release it on success.
 async function reserve(scope: string, limit: number) {
-  const key = createHmac("sha256", settings().secret)
-    .update(scope)
-    .digest("hex");
+  const key = digest(scope);
   const [row] = await db()
     .insert(attempts)
     .values({
@@ -123,6 +135,52 @@ async function reserve(scope: string, limit: number) {
     .returning();
   return row;
 }
+
+async function resolve(raw: string) {
+  const alias = identifier(raw);
+  const [mapping] = alias
+    ? await db()
+        .select()
+        .from(identifiers)
+        .where(
+          and(eq(identifiers.key, alias.key), eq(identifiers.kind, alias.kind)),
+        )
+    : [];
+  const key = digest(
+    mapping
+      ? "account:" + mapping.userId
+      : "unknown:" + (alias?.key ?? raw.trim().normalize("NFC")),
+  );
+  return { alias, mapping, key };
+}
+
+// Bind refreshes to a submitted name. Never send a UUID, counter key or
+// canonical username to the browser, or accept arbitrary status lookups.
+export function receipt(raw: string) {
+  const body = Buffer.from(
+    JSON.stringify([raw, Date.now() + 1800000]),
+  ).toString("base64url");
+  return body + "." + digest("feedback:" + body);
+}
+export async function feedback(token: string) {
+  const [body, mac] = token.split(".");
+  if (
+    !/^[a-f0-9]{64}$/.test(mac ?? "") ||
+    !timingSafeEqual(Buffer.from(mac), Buffer.from(digest("feedback:" + body)))
+  )
+    return;
+  const [name, expires] = JSON.parse(Buffer.from(body, "base64url").toString());
+  if (expires <= Date.now()) return;
+  const { key } = await resolve(name);
+  const [row] = await db()
+    .select({
+      count: attempts.count,
+      ms: sql<number>`ceil(extract(epoch from (${attempts.until}-clock_timestamp()))*1000)::integer`,
+    })
+    .from(attempts)
+    .where(eq(attempts.key, key));
+  if (row?.count && row.ms > 0) return { name: String(name), ...row };
+}
 export const fingerprint = (ticket: string) =>
   createHash("sha256").update(ticket).digest("hex");
 export async function cancel(ticket: string) {
@@ -140,40 +198,56 @@ export async function confirm(ticket: string, password: string, ip: string) {
     .from(verification)
     .where(eq(verification.id, fingerprint(ticket)));
   if (!proof) return null;
-  return beginLogin(proof.identifier, password, ip, ticket);
+  const result = await beginLogin(proof.identifier, password, ip, ticket);
+  return result?.failed ? null : result;
 }
 export async function beginLogin(
   raw: string,
   password: string,
   ip: string,
   ticket?: string,
-) {
+): Promise<{ failed?: true; cookies?: string[]; challenge?: string } | null> {
   if (!isIP(ip) || !password || password.length > 128) return null;
-  const alias = identifier(raw);
   // Normalize IPv6 representations before counting requests.
   const address = isIP(ip) === 6 ? new URL(`http://[${ip}]`).hostname : ip;
   const network = await reserve("ip:" + address, 50);
   if (!network) return null;
-  if (!alias) return null;
-  const [mapping] = await db()
-    .select()
-    .from(identifiers)
-    .where(
-      and(eq(identifiers.key, alias.key), eq(identifiers.kind, alias.kind)),
-    );
-  const identity = await reserve(
-    mapping ? "account:" + mapping.userId : "unknown:" + alias.key,
-    5,
-  );
-  if (!identity) return null;
+  const { alias, mapping, key } = await resolve(raw);
   // Bound retention of expired account and IP counters on the small pilot.
   await db()
     .delete(attempts)
     .where(sql`${attempts.until} <= now()`);
   return db().transaction(async (tx) => {
-    if (!mapping) {
+    // The upsert holds the account row lock through password verification.
+    // Only a committed failure can start the third-attempt countdown.
+    const [identity] = await tx
+      .insert(attempts)
+      .values({ key, count: 0, until: sql`clock_timestamp()` })
+      .onConflictDoUpdate({
+        target: attempts.key,
+        set: {
+          count: sql`case when ${attempts.until} <= clock_timestamp() then 0 else ${attempts.count} end`,
+        },
+      })
+      .returning();
+    const failed = { failed: true } as const;
+    if (identity.count >= failureLimit) return failed;
+    async function fail() {
+      const count = identity.count + 1;
+      await tx
+        .update(attempts)
+        .set({
+          count,
+          ...((count === 1 || count === countdownStart) && {
+            until: sql`clock_timestamp()+interval '30 minutes'`,
+          }),
+        })
+        .where(eq(attempts.key, key));
+      return failed;
+    }
+    if (!mapping || !alias) {
       await hashPassword(password);
-      return null;
+      return fail();
     }
     // Serialize with the owner's reset/deactivate transaction.
     const [person] = await tx
@@ -190,7 +264,7 @@ export async function beginLogin(
       !validCredential(value, limits.staff)
     ) {
       await hashPassword(password);
-      return null;
+      return fail();
     }
     const previous = limits.staff
       ? []
@@ -199,10 +273,16 @@ export async function beginLogin(
           .from(session)
           .where(eq(session.userId, person.id))
           .for("update");
-    const result = await auth(tx).api.signInUsername({
-      body: { username: person.username, password: value, rememberMe: true },
-      returnHeaders: true,
-    });
+    const result = await auth(tx)
+      .api.signInUsername({
+        body: { username: person.username, password: value, rememberMe: true },
+        returnHeaders: true,
+      })
+      .catch((error) => {
+        if (error?.status === "UNAUTHORIZED") return null;
+        throw error;
+      });
+    if (!result) return fail();
     const [issued] = await tx
       .update(session)
       .set({ expiresAt: new Date(Date.now() + limits.idle) })
@@ -214,17 +294,12 @@ export async function beginLogin(
       )
       .returning({ id: session.id });
     if (!issued) throw new Error("Session creation failed");
-    for (const reservation of [network, identity]) {
-      await tx
-        .update(attempts)
-        .set({ count: sql`${attempts.count}-1` })
-        .where(
-          and(
-            eq(attempts.key, reservation.key),
-            eq(attempts.until, reservation.until),
-          ),
-        );
-    }
+    await tx
+      .update(attempts)
+      .set({ count: sql`${attempts.count}-1` })
+      .where(
+        and(eq(attempts.key, network.key), eq(attempts.until, network.until)),
+      );
     if (!limits.staff) {
       const now = Date.now();
       const live = previous.filter((row) => isLive(row, limits, now));

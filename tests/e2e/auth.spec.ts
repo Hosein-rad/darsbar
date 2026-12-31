@@ -17,6 +17,68 @@ function seed(staff: boolean) {
 }
 
 for (const locale of ["fa", "en"]) {
+  test(
+    "shared failure countdown and lockout in " + locale,
+    async ({ page }) => {
+      test.skip(!process.env.DATABASE_URL, "Run with disposable PostgreSQL");
+      const fixture = await seed(false);
+      await page.clock.install();
+      await page.emulateMedia({
+        colorScheme: locale === "fa" ? "dark" : "light",
+      });
+      await page.goto("/" + locale + "/login");
+      const name = page.locator('[name="username"]');
+      const password = page.locator('[name="password"]');
+      const button = page.getByRole("button");
+      const alert = page.locator("form").getByRole("alert");
+      const timer = page.getByRole("timer");
+      const digits = new Intl.NumberFormat(locale);
+      const aliases = [fixture.username, "کیا" + fixture.code, fixture.code];
+      for (let i = 1; i <= 5; i++) {
+        await name.fill(aliases[(i - 1) % 3]);
+        await password.fill("wrong");
+        await password.press("Enter");
+        await expect(alert).toContainText(
+          locale === "fa"
+            ? `تعداد تلاش‌های ناموفق: ${digits.format(i)}، فرصت باقی‌مانده: ${digits.format(5 - i)}`
+            : `Failed attempts: ${i}. Attempts left: ${5 - i}.`,
+        );
+        if (i < 3) await expect(timer).toHaveCount(0);
+        else await expect(timer).toBeVisible();
+        if (i < 5) await expect(button).toBeEnabled();
+      }
+      await expect(alert).toContainText(
+        locale === "fa" ? "ورود موقتاً مسدود" : "temporarily locked",
+      );
+      const before = await timer.innerText();
+      await expect(timer).not.toHaveText(before);
+      await page.reload();
+      await expect(button).toBeDisabled();
+      await expect(timer).toHaveAttribute("dir", "ltr");
+      await name.fill("another." + fixture.code);
+      await expect(button).toBeEnabled();
+      await expect(alert).toHaveCount(0);
+      await name.fill(aliases[1]);
+      await expect(button).toBeDisabled();
+      await name.fill(aliases[0]);
+      await password.fill(fixture.secret);
+      await password.press("Enter");
+      await expect(button).toBeDisabled();
+      await expect(name).toHaveValue(aliases[0]);
+      await page.clock.fastForward(1801000);
+      await expect(button).toBeEnabled();
+      await expect(timer).toHaveCount(0);
+      await page.reload();
+      await expect(button).toBeDisabled();
+      await name.fill("missing." + fixture.code);
+      await password.fill("wrong");
+      await password.press("Enter");
+      await expect(alert).toContainText(
+        locale === "fa" ? "تعداد تلاش‌های ناموفق: ۱" : "Failed attempts: 1.",
+      );
+      await expect(button).toBeEnabled();
+    },
+  );
   for (const staff of [false, true]) {
     test(`${staff ? "teacher/admin" : "student"} login and logout in ${locale}`, async ({
       page,
