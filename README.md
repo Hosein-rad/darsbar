@@ -42,11 +42,13 @@ Keep port 3108 free. Each test uses an isolated browser context with synthetic a
 
 ## Pull request CI
 
-[Darsbar CI](.github/workflows/ci.yml) runs on opening or reopening a PR against `develop` and on each new push to that PR. A newer run cancels the previous run for the same PR. One Ubuntu 24.04 job uses Node 24, caches npm downloads and runs `npm ci`, typecheck, ESLint, Prettier, database-backed tests and the Next.js build.
+[Darsbar CI](.github/workflows/ci.yml) runs on opening or reopening a PR against `develop` and on each new push to that PR. A newer run cancels the previous run for the same PR. One Ubuntu 24.04 job uses Node 24, caches npm downloads and runs `npm ci`, typecheck, ESLint, Prettier, the Next.js build and database-backed tests.
 
-`node scripts/verify-classroom.mjs --pull` pulls the pinned PostgreSQL 16 image and runs the [disposable harness](docs/postgres-local.md) for fresh and upgrade paths. It runs Vitest and authentication integration tests with synthetic fixtures and checks classroom constraints and runtime permissions. The workflow needs only read access to repository contents. It uses no deployment secrets or persistent database. Run Playwright locally when applicable.
+After one production build, CI installs Chromium's headless shell and system dependencies. `node scripts/verify-classroom.mjs --pull --browser` runs the [disposable PostgreSQL 16 harness](docs/postgres-local.md) for fresh and upgrade paths, Vitest, classroom checks, authentication integration and Playwright. Browser tests reuse the upgrade database and build. Synthetic fixture provisioning stays separate from the restricted application role. CI needs only read access to repository contents and uses no deployment secrets.
 
-For the future `develop` ruleset, require **Darsbar verification** from GitHub Actions. This is the single job check under **Darsbar CI**. The individual steps have no separate check names. Investigate failures and confirm a successful run on the latest PR commit before owner merge.
+**Darsbar verification** remains the required job check for `develop`. Run targeted local tests and investigate CI failures before owner review and merge. See [testing responsibilities](AGENTS.md) for sensitive changes.
+
+[CodeQL](.github/workflows/codeql.yml) scans JavaScript and TypeScript together on PRs targeting `develop` or `main` and pushes to either branch. It runs separately without a build. Review findings in GitHub's code scanning alerts. CodeQL is advisory and does not apply fixes.
 
 ## ESLint compatibility
 
