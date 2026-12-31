@@ -32,7 +32,7 @@ export class DirectoryError extends Error {
 
 export async function withClassroomRole<T>(
   headers: Headers,
-  role: "admin" | "teacher",
+  role: "admin" | "teacher" | "student",
   operation: (tx: Transaction, actorId: string) => Promise<T>,
 ) {
   try {
@@ -69,7 +69,7 @@ function text(value: string) {
     throw new DirectoryError("INVALID_INPUT");
   return value.trim().normalize("NFC");
 }
-function uuid(value: string) {
+export function uuid(value: string) {
   if (
     typeof value !== "string" ||
     !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value)

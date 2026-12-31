@@ -45,6 +45,12 @@ In addition to existing identity access, teacher discovery needs SELECT on teach
 
 Run `node scripts/verify-classroom.mjs` on the pinned disposable image. The grant test uses a temporary NOLOGIN role via SET LOCAL ROLE, with separate fixture access for setup and historical score assertions. Role, grants and fixtures roll back together. The test requires the harness environment and seeded history. It leaves the directory test's grant-table denial and browser runtime permissions intact. Live grants remain unchanged and unverified.
 
+## Student read permissions (#55)
+
+Self-access uses the existing verified identity permissions. The only additional rights for these reads are SELECT on assignment_recipients (student_id, assignment_id, exercise_version_id) and exercise_attempts (id, student_id, assignment_id, exercise_version_id). The service scopes each query to the verified student. No classroom writes, scores, answers, keys, teacher grants or membership reads are required.
+
+Run `node scripts/verify-classroom.mjs` with the pinned disposable image. The test uses the seeded historical result and practice attempts, switches to a restricted NOLOGIN role with SET LOCAL ROLE, and rolls back the fixtures and temporary permissions. It skips outside the harness without TEST_RUNTIME_URL. No live grants changed.
+
 ## Before each release
 
 Record cloud results, VPS development verification and production verification separately. Infrastructure checks each VPS environment only when authorized. No live access is required for cloud checks.
