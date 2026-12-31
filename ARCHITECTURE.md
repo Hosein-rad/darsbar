@@ -100,6 +100,14 @@ Eligibility is a current snapshot. Recheck grants in the future publication tran
 
 Students see their own records. Teachers see recipients, completion, scores, mistakes and answer history for their own assignments. Revocation removes discovery and new assignment rights while preserving review of the teacher's own historical results. Shared students, classes and questions grant no access to another teacher's results or private practice history.
 
+The [#55 student service](src/features/classroom/student.ts) requires a verified session with the student role on every read. Mixed-role users have the same student scope. The session supplies the immutable student ID. Assignment reads match the exact frozen recipient, even after teacher grant revocation. Attempt reads match the attempt ID and its owner, including private practice. The existing composite foreign key ties official attempts to recipients. Missing and foreign records both return `NOT_FOUND`. Only identifiers and attempt mode leave the service. These reads do not authorize a future write. #22 must recheck identity, ownership and lifecycle rules in the transaction handling each exercise request.
+
+### Future class access
+
+Owner direction approved 2026-12-31 under #52. Administrators must be able to grant and revoke a teacher's access to their own class and additional classes explicitly. A class grant permits visibility of that class and its roster only. Unrelated affiliations and other teachers' private assignment results stay hidden. Individual teacher–student grants remain supported.
+
+Before implementation, confirm with the owner whether all current members of a granted class become eligible for assignment or individual grants are still required. A small additive teacher–class relation, least-privilege services and tests require a separate release before class-filtered rosters in #21. Coordinate with #22 publication. #55 makes no change to class visibility or assignment eligibility.
+
 ### Content and prerequisites
 
 Subjects contain courses based on textbooks and ordered, editable lessons. Start with English and Prospect 1–3 for grades 7–9 (8, 7 and 6 lessons). Allow supplementary lessons and retain the course catalog. A published exercise version may have one primary course or none. Filter the shared question bank by subject, grade, lesson and skill (grammar, vocabulary, reading, writing, speaking, listening). Keep skill independent of format. Pilot questions have four options and exactly one correct answer.
