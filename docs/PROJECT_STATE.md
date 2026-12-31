@@ -27,7 +27,7 @@ GitHub [issues](https://github.com/Hosein-rad/darsbar/issues) are authoritative 
 | Area | State at checkpoint | Issue references |
 | --- | --- | --- |
 | A · Infrastructure | Development backups operational, owner-reported restore and restart tests. Production readiness still pending. | #14, #26, #28 |
-| B · Development workflow | Targeted local checks and [develop PR verification](../README.md#pull-request-ci). Playwright stays local. Ruleset enforcement remains separate. Production rollback testing remains #28. | #15 (closed), #44, #28 |
+| B · Development workflow | Targeted local checks and [develop PR verification](../README.md#pull-request-ci) including Playwright. CodeQL is advisory. Production rollback testing remains #28. | #15 (closed), #44, #28 |
 | C · Architecture | Classroom rules and schema accepted; decision 013 and sequential official delivery accepted in #37/#39. Practice delivery clarified. Access and service tests remain. | #4, #16, #5, #37 (closed); #22 |
 | D · App foundation | Next.js, tooling, bilingual navigation and basic themes implemented; minimum accessible controls and responsive checks alongside functional features; polish deferred. | #7, #8, #9 (closed), #10, #17 |
 | E · Database | Fresh and auth-only upgrades verified locally (#35). Development classroom migration and existing-account login successful (owner-reported); service authorization, operational recovery and production migration remain separate. | #11, #5, #18 (closed); #19, #28 |
