@@ -1,5 +1,9 @@
 # Darsbar architecture
 
+## Persistent Windows development (#66)
+
+[Windows setup](docs/windows.md) opts one checkout into a loopback Next.js launcher. Docker volume and cluster identity checks precede explicit local migration or provisioning. The provisioner accepts the verified Drizzle connection so it stays on the checked physical session. The Next.js child receives only restricted database and local authentication settings. Disposable tests and VPS migrations retain separate guards.
+
 ## Current application
 
 The v0.2.0 landing page at `src/app/[locale]/page.tsx` is statically generated for Persian and English. The locale layout sets document language, direction and title. Server components use next-intl with bundled dictionaries from `messages`. Tailwind and both font families load locally.

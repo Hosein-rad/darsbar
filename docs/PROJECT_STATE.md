@@ -1,6 +1,6 @@
 # Darsbar project state
 
-Last reviewed: 2027-01-01 (Asia/Tehran, owner-reported development migration 0002 and runtime verification). Verified live code baseline: [0d811f0](https://github.com/Hosein-rad/darsbar/commit/0d811f0e40e4308a13bb453b8631f7cbde23caa7) (merged #65).
+Last reviewed: 2027-01-01 (Asia/Tehran, #19 development checkpoint accepted and #66 released). Verified live code baseline: [0d811f0](https://github.com/Hosein-rad/darsbar/commit/0d811f0e40e4308a13bb453b8631f7cbde23caa7) (merged #65).
 
 **Current phase: Foundation Complete checkpoint in progress.** Ready to continue development; not yet approved for real student use. This is the compact entry point, not a task queue or proof of a live deployment. Use the linked sources for details. The owner (Hosein) has final authority. Update this summary on accepted milestones or material changes.
 
@@ -47,14 +47,14 @@ Daily encrypted database/global-role archives at 03:00 Tehran via systemd; 30-da
 
 ### Next priorities — backend first (decision 014)
 
-1. #52/#57/#64 are accepted and closed. Owner operated [manual development 0002 and runtime verification](operations.md#development-vps-migration-and-classroom-permission-checkpoint--2027-01-01-19) under #19, including full isolated recovery and successful live smoke test. Headquarters review/acceptance of the reported checkpoint is pending; #19 remains open through actual educational route authorization tests.
-2. [#66](https://github.com/Hosein-rad/darsbar/issues/66) — persistent Windows development environment and disconnected development verification, next after acceptance of this checkpoint and separate owner release. Keep #22/#38 held until separately released after #66. Do not wait for closure of #19.
+1. #52/#57/#64 are accepted and closed. Owner operated [manual development 0002 and runtime verification](operations.md#development-vps-migration-and-classroom-permission-checkpoint--2027-01-01-19) under #19, including full isolated recovery and successful live smoke test. Headquarters accepted the reported checkpoint in #67; #19 remains open through actual educational route authorization tests.
+2. [#66](https://github.com/Hosein-rad/darsbar/issues/66) — persistent Windows development environment and disconnected development verification, released and in progress. See [Windows setup](windows.md). Owner disconnected verification remains pending. Keep #22/#38 held until separately released after #66. Do not wait for closure of #19.
 3. Exercise engine #22: separately release #38 additive answer timestamp migration at this stage, then implement assignment lifecycle, authoritative attempts, grading, retry/recovery, practice and deadline safeguards. Local PostgreSQL 16 synthetic tests, typed contracts, validation and stable error codes; no client-side grading or offline exam sync.
 4. Connect minimal functional student (#20) and teacher (#21) dashboards to these services. Retain seeded pilot assignments; do not expand authoring scope. Implement essential accessible controls as needed and verify both languages, mobile, keyboard, contrast and same-origin assets (#17). Complete applicable #19 record-level tests with these features.
 5. In parallel as separately released, complete development-side operational checks/documentation (#14/#26/#28) and mandatory local regression checks as features land. Before any real student data or production switch, satisfy #14/#28 recovery/security/deployment gates and applicable feature/authorization acceptance; separate owner approval required.
 6. Engineering maintenance #44 remains non-blocking; address material security findings promptly and retain optional GitHub CI. Standalone visual polish (#10) and backup dashboard reminder (#27) remain deferred. No new milestone or scope expansion.
 
-Offline development readiness is tracked under #66 (on hold pending checkpoint acceptance and explicit release): retain a persistent, isolated fictional local development database and installed dependencies, safe local migrations, local instructions and verify disconnected operation. Automated tests continue to use separate disposable fixtures. Do not copy VPS databases/backups/credentials or treat offline development as offline exam delivery.
+Offline development readiness is tracked under #66 (active): retain a persistent, isolated fictional local development database and installed dependencies, safe local migrations, local instructions and verify disconnected operation. Automated tests continue to use separate disposable fixtures. Do not copy VPS databases/backups/credentials or treat offline development as offline exam delivery.
 
 This sequence indicates priority only; no implementation, merge or deployment is authorized by the roadmap itself.
 

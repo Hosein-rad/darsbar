@@ -8,7 +8,9 @@ For the current milestone, approved scope, outstanding work and documentation ma
 
 ## Local development
 
-Run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/[locale]/page.tsx` to change the page. The npm scripts use `cross-env` to disable Next.js telemetry on both platforms. Keep it installed in production because `npm start` uses it.
+For persistent Windows development with fictional logins, follow [Windows setup and offline checks](docs/windows.md). Keep working dependencies installed. After setup, open Docker Desktop and run `npm run dev` at http://127.0.0.1:3000/.
+
+For a fresh unconfigured checkout, run `npm ci`, then `npm run dev`. Open http://localhost:3000/. Edit `src/app/[locale]/page.tsx` to change the page. The npm scripts disable Next.js telemetry on both platforms. Keep cross-env installed in production because `npm start` uses it.
 
 For offline development, keep a current local checkout and installed dependencies, PostgreSQL 16 Docker image and Chromium available. Verify the app/build/tests while disconnected; a Git pull alone does not prove dependencies can be installed from cache. If needed, test `npm ci --offline` in a separate clean checkout rather than deleting a working installation. Keep local commits and reconcile through a reviewed PR when GitHub is reachable again. See [the verified PostgreSQL harness](docs/postgres-local.md) for the recorded pinned-image, restricted-role verification procedure. Use synthetic data only.
 

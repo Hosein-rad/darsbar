@@ -35,6 +35,7 @@ export async function provision(
   username: string,
   roles: Role[],
   secret = generateCredential(policy(roles).staff),
+  database = db(),
 ) {
   username = identifier(username)?.key ?? "";
   const { staff } = policy(roles);
@@ -47,7 +48,7 @@ export async function provision(
     throw new Error("Invalid account");
   const id = randomUUID();
   const password = await digest(secret, staff);
-  return db().transaction(async (tx) => {
+  return database.transaction(async (tx) => {
     const [created] = await tx
       .insert(user)
       .values({

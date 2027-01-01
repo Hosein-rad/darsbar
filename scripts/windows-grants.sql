@@ -1,0 +1,11 @@
+grant usage on schema public to desk_web;
+grant select on users,accounts,roles,user_roles,login_identifiers to desk_web;
+grant update(updated_at) on users to desk_web;
+grant select,insert,update,delete on sessions,login_limits,verifications to desk_web;
+GRANT SELECT (id,kind,name,active), INSERT (kind,name), UPDATE (active) ON public.organizations TO desk_web;
+GRANT SELECT, INSERT (organization_id,name,grade,section,code,period), UPDATE (active) ON public.classes TO desk_web;
+GRANT SELECT (class_id,student_id), INSERT (class_id,student_id), DELETE ON public.class_memberships TO desk_web;
+GRANT SELECT, INSERT, DELETE ON public.teacher_student_grants, public.teacher_class_grants TO desk_web;
+GRANT SELECT (id,teacher_id,exercise_version_id) ON public.assignments TO desk_web;
+GRANT SELECT (assignment_id,exercise_version_id,student_id) ON public.assignment_recipients TO desk_web;
+GRANT SELECT (id,assignment_id,exercise_version_id,student_id,mode,received_at,score) ON public.exercise_attempts TO desk_web;

@@ -6,7 +6,7 @@
     "node": ">=22.14"
   },
   "scripts": {
-    "dev": "cross-env NEXT_TELEMETRY_DISABLED=1 next dev",
+    "dev": "node scripts/windows.mjs dev",
     "build": "cross-env NEXT_TELEMETRY_DISABLED=1 next build",
     "start": "cross-env NEXT_TELEMETRY_DISABLED=1 next start",
     "typecheck": "cross-env NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
@@ -19,7 +19,8 @@
     "db:development": "node scripts/development.mjs",
     "db:migrate": "node --conditions=react-server --import tsx scripts/migrate.ts",
     "owner": "node --conditions=react-server --import tsx scripts/owner.ts",
-    "test:auth": "node --conditions=react-server --import tsx --test tests/auth.integration.ts"
+    "test:auth": "node --conditions=react-server --import tsx --test tests/auth.integration.ts",
+    "desk": "node --conditions=react-server --import tsx scripts/windows.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.31",
