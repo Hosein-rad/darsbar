@@ -32,6 +32,72 @@ Only VPS Infrastructure II after owner acceptance, merge and separate authorizat
 
 On timeout, interrupted commit, mismatched history, ownership, permissions, unexpected grants or failed postcheck, keep writers paused. Preserve sanitized status and backup references. Recheck the independent target and read-only preflight before considering retry. A confirmed rollback should show pending with no new relation or journal row. A completed commit should show applied. Stop for review on any inconsistency. Never edit journal rows, drop tables, widen privileges or force a retry. For recovery, decrypt into an isolated PostgreSQL 16 restore process, inspect globals and restore reviewed roles first, then restore the custom archive to a clean isolated database with `pg_restore --exit-on-error --single-transaction`. Verify history, counts, ownership and effective rights. Assess lost writes and obtain separate owner approval before any cutover or destructive recovery.
 
+## Development VPS migration and classroom permission checkpoint · 2027-01-01 (#19)
+
+**Owner-operated and owner-reported evidence, not independent VPS access by Headquarters or Codex.** Approved and deployed revision [`0d811f0`](https://github.com/Hosein-rad/darsbar/commit/0d811f0e40e4308a13bb453b8631f7cbde23caa7) (PR #65); the owner explicitly authorized migration 0002 after the isolated recovery test. The development migration and applicable classroom database grants are complete. Production was excluded; #19 still tracks actual educational route authorization. Do not equate this checkpoint with production or real-student readiness.
+
+### Environment and identity
+
+- Ubuntu development host, PostgreSQL 16.16, cluster `dbpilot` on port 55432, database `darsbar_test`; production cluster `main` on 5432 is separate. Trusted local administration socket: `/var/run/postgresql`. Deployed application: `/srv/darsbar-dev/current/app`; read revision from `/srv/darsbar-dev/current/revision`. Development HTTPS is protected by HTTP Basic Auth and production's webhook is separate.
+- `pilot_owner` owns the application tables and Drizzle journal, with USAGE and CREATE on public and drizzle. `pilot_runtime` has public USAGE but not CREATE; drizzle USAGE and CREATE denied. Both roles have no superuser, CREATEROLE, CREATEDB, replication, RLS bypass or memberships in other roles. Runtime has no migration ownership.
+- Infrastructure independently compared `pg_controldata` for `/var/lib/postgresql/16/dbpilot` with `pg_control_system()` over the explicit development socket and read the matching database and migration role OIDs. `pilot_owner` already had EXECUTE on `pg_control_system()`. Installed the one-line pin at `/etc/darsbar/development-0002`: real root-owned directory mode 0750, root-owned file mode 0640, operator-group read. Never commit the pin or its values; re-establish identity independently after rebuild/restore.
+- Use an isolated private shell (e.g. `env -i HOME="$HOME" PATH="$PATH" TERM="$TERM" bash --noprofile --norc` and `set +o history`). Prompt privately for the protected owner credential, URL-encode the password without logging it, and export only `DEVELOPMENT_MIGRATION_URL`. Never use the runtime connection. The owner cleared the temporary password variable and migration environment and exited the shell afterward.
+- The previous disposable URL-only guard could accept the persistent VPS's matching coordinates. #64 strengthens the disposable proof and adds the separate development command; never use disposable harness, owner CLI, resets or fixtures directly against durable databases.
+
+### Owner-controlled backup and recovery
+
+- Before 0002: verified the deployed revision, stopped `darsbar-dev-hook.service` and `darsbar-dev-app.service`, confirmed `darsbar-dev-deploy.service` inactive and zero other connections to `darsbar_test`. The app showed failed/exit-code after shutdown, but MainPID and ControlPID were zero. Production `darsbar-hook.service` remained active. Record these facts; do not assume a stopped app is harmless until connections/processes are checked.
+- Scheduled backups were also observed on December 25–31, with the December 31 service run successful. `darsbar-backup.timer` runs daily at 03:00 Tehran via `/usr/local/bin/darsbar-backup` as postgres; GPG public encryption key on the server, secret decryption key held off-server. Retention and production recovery remain #14/#28. The scheduled job's date-based filenames can replace the same day's files; the manual pre-migration checkpoint intentionally uses a unique directory and explicit socket identity validation. Do not replace the scheduled job with a local test fixture.
+- Final pre-migration snapshot reference `pre-0002.HXpH8X`: separately streamed database custom archive and global-role SQL through encryption after matching the system and database IDs for each dump on the explicit development socket/port (shell pipeline errors checked). Both encrypted files copied off-server and SHA-256 verified before and after moving to the owner's backup storage outside Git. Ciphertext SHA-256: database `f8ddb4474e9a9997a6b675887af0044397e1387f4e7d4c3d76ac376041794b43`, globals `1979b7b1ecb7c7f1360a4b096c92b53f9141097b4db1b6994cc22bd88f694b27`. Both GPG decrypt checks returned 0; never copy private keys onto the VPS.
+- Full isolated recovery passed on Windows Docker Desktop Linux engine using existing postgres:16 image, no network/ports and tmpfs database storage. A separate recovery administrator bootstrapped the clean cluster, then streamed the encrypted globals through local GPG into `psql -X --single-transaction --set=ON_ERROR_STOP=1`, created the isolated target owned by pilot_owner, and streamed the custom archive into `pg_restore --exit-on-error --single-transaction`. Both restore commands returned 0. Use a binary-safe pipe (Windows cmd.exe or compatible native pipeline; do not send binary GPG output through legacy PowerShell text pipelines). Check the isolated target and roles before a restore; never restore to a VPS or the persistent local developer database without a separately approved recovery plan.
+- Restored 31 public tables and one journal table, all owned by pilot_owner; matching two journal hashes/timestamps, four empty classroom aggregate counts, eight authentication table ACL entries and 15 column permission summary rows; public/drizzle schema privileges matched baseline. This is actual fresh isolated development recovery, not production recovery, retention validation, or a guarantee about future backups. Recovery container was to be stopped and automatically removed; removal was not separately reported.
+- Do not display decrypted global-role SQL; it contains sensitive password verifiers. Earlier inspection exposed development verifiers to the conversation and left temporary plaintext artifacts; immediate rotation was deferred by owner for the pilot. Review credential rotation and local plaintext cleanup before real-data/production gates under #14/#28 (no verifiers or credentials in Git). Use role-name-only or aggregate output.
+
+### Migration execution
+
+In the dedicated shell from the reviewed application directory, the owner ran:
+
+```bash
+npm run db:development -- preflight
+npm run db:development -- apply
+npm run db:development -- preflight
+```
+
+The first preflight returned `pending`; apply was explicitly confirmed for the verified target and returned `created`; final preflight returned `applied`. Repeat preflight is safe; don't invoke apply on any unmatched target or unreviewed migration. Only 0002 is supported by this reviewed tooling version. Future migrations need explicit tooling support and separate approval; do not silently extend its allowlist or run it on startup/webhooks.
+
+| Migration | Drizzle journal timestamp | SHA-256 |
+| --- | --- | --- |
+| 0000_identity | 1798013300401 | 7fb8433fa6add8cc5735bf6fc87349b2cacd9b5fbf2f4590042f8f70692dfffa |
+| 0001_classroom | 1798625427109 | 8bfb8b3fcdddb392587017f035368b64a4648398c9d3df3427559a2bf45e933a |
+| 0002_teacher_class_grants | 1798742111082 | 5278059e4051153b26ca939d91beeb19e725c21089ea78038e724258552fd009 |
+
+The previous two journal entries remained unchanged; postflight validated reviewed schema/ownership/sequence. The owner additionally confirmed the new table has a teacher_id/class_id primary key, two foreign keys to users/classes, and class_teachers index. The four baseline classroom counts (classes, memberships, direct grants, recipients) remained zero and the new table was empty. Afterward there were 32 public tables, one Drizzle journal table and one sequence (34 objects, not 34 tables).
+
+### Applied runtime grants (owner-reported, #52–#57)
+
+The live role previously had only authentication access (SELECT on accounts, login_identifiers, roles, user_roles and users; SELECT/INSERT/UPDATE/DELETE on login_limits, sessions and verifications; one users UPDATE column). Existing authentication privileges were preserved, including previously existing verifications UPDATE; any further narrowing is a separate reviewed change. No new auth rights, elevated roles or schema ownership granted. The owner applied the following scoped SQL atomically through the development administration connection as effective pilot_owner. This is the executed baseline for Codex to model locally; do not run it automatically or against production.
+
+```sql
+BEGIN;
+SET LOCAL ROLE pilot_owner;
+GRANT SELECT (id,kind,name,active), INSERT (kind,name), UPDATE (active) ON public.organizations TO pilot_runtime;
+GRANT SELECT, INSERT (organization_id,name,grade,section,code,period), UPDATE (active) ON public.classes TO pilot_runtime;
+GRANT SELECT (class_id,student_id), INSERT (class_id,student_id), DELETE ON public.class_memberships TO pilot_runtime;
+GRANT SELECT, INSERT, DELETE ON public.teacher_student_grants, public.teacher_class_grants TO pilot_runtime;
+GRANT SELECT (id,teacher_id,exercise_version_id) ON public.assignments TO pilot_runtime;
+GRANT SELECT (assignment_id,exercise_version_id,student_id) ON public.assignment_recipients TO pilot_runtime;
+GRANT SELECT (id,assignment_id,exercise_version_id,student_id,mode,received_at,score) ON public.exercise_attempts TO pilot_runtime;
+COMMIT;
+```
+
+Seven GRANT confirmations and COMMIT observed. Effective privilege audit via `has_column_privilege` and `has_table_privilege` across 32 public tables, plus targeted column ACL and DELETE checks, agreed with the approved classroom scope. No assignment or answer deletion, answer/question/version access, score writes, grant pair updates or other educational table grants. Column counts for the new privileges (SELECT/INSERT/UPDATE, DELETE): organizations 4/2/1/no; classes 8/6/1/no; class_memberships 2/2/0/yes; both teacher grant tables 2/2/0/yes; assignments 3/0/0/no; recipients 3/0/0/no; attempts 7/0/0/no. No blanket grants. These are database permissions, not per-user row authorization.
+
+### Live verification and handoff
+
+- One transaction created two fictional users as pilot_owner, switched to pilot_runtime and created organization/class, acquired a class row lock, inserted membership and both grant pairs. Duplicate teacher-class pair rejected (23505); direct grant update, score update and question-version read denied (42501); revocation/removal and deactivation passed. ROLLBACK observed. No persistent synthetic test changes intended. This is SQL-layer evidence, not testing actual educational routes or independent login credentials in each probe.
+- Infrastructure cleared the app's failed stop status and restarted only development app and webhook; both reported active. Owner reported protected development preview, existing test-account login, protected page and logout smoke tests passed. Deployed SHA remained `0d811f0e40e4308a13bb453b8631f7cbde23caa7`. No production changes reported. The previous synthetic-user cleanup query was requested, but its separate count was not supplied; rollback is the recorded evidence.
+- Keep #19 open for actual #22/#20/#21 routes and negative authorization testing. #66 persistent Windows development/offline readiness is next on the approved roadmap upon acceptance of this checkpoint and separate owner release; keep #22/#38 held. Production recovery, release and real-student gates remain #14/#28. Do not transfer live backups, credentials, the trusted pin or student data into Codex fixtures.
+
 ## Repeatable cloud check
 
 Use only the [disposable setup](../README.md#local-authentication-pilot), with no VPS connection or forwarded ports. Run the integrated harness with --browser after building. It supplies per-run proof and invokes migrations, Vitest, auth and browser tests. Standalone skips provide no database evidence.
@@ -59,17 +125,17 @@ The application checks the current admin role on every directory operation. Post
 | Deactivate and lock | UPDATE on active only for organizations and classes. This also permits locking reads. Check active children and current memberships before deactivation. |
 | Read, add or remove membership | SELECT and INSERT on class_memberships (class_id, student_id), DELETE on class_memberships. The service targets one exact pair. |
 
-No organization/class deletion, membership updates, assignment history, teacher grants or identity administration are needed. The disposable harness grants these privileges to runtime_test during Vitest and revokes them before authentication and browser tests. Run `node scripts/verify-classroom.mjs` against the pinned local image. A standalone Vitest run without TEST_RUNTIME_URL skips the directory integration case. Live database privileges are unchanged and unverified.
+No organization/class deletion, membership updates, assignment history, teacher grants or identity administration are needed. The disposable harness grants these privileges to runtime_test during Vitest and revokes them before authentication and browser tests. Run `node scripts/verify-classroom.mjs` against the pinned local image. A standalone Vitest run without TEST_RUNTIME_URL skips the directory integration case. That local test changed no live privileges; see the development VPS checkpoint above for the later owner-reported grant verification.
 
 ## Teacher grant permissions (#54)
 
 In addition to existing identity access, teacher discovery needs SELECT on teacher_student_grants. Admin creation needs INSERT and SELECT for the returned pair key. Revocation needs DELETE and SELECT. Direct pair management needs no UPDATE, membership, organization, class, assignment or result access. The service checks the actor and limits the affected pair because database privileges alone do not enforce row ownership.
 
-Run `node scripts/verify-classroom.mjs` on the pinned disposable image. The grant test uses a temporary NOLOGIN role via SET LOCAL ROLE, with separate fixture access for setup and historical score assertions. Role, grants and fixtures roll back together. The test requires the harness environment and seeded history. It leaves the directory test's grant-table denial and browser runtime permissions intact. Live grants remain unchanged and unverified.
+Run `node scripts/verify-classroom.mjs` on the pinned disposable image. The grant test uses a temporary NOLOGIN role via SET LOCAL ROLE, with separate fixture access for setup and historical score assertions. Role, grants and fixtures roll back together. The test requires the harness environment and seeded history. It leaves the directory test's grant-table denial and browser runtime permissions intact. That local test changed no live grants; see the development VPS checkpoint above for later verification.
 
 ## Teacher class grants (#52)
 
-Apply 0002_teacher_class_grants through the migration owner after 0001. It creates an empty relation without inferring grants or altering privileges. Before enabling discovery, verify the existing #53 directory reads and UPDATE(active) for class and organization row locks, plus #54 pair permissions. Add SELECT on teacher_class_grants for discovery and INSERT and DELETE for administration. No UPDATE on either grant table. Verify with synthetic data under the restricted role. Check duplicate rejection, stale cleanup and denied updates. Never log credentials or session data. No live permission changes verified.
+Apply 0002_teacher_class_grants through the migration owner after 0001. It creates an empty relation without inferring grants or altering privileges. Before enabling discovery, verify the existing #53 directory reads and UPDATE(active) for class and organization row locks, plus #54 pair permissions. Add SELECT on teacher_class_grants for discovery and INSERT and DELETE for administration. No UPDATE on either grant table. Verify with synthetic data under the restricted role. Check duplicate rejection, stale cleanup and denied updates. Never log credentials or session data. That local checkpoint did not verify live grants; see the development VPS checkpoint above.
 
 ## Combined classroom verification (#57)
 
@@ -77,7 +143,7 @@ Run `node scripts/verify-classroom.mjs` with the disposable image. In tests/teac
 
 The combined phase adds directory reads and active-column locks, membership pair inserts and deletes, class grant reads/inserts/deletes and individual grant reads/deletes alongside #56 review columns. The separate #54 test covers individual inserts. Negative SQL probes require 42501. Rollback discards these permissions. The shared application login still needs its documented authentication rights. Database grants alone cannot separate users or protect rows from a compromised runtime.
 
-Owner follow-up under #19 after acceptance covers VPS migration 0002 and verification of the applicable permissions. This local test changes no live grants.
+The subsequent owner follow-up under #19 is recorded in the development VPS checkpoint above. This local test changes no live grants.
 
 ## Student read permissions (#55)
 
