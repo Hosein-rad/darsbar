@@ -4,7 +4,7 @@ Darsbar is a Persian and English learning platform for classroom assignments, in
 
 Use Node.js 24 and npm on Windows or Linux. The landing page and build require no credentials. Login uses local PostgreSQL.
 
-For the current milestone, approved scope, outstanding work and documentation map, start with [PROJECT_STATE.md](docs/PROJECT_STATE.md). GitHub Issues are the only work queue.
+For the current milestone, approved scope, outstanding work and documentation map, start with [PROJECT_STATE.md](docs/PROJECT_STATE.md). GitHub Issues are the only work queue. For a versioned, effort-weighted progress overview, see [ROADMAP.md](ROADMAP.md).
 
 ## Local development
 
